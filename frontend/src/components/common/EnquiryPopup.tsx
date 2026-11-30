@@ -134,14 +134,82 @@ function Flag({ iso }: { iso: string }) {
   );
 }
 
-function phoneError(dial: string, phone: string): string | undefined {
-  if (!phone) return 'Enter your WhatsApp number.';
+function getMaxPhoneLength(dial: string): number {
+  if (dial === '+91' || dial === '+1') return 10;
+  if (dial === '+971' || dial === '+61') return 9;
+  if (dial === '+65') return 8;
+  if (dial === '+44') return 11;
+  return 15;
+}
+
+function getPhonePlaceholder(dial: string): string {
+  if (dial === '+91') return '10-digit mobile number';
+  if (dial === '+1') return '10-digit number';
+  if (dial === '+971') return '9-digit number';
+  if (dial === '+65') return '8-digit number';
+  return 'WhatsApp number';
+}
+
+function validatePhoneNumber(dial: string, rawPhone: string): string | undefined {
+  const phone = rawPhone.trim().replace(/\D/g, '');
+  if (!phone) return 'Please enter your WhatsApp number.';
+
+  if (/^(\d)\1{5,}$/.test(phone)) {
+    return 'Please enter a valid phone number.';
+  }
+
   if (dial === '+91') {
-    if (!/^\d{10}$/.test(phone)) return 'Enter a 10-digit mobile number.';
-    if (!/^[6-9]/.test(phone)) return 'Indian numbers start with 6, 7, 8, or 9.';
+    if (phone.length < 10) {
+      return `Indian mobile number must be 10 digits (${10 - phone.length} digits left).`;
+    }
+    if (phone.length > 10) {
+      return 'Indian mobile numbers must be 10 digits.';
+    }
+    if (!/^[6-9]/.test(phone)) {
+      return 'Indian mobile numbers must start with 6, 7, 8, or 9.';
+    }
     return undefined;
   }
-  if (!/^\d{6,15}$/.test(phone)) return 'Enter a valid WhatsApp number.';
+
+  if (dial === '+1') {
+    if (phone.length !== 10) {
+      return 'US/Canada numbers must be 10 digits.';
+    }
+    return undefined;
+  }
+
+  if (dial === '+971') {
+    if (phone.length !== 9) {
+      return 'UAE numbers must be 9 digits (e.g. 501234567).';
+    }
+    return undefined;
+  }
+
+  if (dial === '+44') {
+    if (phone.length < 10 || phone.length > 11) {
+      return 'UK numbers must be 10 or 11 digits.';
+    }
+    return undefined;
+  }
+
+  if (dial === '+61') {
+    if (phone.length !== 9) {
+      return 'Australia numbers must be 9 digits.';
+    }
+    return undefined;
+  }
+
+  if (dial === '+65') {
+    if (phone.length !== 8) {
+      return 'Singapore numbers must be 8 digits.';
+    }
+    return undefined;
+  }
+
+  if (phone.length < 7 || phone.length > 15) {
+    return 'Please enter a valid phone number (7-15 digits).';
+  }
+
   return undefined;
 }
 
@@ -253,7 +321,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
     const next: Record<string, string> = {};
     const cleanName = name.trim();
     if (cleanName.length < 2) next.name = 'Enter your full name.';
-    const phoneMessage = phoneError(dial, phone);
+    const phoneMessage = validatePhoneNumber(dial, phone);
     if (phoneMessage) next.phone = phoneMessage;
     if (!program || !selectedCourse) {
       next.program = 'Pick a course.';
@@ -365,11 +433,21 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
 
               <label className="enquiry-popup__field">
                 <span>What's your name?</span>
-                <span className="enquiry-popup__control">
+                <span className={`enquiry-popup__control${errors.name ? ' is-invalid' : ''}`}>
                   <span className="enquiry-popup__glyph enquiry-popup__glyph--user"><Icon name="user" /></span>
                   <input
                     value={name}
-                    onChange={(event) => setName(sanitizeEnquiryField('name', event.target.value))}
+                    onChange={(event) => {
+                      const val = sanitizeEnquiryField('name', event.target.value);
+                      setName(val);
+                      if (errors.name && val.trim().length >= 2) {
+                        setErrors((prev) => {
+                          const updated = { ...prev };
+                          delete updated.name;
+                          return updated;
+                        });
+                      }
+                    }}
                     placeholder="Enter your full name"
                     autoComplete="name"
                     maxLength={60}
@@ -380,7 +458,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
 
               <label className="enquiry-popup__field">
                 <span>WhatsApp Number</span>
-                <span className="enquiry-popup__phone">
+                <span className={`enquiry-popup__phone${errors.phone ? ' is-invalid' : ''}`}>
                   <button
                     type="button"
                     className="enquiry-popup__picker"
@@ -404,6 +482,20 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                             onClick={() => {
                               setDial(item.code);
                               setOpenMenu(null);
+                              const maxLen = getMaxPhoneLength(item.code);
+                              const trimmedPhone = phone.slice(0, maxLen);
+                              if (trimmedPhone !== phone) {
+                                setPhone(trimmedPhone);
+                              }
+                              if (errors.phone && trimmedPhone) {
+                                const err = validatePhoneNumber(item.code, trimmedPhone);
+                                setErrors((prev) => {
+                                  const updated = { ...prev };
+                                  if (err) updated.phone = err;
+                                  else delete updated.phone;
+                                  return updated;
+                                });
+                              }
                             }}
                           >
                             <Flag iso={item.iso} />
@@ -414,9 +506,34 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                     </ul>
                   ) : null}
                   <input
+                    type="tel"
                     value={phone}
-                    onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, dial === '+91' ? 10 : 15))}
-                    placeholder="WhatsApp number"
+                    onChange={(event) => {
+                      const clean = event.target.value.replace(/\D/g, '').slice(0, getMaxPhoneLength(dial));
+                      setPhone(clean);
+                      if (errors.phone) {
+                        const err = validatePhoneNumber(dial, clean);
+                        setErrors((prev) => {
+                          const updated = { ...prev };
+                          if (err) updated.phone = err;
+                          else delete updated.phone;
+                          return updated;
+                        });
+                      }
+                    }}
+                    onBlur={() => {
+                      if (phone) {
+                        const err = validatePhoneNumber(dial, phone);
+                        setErrors((prev) => {
+                          const updated = { ...prev };
+                          if (err) updated.phone = err;
+                          else delete updated.phone;
+                          return updated;
+                        });
+                      }
+                    }}
+                    placeholder={getPhonePlaceholder(dial)}
+                    maxLength={getMaxPhoneLength(dial)}
                     inputMode="numeric"
                     autoComplete="tel"
                   />
@@ -533,88 +650,88 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
             </form>
           )}
         </div>
+      </div>
 
-        {pendingCourse ? (
-          <div className="enquiry-popup__mode-backdrop" role="presentation" onClick={() => setPendingCourse(null)}>
-            <div
-              className="enquiry-popup__mode-dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Select Learning Mode"
-              onClick={(e) => e.stopPropagation()}
+      {pendingCourse ? (
+        <div className="enquiry-popup__mode-backdrop" role="presentation" onClick={() => setPendingCourse(null)}>
+          <div
+            className="enquiry-popup__mode-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Select Learning Mode"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="enquiry-popup__mode-close"
+              onClick={() => setPendingCourse(null)}
+              aria-label="Close mode selection"
             >
-              <button
-                type="button"
-                className="enquiry-popup__mode-close"
-                onClick={() => setPendingCourse(null)}
-                aria-label="Close mode selection"
-              >
-                ✕
-              </button>
+              ✕
+            </button>
 
-              <div className="enquiry-popup__mode-header">
-                <span className={`enquiry-popup__program-icon enquiry-popup__program-icon--${pendingCourse.icon}`}>
-                  <Icon name={pendingCourse.icon} />
-                </span>
-                <div>
-                  <h4>{pendingCourse.label}</h4>
-                  <p>How would you like to attend this course?</p>
-                </div>
-              </div>
-
-              <div className="enquiry-popup__mode-options">
-                <button
-                  type="button"
-                  className={`enquiry-popup__mode-card enquiry-popup__mode-card--online ${program === pendingCourse.id && courseMode === 'Online' ? 'is-selected' : ''}`}
-                  onClick={() => {
-                    setProgram(pendingCourse.id);
-                    setCourseMode('Online');
-                    setPendingCourse(null);
-                    setErrors((prev) => {
-                      const next = { ...prev };
-                      delete next.program;
-                      return next;
-                    });
-                  }}
-                >
-                  <div className="enquiry-popup__mode-icon-wrap">
-                    <Icon name="monitor" />
-                  </div>
-                  <div className="enquiry-popup__mode-info">
-                    <strong>Online Class</strong>
-                    <span>Live interactive classes from anywhere in the world</span>
-                  </div>
-                  <span className="enquiry-popup__mode-select-pill">Online →</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={`enquiry-popup__mode-card enquiry-popup__mode-card--offline ${program === pendingCourse.id && courseMode === 'Offline' ? 'is-selected' : ''}`}
-                  onClick={() => {
-                    setProgram(pendingCourse.id);
-                    setCourseMode('Offline');
-                    setPendingCourse(null);
-                    setErrors((prev) => {
-                      const next = { ...prev };
-                      delete next.program;
-                      return next;
-                    });
-                  }}
-                >
-                  <div className="enquiry-popup__mode-icon-wrap">
-                    <Icon name="pin" />
-                  </div>
-                  <div className="enquiry-popup__mode-info">
-                    <strong>Offline (Studio)</strong>
-                    <span>In-person sessions at GDP dance studio</span>
-                  </div>
-                  <span className="enquiry-popup__mode-select-pill">Offline →</span>
-                </button>
+            <div className="enquiry-popup__mode-header">
+              <span className={`enquiry-popup__program-icon enquiry-popup__program-icon--${pendingCourse.icon}`}>
+                <Icon name={pendingCourse.icon} />
+              </span>
+              <div>
+                <h4>{pendingCourse.label}</h4>
+                <p>How would you like to attend this course?</p>
               </div>
             </div>
+
+            <div className="enquiry-popup__mode-options">
+              <button
+                type="button"
+                className={`enquiry-popup__mode-card enquiry-popup__mode-card--online ${program === pendingCourse.id && courseMode === 'Online' ? 'is-selected' : ''}`}
+                onClick={() => {
+                  setProgram(pendingCourse.id);
+                  setCourseMode('Online');
+                  setPendingCourse(null);
+                  setErrors((prev) => {
+                    const next = { ...prev };
+                    delete next.program;
+                    return next;
+                  });
+                }}
+              >
+                <div className="enquiry-popup__mode-icon-wrap">
+                  <Icon name="monitor" />
+                </div>
+                <div className="enquiry-popup__mode-info">
+                  <strong>Online Class</strong>
+                  <span>Live interactive classes from anywhere in the world</span>
+                </div>
+                <span className="enquiry-popup__mode-select-pill">Online →</span>
+              </button>
+
+              <button
+                type="button"
+                className={`enquiry-popup__mode-card enquiry-popup__mode-card--offline ${program === pendingCourse.id && courseMode === 'Offline' ? 'is-selected' : ''}`}
+                onClick={() => {
+                  setProgram(pendingCourse.id);
+                  setCourseMode('Offline');
+                  setPendingCourse(null);
+                  setErrors((prev) => {
+                    const next = { ...prev };
+                    delete next.program;
+                    return next;
+                  });
+                }}
+              >
+                <div className="enquiry-popup__mode-icon-wrap">
+                  <Icon name="pin" />
+                </div>
+                <div className="enquiry-popup__mode-info">
+                  <strong>Offline (Studio)</strong>
+                  <span>In-person sessions at GDP dance studio</span>
+                </div>
+                <span className="enquiry-popup__mode-select-pill">Offline →</span>
+              </button>
+            </div>
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 };

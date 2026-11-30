@@ -329,6 +329,12 @@
   border-color: rgba(139, 124, 255, 0.75);
 }
 
+.enquiry-popup__control.is-invalid,
+.enquiry-popup__phone.is-invalid {
+  border-color: #ff6b6b !important;
+  background: rgba(255, 107, 107, 0.06);
+}
+
 .enquiry-popup__control i {
   padding-left: 12px;
   font-style: normal;
@@ -547,18 +553,17 @@
 
 /* Mode Selection Popup Modal */
 .enquiry-popup__mode-backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 30;
+  z-index: 1600;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(4, 3, 12, 0.85);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(3, 2, 10, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   animation: enquiryFadeIn 0.2s ease;
-  border-radius: 24px;
 }
 
 @keyframes enquiryFadeIn {
@@ -568,12 +573,15 @@
 
 .enquiry-popup__mode-dialog {
   position: relative;
-  width: min(440px, 100%);
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 24px;
   border-radius: 20px;
   background: #141224;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
   color: #fff;
 }
 
@@ -848,102 +856,389 @@
 @media (max-width: 900px) {
   .enquiry-popup {
     padding: 8px;
-    align-items: safe center;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
   }
 
   .enquiry-popup__dialog {
     grid-template-columns: minmax(0, 1fr);
-    width: 100%;
+    width: min(540px, 100%);
     min-width: 0;
     min-height: 0;
-    max-height: calc(100dvh - 16px);
-    overflow: auto;
-    border-radius: 18px;
+    max-height: min(94dvh, calc(100vh - 16px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 20px;
   }
 
   .enquiry-popup__close {
-    position: fixed;
-    top: 16px;
-    right: 16px;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 40;
+    width: 32px;
+    height: 32px;
     margin: 0;
     float: none;
-  }
-
-  .enquiry-popup__form-wrap {
-    padding: 8px 16px 16px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.16);
   }
 
   .enquiry-popup__aside {
-    padding: 18px 48px 8px 16px;
+    padding: 14px 44px 12px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .enquiry-popup__eyebrow {
+    margin: 0 0 4px;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
   }
 
   .enquiry-popup__aside h2 {
-    font-size: 28px;
+    font-size: 19px;
+    line-height: 1.25;
+    margin: 0 0 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: baseline;
   }
 
-  .enquiry-popup__stats {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .enquiry-popup__or {
-    grid-template-columns: 1fr;
-  }
-
-  .enquiry-popup__or > span {
-    text-align: center;
-  }
-
-  .enquiry-popup__or a {
-    justify-content: center;
-  }
-}
-
-@media (max-width: 480px) {
-  .enquiry-popup__aside {
-    padding: 16px 48px 4px 14px;
-  }
-
-  .enquiry-popup__aside h2 {
-    font-size: 26px;
+  .enquiry-popup__aside h2 br {
+    display: none;
   }
 
   .enquiry-popup__blurb {
-    margin-bottom: 12px;
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 1.35;
+    margin: 0 0 8px;
+    color: rgba(255, 255, 255, 0.68);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .enquiry-popup__stats {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 3px;
+    margin: 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .enquiry-popup__stats::-webkit-scrollbar {
+    display: none;
+  }
+
+  .enquiry-popup__stats li {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .enquiry-popup__stat-wide {
+    display: none;
+  }
+
+  .enquiry-popup__stat-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+  }
+
+  .enquiry-popup__stat-icon .enquiry-popup__svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .enquiry-popup__stats strong {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+
+  .enquiry-popup__stats em {
+    font-size: 9.5px;
+    line-height: 1.1;
+    margin: 0;
   }
 
   .enquiry-popup__form-wrap {
-    padding: 6px 14px 14px;
+    padding: 12px 14px 16px;
+  }
+
+  .enquiry-popup__form-wrap form {
+    gap: 9px;
   }
 
   .enquiry-popup__welcome {
-    padding-right: 36px;
-    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    margin: 0;
+    padding-right: 0;
   }
 
   .enquiry-popup__welcome strong {
-    font-size: 18px;
+    font-size: 14px;
+    margin-left: 4px;
+    display: inline;
+  }
+
+  .enquiry-popup__hint {
+    font-size: 11px;
+    margin: -2px 0 0;
+  }
+
+  .enquiry-popup__field > span:first-child,
+  .enquiry-popup__programs legend {
+    font-size: 11.5px;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .enquiry-popup__control,
+  .enquiry-popup__phone {
+    min-height: 40px;
+    border-radius: 10px;
+  }
+
+  .enquiry-popup__glyph {
+    width: 36px;
+    height: 40px;
+    flex: 0 0 36px;
+  }
+
+  .enquiry-popup__glyph .enquiry-popup__svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .enquiry-popup__field input,
+  .enquiry-popup__phone input,
+  .enquiry-popup__picker {
+    height: 40px;
+    font-size: 13.5px;
   }
 
   .enquiry-popup__phone .enquiry-popup__picker {
     width: 96px;
-    flex-basis: 96px;
+    flex: 0 0 96px;
+    padding-left: 8px;
+    font-size: 12.5px;
   }
 
-  .enquiry-popup__programs div {
+  .enquiry-popup__phone input {
+    padding-left: 8px;
+  }
+
+  .enquiry-popup__courses-grid {
+    grid-template-columns: 1fr 1fr;
     gap: 6px;
   }
 
-  .enquiry-popup__programs div button {
-    min-height: 52px;
-    padding: 8px;
-    font-size: 12px;
+  .enquiry-popup__program-btn {
+    min-height: 46px;
+    padding: 7px 8px;
+    gap: 7px;
+    border-radius: 10px;
+  }
+
+  .enquiry-popup__program-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    flex: 0 0 24px;
+  }
+
+  .enquiry-popup__program-icon .enquiry-popup__svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .enquiry-popup__course-title {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .enquiry-popup__course-mode-badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 4px;
   }
 
   .enquiry-popup__submit {
-    height: 46px;
-    font-size: 15px;
+    height: 42px;
+    font-size: 14px;
+    border-radius: 10px;
+    margin-top: 2px;
+  }
+
+  .enquiry-popup__secure {
+    margin: 2px 0 4px;
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .enquiry-popup__or {
+    margin-top: 2px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    gap: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .enquiry-popup__or p {
+    font-size: 11px;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .enquiry-popup__or p strong {
+    font-size: 12px;
+  }
+
+  .enquiry-popup__or > span {
+    display: none;
+  }
+
+  .enquiry-popup__or a {
+    height: 38px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .enquiry-popup__wa {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+
+  .enquiry-popup__wa .enquiry-popup__svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Mode selection modal on mobile */
+  .enquiry-popup__mode-backdrop {
+    padding: 12px;
+  }
+
+  .enquiry-popup__mode-dialog {
+    width: min(380px, calc(100vw - 24px));
+    padding: 18px 14px;
+    border-radius: 16px;
+    max-height: calc(100dvh - 32px);
+  }
+
+  .enquiry-popup__mode-close {
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .enquiry-popup__mode-header {
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-right: 28px;
+  }
+
+  .enquiry-popup__mode-header h4 {
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  .enquiry-popup__mode-header p {
+    font-size: 11px;
+  }
+
+  .enquiry-popup__mode-options {
+    gap: 10px;
+  }
+
+  .enquiry-popup__mode-card {
+    padding: 11px 12px;
+    gap: 10px;
+    border-radius: 12px;
+  }
+
+  .enquiry-popup__mode-icon-wrap {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+  }
+
+  .enquiry-popup__mode-icon-wrap .enquiry-popup__svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .enquiry-popup__mode-info strong {
+    font-size: 13px;
+  }
+
+  .enquiry-popup__mode-info span {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .enquiry-popup__mode-select-pill {
+    font-size: 10.5px;
+    padding: 4px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .enquiry-popup {
+    padding: 6px;
+  }
+
+  .enquiry-popup__dialog {
+    border-radius: 16px;
+  }
+
+  .enquiry-popup__aside {
+    padding: 12px 40px 10px 12px;
+  }
+
+  .enquiry-popup__aside h2 {
+    font-size: 17px;
+  }
+
+  .enquiry-popup__form-wrap {
+    padding: 10px 12px 14px;
+  }
+
+  .enquiry-popup__courses-grid {
+    gap: 5px;
+  }
+
+  .enquiry-popup__program-btn {
+    min-height: 44px;
+    padding: 6px 7px;
+    gap: 6px;
+  }
+
+  .enquiry-popup__program-btn .enquiry-popup__course-title {
+    font-size: 10.5px;
   }
 }
 
