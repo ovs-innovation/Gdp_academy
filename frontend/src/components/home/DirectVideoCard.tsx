@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import MediaPlayButton from './MediaPlayButton';
 
 type Props = {
@@ -22,20 +22,69 @@ const DirectVideoCard: React.FC<Props> = ({
   views,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPreloaded, setIsPreloaded] = useState(false);
+
+  const warmUp = () => {
+    if (!isPreloaded) {
+      setIsPreloaded(true);
+      const video = videoRef.current;
+      if (video && video.preload !== 'auto') {
+        video.preload = 'auto';
+      }
+    }
+  };
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     if (isPlaying) {
-      video.play().catch(() => {});
+      video.preload = 'auto';
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Fallback to muted playback if browser restricts unmuted autoplay
+          video.muted = true;
+          video.play().catch(() => {});
+        });
+      }
     } else {
       video.pause();
       video.currentTime = 0;
     }
   }, [isPlaying, src]);
 
+  const handleClick = () => {
+    const video = videoRef.current;
+    if (video) {
+      video.preload = 'auto';
+      // Trigger play directly in user event tick
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          video.muted = true;
+          video.play().catch(() => {});
+        });
+      }
+    }
+    onPlay();
+  };
+
   return (
-    <div className="yt-short-card" onClick={onPlay}>
+    <div
+      className="yt-short-card"
+      onClick={handleClick}
+      onPointerEnter={warmUp}
+      onTouchStart={warmUp}
+      role="button"
+      tabIndex={0}
+      aria-label={`Play ${title || 'video'}`}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
+    >
       <div
         className="yt-short-iframe-wrapper"
         style={{ width: '100%', height: '100%', position: 'relative' }}
@@ -48,7 +97,7 @@ const DirectVideoCard: React.FC<Props> = ({
           loop
           playsInline
           controls={isPlaying}
-          preload="metadata"
+          preload={isPreloaded ? 'auto' : 'metadata'}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
         {!isPlaying && (

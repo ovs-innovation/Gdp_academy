@@ -32,6 +32,7 @@ import { WebsiteStructureMap } from "@/components/cms/WebsiteStructureMap";
 import { WebsitePageNav } from "@/components/cms/WebsitePageNav";
 import { CMSPageContentEditor } from "@/components/cms/CMSPageContentEditor";
 import { CMSGlobalSettingsEditor } from "@/components/cms/CMSGlobalSettingsEditor";
+import { EnquiryPopupCMSEditor } from "@/components/cms/EnquiryPopupCMSEditor";
 import { getLiveWebsiteUrl } from "@/lib/websiteLinks";
 import { normalizeHomeContentForSave, normalizeHomeContentFromApi } from "@/lib/homeCms";
 import { normalizeWorkshopsPageContentForSave } from "@/lib/workshopsPageCms";
@@ -54,6 +55,7 @@ const QUICK_PAGES: { id: WebsiteNavId; label: string; icon: string }[] = [
   { id: "membership", label: "Membership", icon: "💳" },
   { id: "contact", label: "Contact", icon: "📞" },
   { id: "global", label: "Header & Footer", icon: "🌐" },
+  { id: "enquiry-popup", label: "Enquiry Popup", icon: "📋" },
   { id: "overview", label: "All Pages Map", icon: "🗺️" },
 ];
 
@@ -61,7 +63,9 @@ const CMSPage = () => {
   const [activeNavId, setActiveNavId] = useState<WebsiteNavId>("home");
   const [showPageNav, setShowPageNav] = useState<boolean>(false);
   const selectedSlug: PageSlug | null =
-    activeNavId !== "overview" && activeNavId !== "global" ? activeNavId : null;
+    activeNavId !== "overview" && activeNavId !== "global" && activeNavId !== "enquiry-popup"
+      ? (activeNavId as PageSlug)
+      : null;
 
   const [activeTab, setActiveTab] = useState<string>("content");
   const [pageData, setPageData] = useState<ApiPageContent | null>(null);
@@ -129,7 +133,7 @@ const CMSPage = () => {
 
   useEffect(() => {
     if (selectedSlug) loadPageContent(selectedSlug);
-    else if (activeNavId === "global") loadSiteSettings();
+    else if (activeNavId === "global" || activeNavId === "enquiry-popup") loadSiteSettings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeNavId, selectedSlug]);
 
@@ -350,6 +354,19 @@ const CMSPage = () => {
                 </div>
               ) : (
                 <CMSGlobalSettingsEditor
+                  siteSettings={siteSettings}
+                  saving={settingsSaving}
+                  onChange={setSiteSettings}
+                  onSave={handleSettingsSave}
+                />
+              )
+            ) : activeNavId === "enquiry-popup" ? (
+              settingsLoading || !siteSettings ? (
+                <div className="flex min-h-[260px] items-center justify-center rounded-xl border border-border bg-card">
+                  <p className="text-sm text-muted-foreground">Loading popup settings...</p>
+                </div>
+              ) : (
+                <EnquiryPopupCMSEditor
                   siteSettings={siteSettings}
                   saving={settingsSaving}
                   onChange={setSiteSettings}

@@ -98,6 +98,44 @@ const siteSettingsSchema = new mongoose.Schema(
         { _id: false },
       ),
     },
+
+    // Enquiry & Free Trial Popup Form CMS
+    enquiryPopup: {
+      eyebrow: { type: String, default: "Let's start your dance journey" },
+      titleLines: {
+        type: [String],
+        default: ["Book your", "free trial", "class"],
+      },
+      blurb: {
+        type: String,
+        default:
+          "Fill this quick form and our team will contact you shortly to schedule your free trial class.",
+      },
+      welcomeTitle: { type: String, default: "Welcome to" },
+      welcomeHighlight: { type: String, default: "Garima Dance Productions" },
+      buttonText: { type: String, default: "Book My Free Trial" },
+      spamNotice: { type: String, default: "Dont worry we will not spam you" },
+      whatsappButtonText: { type: String, default: "Chat instantly on WhatsApp" },
+      successTitle: { type: String, default: "You're booked in." },
+      successText: {
+        type: String,
+        default: "Our team will reach you on WhatsApp shortly.",
+      },
+      stats: [
+        {
+          icon: { type: String, default: "star" },
+          value: { type: String, default: "5.0" },
+          label: { type: String, default: "Google Rating" },
+        },
+      ],
+      courses: [
+        {
+          id: { type: String, required: true },
+          label: { type: String, required: true },
+          icon: { type: String, default: "monitor" },
+        },
+      ],
+    },
   },
   { timestamps: true },
 );

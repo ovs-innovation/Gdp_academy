@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import MediaPlayButton from './MediaPlayButton';
+import { prefetchUrl, warmupMediaOrigins } from '../../utils/mediaWarmup';
 
 type Props = {
   ytId: string;
@@ -18,15 +19,18 @@ const posterFill: React.CSSProperties = {
 };
 
 function buildEmbedUrl(ytId: string): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const params = new URLSearchParams({
     autoplay: '1',
-    mute: '0',
+    mute: '1', // Essential for instant autoplay without browser autoplay-policy block
     loop: '1',
     playlist: ytId,
     controls: '1',
     modestbranding: '1',
     rel: '0',
     playsinline: '1',
+    enablejsapi: '1',
+    origin,
   });
   return `https://www.youtube-nocookie.com/embed/${ytId}?${params.toString()}`;
 }
@@ -49,7 +53,15 @@ const YTShortCard: React.FC<Props> = ({ ytId, title, views, isPlaying, onPlay })
     if (!isPlaying) setFrameReady(false);
   }, [isPlaying]);
 
-  const play = () => onPlay();
+  const warmUp = () => {
+    warmupMediaOrigins();
+    prefetchUrl(buildEmbedUrl(ytId));
+  };
+
+  const play = () => {
+    warmUp();
+    onPlay();
+  };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (isPlaying) return;
@@ -66,6 +78,8 @@ const YTShortCard: React.FC<Props> = ({ ytId, title, views, isPlaying, onPlay })
       aria-label={isPlaying ? undefined : `Play ${title || 'YouTube short'}`}
       onClick={isPlaying ? undefined : play}
       onKeyDown={onKeyDown}
+      onPointerEnter={warmUp}
+      onTouchStart={warmUp}
     >
       <div className="yt-short-iframe-wrapper" style={{ width: '100%', height: '100%', position: 'relative' }}>
         {(!isPlaying || !frameReady) && (
@@ -87,10 +101,15 @@ const YTShortCard: React.FC<Props> = ({ ytId, title, views, isPlaying, onPlay })
             src={buildEmbedUrl(ytId)}
             className="yt-short-iframe"
             frameBorder="0"
+            loading="eager"
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
             title={title}
             onLoad={() => setFrameReady(true)}
+            style={{
+              opacity: frameReady ? 1 : 0,
+              transition: 'opacity 0.25s ease',
+            }}
           />
         )}
         {!isPlaying && (
@@ -98,6 +117,36 @@ const YTShortCard: React.FC<Props> = ({ ytId, title, views, isPlaying, onPlay })
             <div className="yt-short-overlay gdp-video-card-overlay" aria-hidden="true" />
             <MediaPlayButton size="md" />
           </>
+        )}
+        {isPlaying && !frameReady && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: 44,
+              height: 44,
+              borderRadius: '50%',
+              background: 'rgba(109, 77, 255, 0.85)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 0 20px rgba(109, 77, 255, 0.6)',
+              zIndex: 3,
+            }}
+          >
+            <div
+              style={{
+                width: 20,
+                height: 20,
+                border: '2px solid rgba(255,255,255,0.3)',
+                borderTopColor: '#fff',
+                borderRadius: '50%',
+                animation: 'spin 0.6s linear infinite',
+              }}
+            />
+          </div>
         )}
       </div>
 

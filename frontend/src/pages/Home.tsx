@@ -400,6 +400,22 @@ const Home: React.FC = () => {
     setIsMuted(nextMuted);
   };
 
+  const handlePlayAbout = () => {
+    setAboutPlaying(true);
+    const frame = aboutFrameRef.current?.contentWindow;
+    if (frame) {
+      frame.postMessage(
+        JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+        '*',
+      );
+      frame.postMessage(
+        JSON.stringify({ event: 'command', func: 'unMute', args: [] }),
+        '*',
+      );
+      setIsMuted(false);
+    }
+  };
+
   return (
     <Layout>
       <SEO
@@ -580,33 +596,65 @@ const Home: React.FC = () => {
       <section className="about-section section-padding" id="about">
         <div className="container">
           <div className="about-content-wrapper">
-            <div className="about-image-container animate-fade-in" style={{ position: 'relative', aspectRatio: '16/9', background: '#000' }}>
-              {aboutPlaying ? (
-                <iframe
-                  ref={aboutFrameRef}
-                  title="About studio video"
-                  src={`https://www.youtube-nocookie.com/embed/${aboutYoutubeId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(aboutYoutubeId)}&modestbranding=1&rel=0&playsinline=1&enablejsapi=1`}
-                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                />
-              ) : (
+            <div
+              className="about-image-container animate-fade-in"
+              style={{
+                position: 'relative',
+                aspectRatio: '16/9',
+                background: '#07060f',
+                borderRadius: '16px',
+                overflow: 'hidden',
+              }}
+            >
+              <iframe
+                ref={aboutFrameRef}
+                title="About studio video"
+                src={`https://www.youtube-nocookie.com/embed/${aboutYoutubeId}?autoplay=0&mute=1&controls=1&loop=1&playlist=${encodeURIComponent(aboutYoutubeId)}&modestbranding=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(typeof window !== 'undefined' ? window.location.origin : '')}`}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
+                onLoad={() => {
+                  if (aboutPlaying) {
+                    const frame = aboutFrameRef.current?.contentWindow;
+                    if (frame) {
+                      frame.postMessage(
+                        JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+                        '*',
+                      );
+                    }
+                  }
+                }}
+              />
+
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  zIndex: 2,
+                  opacity: aboutPlaying ? 0 : 1,
+                  pointerEvents: aboutPlaying ? 'none' : 'auto',
+                  transition: 'opacity 0.35s ease',
+                }}
+              >
                 <button
                   type="button"
-                  onClick={() => setAboutPlaying(true)}
+                  onClick={handlePlayAbout}
                   aria-label="Play about video"
                   style={{
                     position: 'absolute',
                     inset: 0,
+                    width: '100%',
+                    height: '100%',
                     border: 'none',
                     padding: 0,
-                    background: 'transparent',
+                    background: '#07060f',
                     cursor: 'pointer',
                   }}
                 >
                   <img
                     src={aboutPoster}
-                    alt=""
+                    alt="About GDP Dance Academy"
                     onError={() => {
                       if (!aboutPosterFailed) setAboutPosterFailed(true);
                     }}
@@ -617,26 +665,35 @@ const Home: React.FC = () => {
                     }}
                     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                   />
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: 'radial-gradient(circle at center, rgba(15,12,30,0.1) 0%, rgba(7,6,15,0.65) 100%)',
+                    }}
+                  />
                   <span
                     style={{
                       position: 'absolute',
                       top: '50%',
                       left: '50%',
                       transform: 'translate(-50%, -50%)',
-                      width: 64,
-                      height: 64,
+                      width: 68,
+                      height: 68,
                       borderRadius: '50%',
-                      background: 'rgba(99, 75, 250, 0.75)',
+                      background: 'linear-gradient(135deg, #6d4dff, #9b51e0)',
+                      boxShadow: '0 8px 30px rgba(109, 77, 255, 0.55)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       color: '#fff',
+                      transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                     }}
                   >
                     <MediaPlayButton size="md" />
                   </span>
                 </button>
-              )}
+              </div>
 
               {aboutPlaying && (
               <button 

@@ -306,8 +306,43 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
 
   if (!intent) return null;
 
-  const selectedCourse = COURSES.find((item) => item.id === program);
+  const popupCms = cmsSettings?.enquiryPopup;
+
+  const coursesList: CourseOption[] =
+    popupCms?.courses && popupCms.courses.length > 0
+      ? (popupCms.courses.map((c) => ({
+          id: c.id || c.label.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          label: c.label,
+          icon: ((c.icon as IconName) || 'monitor') as IconName,
+        })) as CourseOption[])
+      : COURSES;
+
+  const statsList =
+    popupCms?.stats && popupCms.stats.length > 0
+      ? popupCms.stats.map((s) => ({
+          icon: ((s.icon as IconName) || 'star') as IconName,
+          value: s.value,
+          label: s.label,
+        }))
+      : STATS;
+
   const copy = enquiryCopy(intent);
+
+  const eyebrowText = popupCms?.eyebrow || copy.eyebrow;
+  const titleLines: [string, string, string] =
+    popupCms?.titleLines && popupCms.titleLines.length === 3
+      ? [popupCms.titleLines[0], popupCms.titleLines[1], popupCms.titleLines[2]]
+      : copy.lines;
+  const blurbText = popupCms?.blurb ?? copy.blurb;
+  const welcomeTitle = popupCms?.welcomeTitle || 'Welcome to';
+  const welcomeHighlight = popupCms?.welcomeHighlight || 'Garima Dance Productions';
+  const submitButtonText = popupCms?.buttonText || copy.button;
+  const spamNoticeText = popupCms?.spamNotice || 'Dont worry we will not spam you';
+  const whatsappButtonText = popupCms?.whatsappButtonText || 'Chat instantly on WhatsApp';
+  const successTitleText = popupCms?.successTitle || copy.successTitle;
+  const successMessageText = popupCms?.successText || copy.successText;
+
+  const selectedCourse = coursesList.find((item) => item.id === program);
 
   const whatsappHref = buildWhatsAppUrl(
     appSettings?.whatsappNumber || cmsSettings?.whatsappNumber || '917838416907',
@@ -387,17 +422,17 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
           ✕
         </button>
         <aside className="enquiry-popup__aside">
-          <p className="enquiry-popup__eyebrow">{copy.eyebrow}</p>
+          <p className="enquiry-popup__eyebrow">{eyebrowText}</p>
           <h2 id="enquiry-popup-title">
-            {copy.lines[0]}
+            {titleLines[0]}
             <br />
-            {copy.lines[1]}
+            {titleLines[1]}
             <br />
-            <span>{copy.lines[2]}</span>
+            <span>{titleLines[2]}</span>
           </h2>
-          {copy.blurb ? <p className="enquiry-popup__blurb">{copy.blurb}</p> : null}
+          {blurbText ? <p className="enquiry-popup__blurb">{blurbText}</p> : null}
           <ul className="enquiry-popup__stats">
-            {STATS.map((stat) => (
+            {statsList.map((stat) => (
               <li key={stat.label}>
                 <span className={`enquiry-popup__stat-icon enquiry-popup__stat-icon--${stat.icon}`}><Icon name={stat.icon} /></span>
                 <span>
@@ -419,8 +454,8 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
         <div className="enquiry-popup__form-wrap">
           {done ? (
             <div className="enquiry-popup__done">
-              <h3>{copy.successTitle}</h3>
-              <p>{copy.successText}</p>
+              <h3>{successTitleText}</h3>
+              <p>{successMessageText}</p>
               <button type="button" className="enquiry-popup__submit" onClick={onClose}>
                 Close
               </button>
@@ -430,8 +465,8 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
               <p className="enquiry-popup__welcome">
                 <span className="enquiry-popup__spark-icon"><Icon name="spark" /></span>
                 <span>
-                  Welcome to
-                  <strong>Garima Dance Productions</strong>
+                  {welcomeTitle}
+                  <strong>{welcomeHighlight}</strong>
                 </span>
               </p>
               {copy.hint ? <p className="enquiry-popup__hint">{copy.hint}</p> : null}
@@ -549,7 +584,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
               <fieldset className="enquiry-popup__programs">
                 <legend>Which course are you interested in?</legend>
                 <div className="enquiry-popup__courses-grid">
-                  {COURSES.map((item) => {
+                  {coursesList.map((item) => {
                     const isSelected = program === item.id;
                     return (
                       <button
@@ -651,17 +686,17 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
               {errors.form ? <p className="enquiry-popup__form-error">{errors.form}</p> : null}
 
               <button type="submit" className="enquiry-popup__submit" disabled={sending}>
-                {sending ? 'Sending…' : copy.button} <span aria-hidden="true">→</span>
+                {sending ? 'Sending…' : submitButtonText} <span aria-hidden="true">→</span>
               </button>
               <p className="enquiry-popup__secure">
-                <span className="enquiry-popup__lock-icon"><Icon name="lock" /></span> 100% Secure. Your information is safe with us.
+                <span className="enquiry-popup__lock-icon"><Icon name="lock" /></span> {spamNoticeText}
               </p>
               <div className="enquiry-popup__divider">
                 <span>OR</span>
               </div>
               <a href={whatsappHref} target="_blank" rel="noreferrer" className="enquiry-popup__wa-btn">
                 <span className="enquiry-popup__wa-icon"><Icon name="whatsapp" /></span>
-                <span>Chat instantly on WhatsApp</span>
+                <span>{whatsappButtonText}</span>
               </a>
             </form>
           )}

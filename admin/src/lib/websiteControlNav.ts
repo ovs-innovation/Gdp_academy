@@ -17,9 +17,10 @@ export type WebsiteNavId =
   | "live-zoom"
   | "terms"
   | "privacy"
-  | "global";
+  | "global"
+  | "enquiry-popup";
 
-export type PageSlug = Exclude<WebsiteNavId, "overview" | "global">;
+export type PageSlug = Exclude<WebsiteNavId, "overview" | "global" | "enquiry-popup">;
 
 export type RelatedLink = {
   label: string;
@@ -242,6 +243,11 @@ export const WEBSITE_NAV_GROUPS: WebsiteNavGroup[] = [
         id: "global",
         label: "Header & Footer",
         hint: "Logo, nav, WhatsApp, announcement, SEO defaults",
+      },
+      {
+        id: "enquiry-popup",
+        label: "Enquiry & Trial Popup",
+        hint: "Edit popup courses, titles, stats, buttons and messages",
       },
     ],
   },

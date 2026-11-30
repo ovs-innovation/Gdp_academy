@@ -49,6 +49,7 @@ const PAGE_ICONS: Record<string, typeof Home> = {
   terms: ShieldCheck,
   privacy: Lock,
   global: Settings,
+  "enquiry-popup": Sparkles,
 };
 
 export function WebsitePageNav({ activeId, onSelect }: Props) {

@@ -82,7 +82,7 @@ function ClientVideoCard({
       {isPlaying && ytId ? (
         <iframe
           className="reviews-v3-video-media"
-          src={`https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+          src={`https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&mute=1&rel=0&modestbranding=1&playsinline=1`}
           title="Client story"
           allow="autoplay; encrypted-media; picture-in-picture"
           allowFullScreen

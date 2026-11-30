@@ -101,6 +101,28 @@ export interface SiteSettings {
     backgroundColor: string;
     textColor: string;
   };
+  enquiryPopup?: {
+    eyebrow?: string;
+    titleLines?: string[];
+    blurb?: string;
+    welcomeTitle?: string;
+    welcomeHighlight?: string;
+    buttonText?: string;
+    spamNotice?: string;
+    whatsappButtonText?: string;
+    successTitle?: string;
+    successText?: string;
+    stats?: Array<{
+      icon?: string;
+      value: string;
+      label: string;
+    }>;
+    courses?: Array<{
+      id: string;
+      label: string;
+      icon?: string;
+    }>;
+  };
 }
 
 export interface FAQItem {

@@ -1158,6 +1158,34 @@ export interface ApiSiteSettings {
     backgroundColor?: string;
     textColor?: string;
   };
+  enquiryPopup?: ApiEnquiryPopupSettings;
+}
+
+export interface ApiEnquiryPopupCourse {
+  id: string;
+  label: string;
+  icon?: string;
+}
+
+export interface ApiEnquiryPopupStat {
+  icon?: string;
+  value: string;
+  label: string;
+}
+
+export interface ApiEnquiryPopupSettings {
+  eyebrow?: string;
+  titleLines?: string[];
+  blurb?: string;
+  welcomeTitle?: string;
+  welcomeHighlight?: string;
+  buttonText?: string;
+  spamNotice?: string;
+  whatsappButtonText?: string;
+  successTitle?: string;
+  successText?: string;
+  stats?: ApiEnquiryPopupStat[];
+  courses?: ApiEnquiryPopupCourse[];
 }
 
 export const SiteSettingsAPI = {

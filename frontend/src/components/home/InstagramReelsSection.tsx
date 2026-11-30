@@ -52,17 +52,49 @@ const InstagramDirectReelCard = React.memo(function InstagramDirectReelCard({
   const [ready, setReady] = useState(false);
   const poster = useMemo(() => cloudinaryVideoPoster(src), [src]);
 
+  const warmUp = () => {
+    const video = videoRef.current;
+    if (video && video.preload !== 'auto') {
+      video.preload = 'auto';
+    }
+  };
+
   useEffect(() => {
     if (!isPlaying) {
       setReady(false);
+      const video = videoRef.current;
+      if (video) {
+        video.pause();
+        video.currentTime = 0;
+      }
       return;
     }
     const video = videoRef.current;
     if (!video) return;
-    video.play().catch(() => {});
+    video.preload = 'auto';
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    }
   }, [isPlaying, src]);
 
-  const play = () => onActivate(id);
+  const play = () => {
+    const video = videoRef.current;
+    if (video) {
+      video.preload = 'auto';
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          video.muted = true;
+          video.play().catch(() => {});
+        });
+      }
+    }
+    onActivate(id);
+  };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -78,11 +110,30 @@ const InstagramDirectReelCard = React.memo(function InstagramDirectReelCard({
       aria-label="Play reel"
       onClick={play}
       onKeyDown={onKeyDown}
+      onPointerEnter={warmUp}
+      onTouchStart={warmUp}
     >
       <div
         className="yt-short-iframe-wrapper"
         style={{ width: '100%', height: '100%', position: 'relative' }}
       >
+        <video
+          ref={videoRef}
+          src={src}
+          className="yt-short-iframe"
+          muted={!isPlaying}
+          loop
+          playsInline
+          controls={isPlaying}
+          preload="metadata"
+          onPlaying={() => setReady(true)}
+          style={{
+            ...mediaFillStyle,
+            opacity: isPlaying && ready ? 1 : 0,
+            pointerEvents: isPlaying ? 'auto' : 'none',
+            transition: 'opacity 0.25s ease',
+          }}
+        />
         {poster && (
           <img
             src={poster}
@@ -93,26 +144,7 @@ const InstagramDirectReelCard = React.memo(function InstagramDirectReelCard({
             style={{
               ...mediaFillStyle,
               opacity: isPlaying && ready ? 0 : 1,
-              transition: 'opacity 0.35s ease',
-            }}
-          />
-        )}
-        {isPlaying && (
-          <video
-            ref={videoRef}
-            src={src}
-            className="yt-short-iframe"
-            muted
-            loop
-            playsInline
-            autoPlay
-            controls
-            preload="auto"
-            onPlaying={() => setReady(true)}
-            style={{
-              ...mediaFillStyle,
-              opacity: ready ? 1 : 0,
-              transition: 'opacity 0.35s ease',
+              transition: 'opacity 0.25s ease',
             }}
           />
         )}
