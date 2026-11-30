@@ -656,23 +656,13 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
               <p className="enquiry-popup__secure">
                 <span className="enquiry-popup__lock-icon"><Icon name="lock" /></span> 100% Secure. Your information is safe with us.
               </p>
-              <div className="enquiry-popup__or">
-                <p>
-                  <span className="enquiry-popup__spark-icon"><Icon name="spark" /></span>
-                  <span>
-                    <strong>Awesome!</strong>
-                    Our team will contact you shortly.
-                  </span>
-                </p>
+              <div className="enquiry-popup__divider">
                 <span>OR</span>
-                <a href={whatsappHref} target="_blank" rel="noreferrer">
-                  <span className="enquiry-popup__wa"><Icon name="whatsapp" /></span>
-                  <span>
-                    Chat instantly
-                    <b>on WhatsApp</b>
-                  </span>
-                </a>
               </div>
+              <a href={whatsappHref} target="_blank" rel="noreferrer" className="enquiry-popup__wa-btn">
+                <span className="enquiry-popup__wa-icon"><Icon name="whatsapp" /></span>
+                <span>Chat instantly on WhatsApp</span>
+              </a>
             </form>
           )}
         </div>
