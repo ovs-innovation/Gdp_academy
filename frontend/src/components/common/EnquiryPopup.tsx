@@ -329,12 +329,17 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
       next.program = 'Please choose Online or Offline mode.';
     }
     if (!country) next.country = 'Select your country.';
-    if (country === 'Other' && city.trim().length < 2) next.city = 'Add your city.';
+    const cleanCity = city.trim();
+    if (!cleanCity) {
+      next.city = 'Enter your city or state.';
+    } else if (cleanCity.length < 2) {
+      next.city = 'City or state must be at least 2 characters.';
+    }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
     const chosen = selectedCourse ? `${selectedCourse.label}${courseMode ? ` (${courseMode})` : ''}` : programLabel(program);
-    const place = country === 'Other' ? city.trim() : country;
+    const place = [cleanCity, country].filter(Boolean).join(', ');
     const message = [
       `${copy.purposeLabel}${intent.topic ? `: ${intent.topic}` : ''}.`,
       chosen ? `Course: ${chosen}.` : '',
@@ -578,9 +583,9 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
               </fieldset>
 
               <label className="enquiry-popup__field">
-                <span>Country / City</span>
-                <span className="enquiry-popup__control">
-                  <span className="enquiry-popup__glyph enquiry-popup__glyph--pin"><Icon name="pin" /></span>
+                <span>Country</span>
+                <span className={`enquiry-popup__control${errors.country ? ' is-invalid' : ''}`}>
+                  <span className="enquiry-popup__glyph enquiry-popup__glyph--globe"><Icon name="globe" /></span>
                   <button
                     type="button"
                     className={`enquiry-popup__picker${country ? '' : ' is-placeholder'}`}
@@ -600,6 +605,11 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                             onClick={() => {
                               setCountry(item);
                               setOpenMenu(null);
+                              setErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.country;
+                                return next;
+                              });
                             }}
                           >
                             {COUNTRY_ISO[item] ? <Flag iso={COUNTRY_ISO[item]} /> : null}
@@ -612,15 +622,31 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                 </span>
                 {errors.country ? <em>{errors.country}</em> : null}
               </label>
-              {country === 'Other' ? (
-                <label className="enquiry-popup__field">
-                  <span>City</span>
-                  <span className="enquiry-popup__control">
-                    <input value={city} onChange={(event) => setCity(event.target.value.slice(0, 60))} placeholder="Your city" />
-                  </span>
-                  {errors.city ? <em>{errors.city}</em> : null}
-                </label>
-              ) : null}
+
+              <label className="enquiry-popup__field">
+                <span>City or State</span>
+                <span className={`enquiry-popup__control${errors.city ? ' is-invalid' : ''}`}>
+                  <span className="enquiry-popup__glyph enquiry-popup__glyph--pin"><Icon name="pin" /></span>
+                  <input
+                    value={city}
+                    onChange={(event) => {
+                      const val = event.target.value.slice(0, 60);
+                      setCity(val);
+                      if (errors.city && val.trim().length >= 2) {
+                        setErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.city;
+                          return next;
+                        });
+                      }
+                    }}
+                    placeholder="Enter your city or state (e.g. Ghaziabad, Delhi)"
+                    autoComplete="address-level2"
+                    maxLength={60}
+                  />
+                </span>
+                {errors.city ? <em>{errors.city}</em> : null}
+              </label>
 
               {errors.form ? <p className="enquiry-popup__form-error">{errors.form}</p> : null}
 
