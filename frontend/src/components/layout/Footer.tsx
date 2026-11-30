@@ -34,8 +34,6 @@ const Footer: React.FC = () => {
     { label: 'About', href: '/about' },
     { label: 'Services', href: '/services' },
     { label: 'Programs', href: '/programs' },
-    { label: 'Upcoming Workshops', href: '/workshops' },
-    { label: 'Gallery', href: '/gallery' },
     { label: 'Blog', href: '/blog' },
     { label: 'Review', href: '/#reviews' },
     { label: 'Contact', href: '/contact' },
@@ -62,12 +60,25 @@ const Footer: React.FC = () => {
     );
   };
 
+  const isExcludedFooterLink = (href: string, label: string) => {
+    const normalizedPath = href.toLowerCase().replace(/\/+$/, '') || '/';
+    const normalizedName = label.toLowerCase().trim();
+    return (
+      isLibraryNavItem(href, label) ||
+      normalizedPath === '/gallery' ||
+      normalizedName.includes('gallery') ||
+      normalizedPath === '/workshops' ||
+      normalizedPath === '/workshop' ||
+      normalizedName.includes('workshop')
+    );
+  };
+
   const rawFooterLinks =
     settings?.footerLinks && settings.footerLinks.length > 0
       ? settings.footerLinks
       : defaultFooterLinks;
   const filteredFooterLinks = rawFooterLinks.filter(
-    (link) => !isLibraryNavItem(link.href, link.label),
+    (link) => !isExcludedFooterLink(link.href, link.label),
   );
 
   const hasBlogLink = filteredFooterLinks.some(

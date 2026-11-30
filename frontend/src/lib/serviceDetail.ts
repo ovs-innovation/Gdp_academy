@@ -2,11 +2,125 @@ import type { CMSContent } from "../services/cmsService";
 import { getLocalizedValue } from "../utils/contentHelper";
 import { resolvePublicMediaUrl, extractYoutubeVideoId, optimizeCloudinaryImage } from "../utils/mediaUrl";
 import { SERVICE_DATA } from "./serviceDetailData";
+import type { ServiceVideoItem } from "../components/services/ServiceVideoSection";
 import {
   getServiceCategory,
   getServiceTheme,
   type ServiceThemeId,
 } from "./serviceThemes";
+
+export const DEFAULT_ROUTINE_VIDEOS: ServiceVideoItem[] = [
+  {
+    id: "rot-1",
+    ytId: "t_U6KbVqRDg",
+    title: "Power Hip-Hop Routine Breakdown",
+    tag: "Choreography",
+    duration: "0:45",
+    views: "14K views",
+  },
+  {
+    id: "rot-2",
+    ytId: "wiDo4xWDrdY",
+    title: "Signature Wedding Couple Routine",
+    tag: "Wedding Dance",
+    duration: "0:58",
+    views: "32K views",
+  },
+  {
+    id: "rot-3",
+    ytId: "OMr8rMSe_GQ",
+    title: "Classical Fusion Semi-Classical Masterclass",
+    tag: "Classical Fusion",
+    duration: "1:02",
+    views: "18K views",
+  },
+  {
+    id: "rot-4",
+    ytId: "IyyCJjf8iqM",
+    title: "Bollywood Beats High-Energy Choreography",
+    tag: "Bollywood",
+    duration: "0:50",
+    views: "28K views",
+  },
+  {
+    id: "rot-5",
+    ytId: "N_M1J_wgKcI",
+    title: "Contemporary Flow & Emotional Expression",
+    tag: "Contemporary",
+    duration: "0:48",
+    views: "15K views",
+  },
+];
+
+export const DEFAULT_STUDENT_VIDEOS: ServiceVideoItem[] = [
+  {
+    id: "stu-1",
+    ytId: "xnvhC3obxHg",
+    title: "Energetic Stage Recital by Intermediate Batch",
+    tag: "Stage Performance",
+    duration: "0:55",
+    views: "25K views",
+  },
+  {
+    id: "stu-2",
+    ytId: "t_7IgCxN3kc",
+    title: "Street Jam Freestyle Student Showcase",
+    tag: "Student Jam",
+    duration: "0:40",
+    views: "10K views",
+  },
+  {
+    id: "stu-3",
+    ytId: "ziBaK1q7L2Q",
+    title: "Garima Dance Intensive Workshop Batch Showcase",
+    tag: "Workshop Batch",
+    duration: "1:15",
+    views: "45K views",
+  },
+  {
+    id: "stu-4",
+    ytId: "5EpB_2G9aPA",
+    title: "Family & Friends Wedding Performance Showcase",
+    tag: "Wedding Sangeet",
+    duration: "1:10",
+    views: "22K views",
+  },
+];
+
+export const DEFAULT_TESTIMONIAL_VIDEOS: ServiceVideoItem[] = [
+  {
+    id: "test-1",
+    ytId: "2iM5RoR0khg",
+    title: "From Absolute Beginner to Confident Dancer — Ananya's Story",
+    tag: "Student Story",
+    duration: "1:20",
+    views: "Student Review",
+  },
+  {
+    id: "test-2",
+    ytId: "3PQOq9pMMl4",
+    title: "Transforming Posture & Fitness with Daily Dance — Rahul",
+    tag: "Fitness Journey",
+    duration: "1:05",
+    views: "Student Review",
+  },
+  {
+    id: "test-3",
+    ytId: "IIgDyLDnGK8",
+    title: "Creating Our Dream Wedding Sangeet in 2 Weeks — Priya & Karan",
+    tag: "Wedding Couple",
+    duration: "1:15",
+    views: "Couple Story",
+  },
+  {
+    id: "test-4",
+    ytId: "IC7_5UXBQvE",
+    title: "Global Live Classes: World-Class Training at Home — Sneha",
+    tag: "Online Batch",
+    duration: "1:10",
+    views: "Online Student",
+  },
+];
 
 export type ServiceDetailData = {
   title: string;
@@ -28,6 +142,9 @@ export type ServiceDetailData = {
   bookingTitle?: string;
   bookingDesc?: string;
   finalCtaTitle?: string;
+  routineVideos?: ServiceVideoItem[];
+  studentVideos?: ServiceVideoItem[];
+  testimonialVideos?: ServiceVideoItem[];
 };
 
 const DEFAULT_SERVICE_IMAGE =
@@ -179,6 +296,9 @@ export function cmsContentToServiceDetail(cms: CMSContent): ServiceDetailData {
     ctaLabel: c.ctaLabel,
     bookingTitle: c.bookingTitle,
     bookingDesc: c.bookingDesc,
+    routineVideos: Array.isArray(c.routineVideos) ? c.routineVideos : undefined,
+    studentVideos: Array.isArray(c.studentVideos) ? c.studentVideos : undefined,
+    testimonialVideos: Array.isArray(c.testimonialVideos) ? c.testimonialVideos : undefined,
   };
 }
 
@@ -192,11 +312,14 @@ export function buildServiceDetail(
   const theme = getServiceTheme(slug, cmsPartial?.theme || hardcoded?.theme);
 
   const base: ServiceDetailData = {
-    title: hardcoded?.title || cmsPartial?.title || slug.replace(/-/g, " "),
-    tagline: hardcoded?.tagline || cmsPartial?.tagline || theme.heroBadge,
+    title:
+      cmsPartial?.title && cmsPartial.title !== "Service"
+        ? cmsPartial.title
+        : hardcoded?.title || slug.replace(/-/g, " "),
+    tagline: cmsPartial?.tagline || hardcoded?.tagline || theme.heroBadge,
     description:
-      hardcoded?.description ||
       cmsPartial?.description ||
+      hardcoded?.description ||
       `Discover expert-led ${slug.replace(/-/g, " ")} with Garima Dance Productions.`,
     features:
       (cmsPartial?.features?.length ? cmsPartial.features : hardcoded?.features) || [],
@@ -232,6 +355,15 @@ export function buildServiceDetail(
     bookingDesc: cmsPartial?.bookingDesc || hardcoded?.bookingDesc || theme.bookingDesc,
     finalCtaTitle:
       hardcoded?.finalCtaTitle || theme.finalCtaTitle,
+    routineVideos: isNonEmpty(cmsPartial?.routineVideos)
+      ? cmsPartial!.routineVideos
+      : hardcoded?.routineVideos || DEFAULT_ROUTINE_VIDEOS,
+    studentVideos: isNonEmpty(cmsPartial?.studentVideos)
+      ? cmsPartial!.studentVideos
+      : hardcoded?.studentVideos || DEFAULT_STUDENT_VIDEOS,
+    testimonialVideos: isNonEmpty(cmsPartial?.testimonialVideos)
+      ? cmsPartial!.testimonialVideos
+      : hardcoded?.testimonialVideos || DEFAULT_TESTIMONIAL_VIDEOS,
   };
 
   if (!base.features.length) {
@@ -263,6 +395,18 @@ export function buildServiceDetail(
 
   if (!base.gallery?.length) {
     base.gallery = [base.image];
+  }
+
+  if (!base.routineVideos?.length) {
+    base.routineVideos = hardcoded?.routineVideos || DEFAULT_ROUTINE_VIDEOS;
+  }
+
+  if (!base.studentVideos?.length) {
+    base.studentVideos = hardcoded?.studentVideos || DEFAULT_STUDENT_VIDEOS;
+  }
+
+  if (!base.testimonialVideos?.length) {
+    base.testimonialVideos = hardcoded?.testimonialVideos || DEFAULT_TESTIMONIAL_VIDEOS;
   }
 
   return base;

@@ -289,6 +289,8 @@ const seed = async () => {
         { label: "Home", href: "/" },
         { label: "About", href: "/about" },
         { label: "Services", href: "/services" },
+        { label: "Workshops", href: "/workshops" },
+        { label: "Gallery", href: "/gallery" },
         { label: "Review", href: "/#reviews" },
         { label: "Contact", href: "/contact" }
       ],
@@ -296,11 +298,10 @@ const seed = async () => {
         { label: "Home", href: "/" },
         { label: "About", href: "/about" },
         { label: "Services", href: "/services" },
-        { label: "Review", href: "/#reviews" },
-        { label: "Contact", href: "/contact" },
         { label: "Programs", href: "/programs" },
-        { label: "Upcoming Workshops", href: "/workshops" },
-        { label: "Gallery", href: "/gallery" }
+        { label: "Blog", href: "/blog" },
+        { label: "Review", href: "/#reviews" },
+        { label: "Contact", href: "/contact" }
       ],
       footerText: "© 2026 Garima Dance Production. Designed to inspire movement, elegance, and cultural legacy.",
       socialLinks: [

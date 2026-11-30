@@ -16,6 +16,8 @@ import {
 import { getServiceTheme } from "../lib/serviceThemes";
 import { buildWhatsAppUrl } from "../utils/whatsapp";
 import { getCMSByKey } from "../services/cmsService";
+import ServiceVideoSection from "../components/services/ServiceVideoSection";
+import ServiceProcessTimeline from "../components/services/ServiceProcessTimeline";
 import "../styles/services.css";
 
 const ServiceDetail: React.FC = () => {
@@ -78,9 +80,11 @@ const ServiceDetail: React.FC = () => {
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
   useEffect(() => {
     setIsPlayingVideo(false);
+    setActiveVideoId(null);
   }, [slug]);
 
   if (!service && (!siteDataReady || !lookupDone)) {
@@ -131,23 +135,36 @@ const ServiceDetail: React.FC = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               >
-                <Link to="/services" className="svcd-back-link">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M19 12H5M12 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Back to Services
-                </Link>
-                <div className="svcd-hero-badge">
-                  <span className="svcd-badge-text">{service.heroBadge}</span>
+                <div className="svcd-hero-header-group">
+                  {service.heroBadge ? (
+                    <div className="svcd-hero-badge">
+                      <span className="svcd-badge-text">{service.heroBadge}</span>
+                    </div>
+                  ) : null}
+                  <h1 className="svcd-title">{service.title}</h1>
                 </div>
-                <h1 className="svcd-title">{service.title}</h1>
                 <p className="svcd-subtitle">{service.tagline}</p>
-                <div className="svcd-hero-pills">
-                  {service.features.slice(0, 4).map((feat) => (
-                    <span key={feat} className="svcd-hero-pill">
-                      {feat}
-                    </span>
-                  ))}
+                <div className="svcd-hero-pills-slider" aria-label="Service highlights">
+                  <div className="svcd-pills-track">
+                    {(service.features.length < 5
+                      ? [...service.features, ...service.features]
+                      : service.features
+                    ).map((feat, index) => (
+                      <span key={`f1-${index}`} className="svcd-hero-pill">
+                        <span className="svcd-pill-dot" />
+                        {feat}
+                      </span>
+                    ))}
+                    {(service.features.length < 5
+                      ? [...service.features, ...service.features]
+                      : service.features
+                    ).map((feat, index) => (
+                      <span key={`f2-${index}`} className="svcd-hero-pill" aria-hidden="true">
+                        <span className="svcd-pill-dot" />
+                        {feat}
+                      </span>
+                    ))}
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -234,6 +251,36 @@ const ServiceDetail: React.FC = () => {
           </section>
         ) : null}
 
+        {/* 1. Routine Choreographies With Us */}
+        <ServiceVideoSection
+          badge="CHOREOGRAPHY"
+          title="Routine Choreographies With Us"
+          subtitle="Explore signature routine breakdowns and energetic choreography sessions taught at GDP."
+          videos={service.routineVideos || []}
+          activeVideoId={activeVideoId}
+          onPlayVideo={setActiveVideoId}
+        />
+
+        {/* 2. Performed by Students */}
+        <ServiceVideoSection
+          badge="STUDENT SHOWCASES"
+          title="Performed by Students"
+          subtitle="Watch our talented students shine in live performances, annual recitals, and studio showcases."
+          videos={service.studentVideos || []}
+          activeVideoId={activeVideoId}
+          onPlayVideo={setActiveVideoId}
+        />
+
+        {/* 3. Why Students Love GDP */}
+        <ServiceVideoSection
+          badge="STUDENT STORIES & REVIEWS"
+          title="Why Students Love GDP"
+          subtitle="Real experiences, transformations, and heartfelt reviews from students across the globe."
+          videos={service.testimonialVideos || []}
+          activeVideoId={activeVideoId}
+          onPlayVideo={setActiveVideoId}
+        />
+
         {gallery.length > 0 ? (
           <section className="svcd-gallery-strip">
             <div className="container">
@@ -282,39 +329,16 @@ const ServiceDetail: React.FC = () => {
           </div>
         </section>
 
-        <section className="svcd-process-section section-padding">
-          <div className="container">
-            <div className="svcd-center-header">
-              <span className="svcd-section-badge">HOW IT WORKS</span>
-              <h2 className="svcd-section-title">{service.processTitle}</h2>
-              <p className="svcd-section-desc">{service.processSubtitle}</p>
-            </div>
-
-            <div className="svcd-alternating-rows">
-              {(service.processSteps || []).map((step, i) => (
-                <div key={step.num} className={`svcd-process-row${i % 2 !== 0 ? " reverse" : ""}`}>
-                  <div className="svcd-process-text-col">
-                    <div className="svcd-process-num">{step.num}</div>
-                    <h3>{step.title}</h3>
-                    <p>{step.description}</p>
-                  </div>
-                  <div className="svcd-process-visual-col">
-                    <div className="svcd-visual-container">
-                      <img
-                        src={step.image}
-                        alt={step.title}
-                        className="svcd-process-img"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      <div className="svcd-visual-glow" />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        {service.processSteps && service.processSteps.length > 0 && (
+          <ServiceProcessTimeline
+            steps={service.processSteps}
+            title={service.processTitle}
+            subtitle={service.processSubtitle}
+            badge="HOW IT WORKS"
+            accentColor={theme.accent}
+            accentRgb={theme.accentRgb}
+          />
+        )}
 
         <section id="enquire" className="svcd-booking-section section-padding">
           <div className="container">

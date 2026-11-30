@@ -142,6 +142,8 @@ const Header: React.FC = () => {
     { name: "Home", path: "/" },
     { name: "About", path: "/about" },
     { name: "Services", path: "/services" },
+    { name: "Workshops", path: "/workshops" },
+    { name: "Gallery", path: "/gallery" },
     { name: "Review", path: "/#reviews" },
     { name: "Contact", path: "/contact" },
   ];
@@ -167,7 +169,76 @@ const Header: React.FC = () => {
 
   const isHomePage = location.pathname === "/" || location.pathname === "";
 
-  const navLinks = primaryNavLinks;
+  const isExcludedNavItem = (path: string, name: string) => {
+    const normalizedPath = path.toLowerCase().replace(/\/+$/, "") || "/";
+    const normalizedName = name.toLowerCase().trim();
+    return (
+      normalizedPath === "/library" ||
+      normalizedPath === "/videos" ||
+      normalizedName.includes("library") ||
+      normalizedPath === "/membership" ||
+      normalizedName === "membership" ||
+      normalizedPath === "/programs" ||
+      normalizedName === "programs"
+    );
+  };
+
+  const navLinks = React.useMemo(() => {
+    if (!settings?.navLinks || settings.navLinks.length === 0) {
+      return primaryNavLinks;
+    }
+    const cleanList = settings.navLinks
+      .filter((l) => !isExcludedNavItem(l.href, l.label))
+      .map((l) => ({ name: l.label, path: l.href }));
+
+    // 1. Ensure Services is NEVER missing
+    const hasServices = cleanList.some((l) => isServicesNav(l.path, l.name));
+    if (!hasServices) {
+      const aboutIdx = cleanList.findIndex(
+        (l) => l.path.toLowerCase() === "/about" || l.name.toLowerCase() === "about"
+      );
+      const insertAt = aboutIdx !== -1 ? aboutIdx + 1 : 2;
+      cleanList.splice(insertAt, 0, { name: "Services", path: "/services" });
+    }
+
+    // 2. Ensure Workshops is present
+    const hasWorkshops = cleanList.some(
+      (l) => l.path.includes("/workshop") || l.name.toLowerCase().includes("workshop")
+    );
+    if (!hasWorkshops) {
+      const svcIdx = cleanList.findIndex((l) => isServicesNav(l.path, l.name));
+      const insertAt = svcIdx !== -1 ? svcIdx + 1 : cleanList.length - 2;
+      cleanList.splice(insertAt, 0, { name: "Workshops", path: "/workshops" });
+    }
+
+    // 3. Ensure Gallery is present
+    const hasGallery = cleanList.some(
+      (l) => l.path.includes("/gallery") || l.name.toLowerCase().includes("gallery")
+    );
+    if (!hasGallery) {
+      const wshIdx = cleanList.findIndex(
+        (l) => l.path.includes("/workshop") || l.name.toLowerCase().includes("workshop")
+      );
+      const insertAt = wshIdx !== -1 ? wshIdx + 1 : cleanList.length - 2;
+      cleanList.splice(insertAt, 0, { name: "Gallery", path: "/gallery" });
+    }
+
+    // 4. Ensure Review is present
+    const hasReview = cleanList.some((l) => isReviewsNav(l.path));
+    if (!hasReview) {
+      const contactIdx = cleanList.findIndex((l) => isContactHref(l.path, l.name));
+      const insertAt = contactIdx !== -1 ? contactIdx : cleanList.length;
+      cleanList.splice(insertAt, 0, { name: "Review", path: "/#reviews" });
+    }
+
+    // 5. Ensure Contact is present
+    const hasContact = cleanList.some((l) => isContactHref(l.path, l.name));
+    if (!hasContact) {
+      cleanList.push({ name: "Contact", path: "/contact" });
+    }
+
+    return cleanList;
+  }, [settings?.navLinks]);
 
   const brandLine1 = settings?.brandLine1 || "Garima";
   const brandLine2 = settings?.brandLine2 || "Dance";

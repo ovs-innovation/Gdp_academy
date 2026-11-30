@@ -50,10 +50,16 @@
 
 .nav-list {
   display: flex;
-  gap: 30px;
+  gap: 22px;
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+@media (min-width: 1240px) {
+  .nav-list {
+    gap: 28px;
+  }
 }
 
 .nav-link {
