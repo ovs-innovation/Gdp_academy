@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion';
 import LazyImage from '../common/LazyImage';
 import { extractYoutubeVideoId, normalizeVideoSource } from '../../utils/mediaUrl';
+import { usePauseOnScroll } from '../../hooks/usePauseOnScroll';
 
 export type ClientReviewCard = {
   name: string;
@@ -47,16 +48,21 @@ function ClientVideoCard({
   quote,
   isPlaying,
   onPlay,
+  onStop,
 }: {
   vid: string;
   img?: string;
   quote?: string;
   isPlaying: boolean;
   onPlay: () => void;
+  onStop: () => void;
 }) {
+  const cardRef = useRef<HTMLDivElement>(null);
   const normalized = normalizeVideoSource(vid);
   const ytId = extractYoutubeVideoId(normalized);
   const [thumbKind, setThumbKind] = useState<'max' | 'hq' | 'image'>(ytId ? 'max' : 'image');
+
+  usePauseOnScroll(cardRef, isPlaying, onStop);
 
   useEffect(() => {
     setThumbKind(ytId ? 'max' : 'image');
@@ -78,7 +84,7 @@ function ClientVideoCard({
     : img;
 
   return (
-    <div className="reviews-v3-carousel-item reviews-v3-video-card">
+    <div ref={cardRef} className="reviews-v3-carousel-item reviews-v3-video-card">
       {isPlaying && ytId ? (
         <iframe
           className="reviews-v3-video-media"
@@ -364,6 +370,7 @@ const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                       quote={item.quote}
                       isPlaying={playingId === item.id}
                       onPlay={() => setPlayingId(item.id)}
+                      onStop={() => setPlayingId((curr) => (curr === item.id ? null : curr))}
                     />
                   ),
                 )}

@@ -1,28 +1,51 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import MediaPlayButton from './MediaPlayButton';
 import { warmupMediaOrigins } from '../../utils/mediaWarmup';
+import { usePauseOnScroll } from '../../hooks/usePauseOnScroll';
 
 type Props = {
   reelId: string;
   isPlaying: boolean;
   onPlay: () => void;
+  onStop?: () => void;
 };
 
-const InstaReelCard: React.FC<Props> = ({ reelId, isPlaying, onPlay }) => {
+const InstaReelCard: React.FC<Props> = ({ reelId, isPlaying, onPlay, onStop }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const wasPlayingRef = useRef(false);
+  const [embedNonce, setEmbedNonce] = useState(0);
+
+  useEffect(() => {
+    if (wasPlayingRef.current && !isPlaying) {
+      // Reset the Instagram iframe when stopped/paused so audio/video stops completely
+      setEmbedNonce((n) => n + 1);
+    }
+    wasPlayingRef.current = isPlaying;
+  }, [isPlaying]);
+
+  useEffect(() => {
+    wasPlayingRef.current = false;
+    setEmbedNonce(0);
+  }, [reelId]);
+
+  usePauseOnScroll(cardRef, isPlaying, () => onStop?.());
+
   const warmUp = () => {
     warmupMediaOrigins();
   };
 
   return (
     <div
+      ref={cardRef}
       className="yt-short-card"
-      onClick={onPlay}
+      onClick={isPlaying ? undefined : onPlay}
       onPointerEnter={warmUp}
       onTouchStart={warmUp}
-      role="button"
-      tabIndex={0}
-      aria-label={`Play Instagram reel ${reelId}`}
+      role={isPlaying ? undefined : 'button'}
+      tabIndex={isPlaying ? undefined : 0}
+      aria-label={isPlaying ? undefined : `Play Instagram reel ${reelId}`}
       onKeyDown={(e) => {
+        if (isPlaying) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onPlay();
@@ -31,8 +54,8 @@ const InstaReelCard: React.FC<Props> = ({ reelId, isPlaying, onPlay }) => {
     >
       <div className="yt-short-iframe-wrapper" style={{ width: '100%', height: '100%', position: 'relative' }}>
         <iframe
-          // Stable key so the iframe is never destroyed/reloaded on click!
-          key={reelId}
+          // Keep stable while playing; only reset when stopping a playing reel
+          key={`${reelId}-${embedNonce}`}
           src={`https://www.instagram.com/p/${reelId}/embed/`}
           className="yt-short-iframe"
           frameBorder="0"

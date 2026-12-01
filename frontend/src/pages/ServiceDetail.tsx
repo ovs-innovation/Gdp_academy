@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import Layout from "../components/layout/Layout";
@@ -18,6 +18,7 @@ import { buildWhatsAppUrl } from "../utils/whatsapp";
 import { getCMSByKey } from "../services/cmsService";
 import ServiceVideoSection from "../components/services/ServiceVideoSection";
 import ServiceProcessTimeline from "../components/services/ServiceProcessTimeline";
+import { usePauseOnScroll } from "../hooks/usePauseOnScroll";
 import "../styles/services.css";
 
 const ServiceDetail: React.FC = () => {
@@ -81,6 +82,21 @@ const ServiceDetail: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const heroShowcaseRef = useRef<HTMLDivElement>(null);
+
+  const stopHeroVideo = useCallback(() => {
+    setIsPlayingVideo(false);
+  }, []);
+
+  usePauseOnScroll(
+    heroShowcaseRef,
+    Boolean(service?.youtubeId && isPlayingVideo),
+    stopHeroVideo,
+  );
+
+  const stopSectionVideo = useCallback((id: string) => {
+    setActiveVideoId((curr) => (curr === id ? null : curr));
+  }, []);
 
   useEffect(() => {
     setIsPlayingVideo(false);
@@ -176,6 +192,7 @@ const ServiceDetail: React.FC = () => {
               </motion.div>
 
               <motion.div
+                ref={heroShowcaseRef}
                 className="svcd-hero-showcase"
                 initial={{ opacity: 0, scale: 0.94, x: 40 }}
                 animate={{ opacity: 1, scale: 1, x: 0 }}
@@ -259,6 +276,7 @@ const ServiceDetail: React.FC = () => {
           videos={service.routineVideos || []}
           activeVideoId={activeVideoId}
           onPlayVideo={setActiveVideoId}
+          onStopVideo={stopSectionVideo}
         />
 
         {/* 2. Performed by Students */}
@@ -269,6 +287,7 @@ const ServiceDetail: React.FC = () => {
           videos={service.studentVideos || []}
           activeVideoId={activeVideoId}
           onPlayVideo={setActiveVideoId}
+          onStopVideo={stopSectionVideo}
         />
 
         {/* 3. Why Students Love GDP */}
@@ -279,6 +298,7 @@ const ServiceDetail: React.FC = () => {
           videos={service.testimonialVideos || []}
           activeVideoId={activeVideoId}
           onPlayVideo={setActiveVideoId}
+          onStopVideo={stopSectionVideo}
         />
 
         {gallery.length > 0 ? (

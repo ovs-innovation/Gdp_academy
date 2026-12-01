@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import MediaPlayButton from './MediaPlayButton';
+import { usePauseOnScroll } from '../../hooks/usePauseOnScroll';
 
 type Props = {
   src: string;
   isPlaying: boolean;
   onPlay: () => void;
+  onStop?: () => void;
   title?: string;
   likes?: string;
   comments?: string;
@@ -16,13 +18,17 @@ const DirectVideoCard: React.FC<Props> = ({
   src,
   isPlaying,
   onPlay,
+  onStop,
   title,
   likes,
   comments,
   views,
 }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPreloaded, setIsPreloaded] = useState(false);
+
+  usePauseOnScroll(cardRef, isPlaying, () => onStop?.());
 
   const warmUp = () => {
     if (!isPreloaded) {
@@ -49,11 +55,11 @@ const DirectVideoCard: React.FC<Props> = ({
       }
     } else {
       video.pause();
-      video.currentTime = 0;
     }
   }, [isPlaying, src]);
 
   const handleClick = () => {
+    if (isPlaying) return;
     const video = videoRef.current;
     if (video) {
       video.preload = 'auto';
@@ -71,14 +77,16 @@ const DirectVideoCard: React.FC<Props> = ({
 
   return (
     <div
+      ref={cardRef}
       className="yt-short-card"
       onClick={handleClick}
       onPointerEnter={warmUp}
       onTouchStart={warmUp}
-      role="button"
-      tabIndex={0}
-      aria-label={`Play ${title || 'video'}`}
+      role={isPlaying ? undefined : 'button'}
+      tabIndex={isPlaying ? undefined : 0}
+      aria-label={isPlaying ? undefined : `Play ${title || 'video'}`}
       onKeyDown={(e) => {
+        if (isPlaying) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           handleClick();

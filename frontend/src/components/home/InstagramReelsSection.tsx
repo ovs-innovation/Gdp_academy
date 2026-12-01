@@ -5,6 +5,7 @@ import InstaReelCard from './InstaReelCard';
 import MediaPlayButton from './MediaPlayButton';
 import { isDirectVideoUrl, resolvePublicMediaUrl } from '../../utils/mediaUrl';
 import type { InstagramReelItem } from '../../lib/homeCms';
+import { usePauseOnScroll } from '../../hooks/usePauseOnScroll';
 
 const mediaFillStyle: React.CSSProperties = {
   position: 'absolute',
@@ -36,6 +37,7 @@ type DirectReelProps = {
   src: string;
   isPlaying: boolean;
   onActivate: (id: string) => void;
+  onStop?: () => void;
   likes?: string;
   comments?: string;
 };
@@ -45,12 +47,16 @@ const InstagramDirectReelCard = React.memo(function InstagramDirectReelCard({
   src,
   isPlaying,
   onActivate,
+  onStop,
   likes,
   comments,
 }: DirectReelProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
   const poster = useMemo(() => cloudinaryVideoPoster(src), [src]);
+
+  usePauseOnScroll(cardRef, isPlaying, () => onStop?.());
 
   const warmUp = () => {
     const video = videoRef.current;
@@ -65,7 +71,6 @@ const InstagramDirectReelCard = React.memo(function InstagramDirectReelCard({
       const video = videoRef.current;
       if (video) {
         video.pause();
-        video.currentTime = 0;
       }
       return;
     }
@@ -82,6 +87,7 @@ const InstagramDirectReelCard = React.memo(function InstagramDirectReelCard({
   }, [isPlaying, src]);
 
   const play = () => {
+    if (isPlaying) return;
     const video = videoRef.current;
     if (video) {
       video.preload = 'auto';
@@ -97,6 +103,7 @@ const InstagramDirectReelCard = React.memo(function InstagramDirectReelCard({
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (isPlaying) return;
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
     play();
@@ -104,10 +111,11 @@ const InstagramDirectReelCard = React.memo(function InstagramDirectReelCard({
 
   return (
     <div
+      ref={cardRef}
       className="yt-short-card"
-      role="button"
-      tabIndex={0}
-      aria-label="Play reel"
+      role={isPlaying ? undefined : 'button'}
+      tabIndex={isPlaying ? undefined : 0}
+      aria-label={isPlaying ? undefined : 'Play reel'}
       onClick={play}
       onKeyDown={onKeyDown}
       onPointerEnter={warmUp}
@@ -260,6 +268,9 @@ const InstagramReelsSection: React.FC<Props> = ({
                     src={videoSrc}
                     isPlaying={activeVideoId === itemId}
                     onActivate={setActiveVideoId}
+                    onStop={() => {
+                      if (activeVideoId === itemId) setActiveVideoId(null);
+                    }}
                     likes={r.likes}
                     comments={r.comments}
                   />
@@ -273,6 +284,9 @@ const InstagramReelsSection: React.FC<Props> = ({
                     reelId={reelId}
                     isPlaying={isPlaying}
                     onPlay={() => setActiveVideoId(reelId)}
+                    onStop={() => {
+                      if (activeVideoId === reelId) setActiveVideoId(null);
+                    }}
                   />
                 );
               }

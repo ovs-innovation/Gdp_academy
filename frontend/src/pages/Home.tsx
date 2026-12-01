@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Layout from '../components/layout/Layout';
@@ -17,6 +17,7 @@ import MediaPlayButton from '../components/home/MediaPlayButton';
 import InstagramReelsSection from '../components/home/InstagramReelsSection';
 import ReviewsSection from '../components/home/ReviewsSection';
 import { useScrollToHash } from '../hooks/useScrollToHash';
+import { usePauseOnScroll } from '../hooks/usePauseOnScroll';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import HomeMediaMarquee from '../components/home/HomeMediaMarquee';
 import {
@@ -359,6 +360,7 @@ const Home: React.FC = () => {
   const [isMuted, setIsMuted] = useState(true);
   const [aboutPlaying, setAboutPlaying] = useState(false);
   const [aboutPosterFailed, setAboutPosterFailed] = useState(false);
+  const aboutContainerRef = useRef<HTMLDivElement>(null);
   const aboutFrameRef = useRef<HTMLIFrameElement>(null);
   const aboutPoster = aboutPosterFailed
     ? `https://i.ytimg.com/vi/${aboutYoutubeId}/hqdefault.jpg`
@@ -415,6 +417,24 @@ const Home: React.FC = () => {
       setIsMuted(false);
     }
   };
+
+  const handlePauseAbout = useCallback(() => {
+    setAboutPlaying(false);
+    const frame = aboutFrameRef.current?.contentWindow;
+    if (frame) {
+      frame.postMessage(
+        JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }),
+        '*',
+      );
+      frame.postMessage(
+        JSON.stringify({ event: 'command', func: 'mute', args: [] }),
+        '*',
+      );
+    }
+    setIsMuted(true);
+  }, []);
+
+  usePauseOnScroll(aboutContainerRef, aboutPlaying, handlePauseAbout);
 
   return (
     <Layout>
@@ -597,6 +617,7 @@ const Home: React.FC = () => {
         <div className="container">
           <div className="about-content-wrapper">
             <div
+              ref={aboutContainerRef}
               className="about-image-container animate-fade-in"
               style={{
                 position: 'relative',

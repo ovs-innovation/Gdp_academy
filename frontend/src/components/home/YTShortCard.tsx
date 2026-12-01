@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import MediaPlayButton from './MediaPlayButton';
 import { prefetchUrl, warmupMediaOrigins } from '../../utils/mediaWarmup';
+import { usePauseOnScroll } from '../../hooks/usePauseOnScroll';
 
 type Props = {
   ytId: string;
@@ -8,6 +9,7 @@ type Props = {
   views?: string;
   isPlaying: boolean;
   onPlay: () => void;
+  onStop?: () => void;
 };
 
 const posterFill: React.CSSProperties = {
@@ -40,9 +42,12 @@ function posterUrl(ytId: string, kind: 'webp' | 'jpg'): string {
   return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
 }
 
-const YTShortCard: React.FC<Props> = ({ ytId, title, views, isPlaying, onPlay }) => {
+const YTShortCard: React.FC<Props> = ({ ytId, title, views, isPlaying, onPlay, onStop }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
   const [thumbKind, setThumbKind] = useState<'webp' | 'jpg'>('webp');
   const [frameReady, setFrameReady] = useState(false);
+
+  usePauseOnScroll(cardRef, isPlaying, () => onStop?.());
 
   useEffect(() => {
     setFrameReady(false);
@@ -72,6 +77,7 @@ const YTShortCard: React.FC<Props> = ({ ytId, title, views, isPlaying, onPlay })
 
   return (
     <div
+      ref={cardRef}
       className="yt-short-card"
       role={isPlaying ? undefined : 'button'}
       tabIndex={isPlaying ? undefined : 0}

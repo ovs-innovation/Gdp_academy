@@ -87,6 +87,9 @@ const YouTubeShortsSection: React.FC<Props> = ({
                       src={videoSrc}
                       isPlaying={activeVideoId === itemId}
                       onPlay={() => setActiveVideoId(itemId)}
+                      onStop={() => {
+                        if (activeVideoId === itemId) setActiveVideoId(null);
+                      }}
                       title={s.title}
                       views={s.views}
                       likes={s.likes}
@@ -103,6 +106,9 @@ const YouTubeShortsSection: React.FC<Props> = ({
                       views={s.views}
                       isPlaying={activeVideoId === cardId}
                       onPlay={() => setActiveVideoId(cardId)}
+                      onStop={() => {
+                        if (activeVideoId === cardId) setActiveVideoId(null);
+                      }}
                     />
                   );
                 }
