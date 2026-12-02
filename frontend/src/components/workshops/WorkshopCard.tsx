@@ -68,6 +68,22 @@ interface WorkshopCardProps {
   variant?: 'default' | 'cw';
 }
 
+const CalendarIcon = () => (
+  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+    <line x1="16" y1="2" x2="16" y2="6" />
+    <line x1="8" y1="2" x2="8" y2="6" />
+    <line x1="3" y1="10" x2="21" y2="10" />
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
 const WorkshopCard: React.FC<WorkshopCardProps> = ({
   workshop,
   index = 0,
@@ -79,6 +95,17 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
       ? workshop.name
       : workshop.name?.en || 'Workshop';
   const style = workshop.danceStyle || workshop.DanceStyle || 'Workshop';
+
+  const parsedDate = workshop.workshopDate ? new Date(workshop.workshopDate) : null;
+  const hasValidDate = parsedDate !== null && !Number.isNaN(parsedDate.getTime());
+
+  const dateChip = hasValidDate
+    ? {
+        month: parsedDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
+        day: parsedDate.toLocaleDateString('en-US', { day: '2-digit' }),
+      }
+    : null;
+
   const formatDate = (value?: string) => {
     if (!value) return 'TBA';
     const parsed = new Date(value);
@@ -116,6 +143,7 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
   if (variant === 'cw') {
     return (
       <motion.article
+        layout
         className="wsh-cw-card"
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -152,12 +180,14 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
 
   return (
     <motion.article
+      layout
       className="wsh-event-card"
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 26 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.4, delay: Math.min(index * 0.06, 0.2) }}
+      transition={{ duration: 0.45, delay: Math.min(index * 0.07, 0.24), ease: [0.16, 1, 0.3, 1] }}
     >
+      <div className="wsh-event-card__glow" aria-hidden="true" />
       <div className="wsh-event-card__media">
         <LazyImage
           src={image}
@@ -168,6 +198,14 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
           }}
         />
         <div className="wsh-event-card__shade" aria-hidden="true" />
+
+        {dateChip && (
+          <div className="wsh-event-card__cal" aria-label={`Scheduled ${date}`}>
+            <span className="wsh-event-card__cal-month">{dateChip.month}</span>
+            <span className="wsh-event-card__cal-day">{dateChip.day}</span>
+          </div>
+        )}
+
         <span className="wsh-event-card__price">{priceText}</span>
         <span className="wsh-event-card__live">
           <span className="wsh-event-card__live-dot" />
@@ -182,18 +220,23 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
 
         <div className="wsh-event-card__meta">
           <div className="wsh-event-card__meta-item">
-            <span className="wsh-event-card__meta-label">Date</span>
+            <span className="wsh-event-card__meta-label">
+              <CalendarIcon /> Date
+            </span>
             <strong>{date}</strong>
           </div>
           <div className="wsh-event-card__meta-item">
-            <span className="wsh-event-card__meta-label">Time</span>
+            <span className="wsh-event-card__meta-label">
+              <ClockIcon /> Time
+            </span>
             <strong>{time}</strong>
           </div>
         </div>
 
         <div className="wsh-event-card__actions">
           <button type="button" className="wsh-event-card__btn" onClick={bookWorkshop}>
-            Book Your Spot
+            <span>Book Your Spot</span>
+            <span className="wsh-btn-arrow" aria-hidden="true">→</span>
           </button>
           {workshop.zoomLink && (
             <a
