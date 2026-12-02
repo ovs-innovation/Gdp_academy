@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Layout from '../components/layout/Layout';
 import { useEnquiryPopup } from '../contexts/EnquiryPopupContext';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -17,6 +17,9 @@ const Workshops: React.FC = () => {
   const [workshopsList, setWorkshopsList] = useState<WorkshopItem[]>(defaultWorkshops);
   const [loading, setLoading] = useState(true);
   const [selectedStyle, setSelectedStyle] = useState<string>('All');
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
 
   useEffect(() => {
     fetchWorkshops({ status: 'active' })
@@ -52,6 +55,33 @@ const Workshops: React.FC = () => {
     );
   }, [workshopsList, selectedStyle]);
 
+  const updateScrollButtons = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanPrev(el.scrollLeft > 8);
+    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+  }, []);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollTo({ left: 0 });
+    const id = window.requestAnimationFrame(updateScrollButtons);
+    window.addEventListener('resize', updateScrollButtons);
+    return () => {
+      window.cancelAnimationFrame(id);
+      window.removeEventListener('resize', updateScrollButtons);
+    };
+  }, [filteredWorkshops, updateScrollButtons]);
+
+  const scrollTrack = (direction: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const firstCard = el.querySelector<HTMLElement>('.wsh3-col');
+    const step = firstCard ? firstCard.offsetWidth : Math.max(el.clientWidth * 0.5, 280);
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
+
   return (
     <Layout>
       <SEO
@@ -61,28 +91,45 @@ const Workshops: React.FC = () => {
       />
 
       <WorkshopsLanding content={page}>
-        <section id="workshop-list" className="wsh2-schedule section-padding">
-          <div className="container">
-            <header className="wsh2-schedule__header">
-              <div className="wsh2-schedule__title-col">
-                <div className="wsh2-eyebrow">
-                  <span className="wsh2-eyebrow__line" aria-hidden="true" />
-                  <span>EVENT PASSES &amp; SCHEDULE</span>
-                </div>
-                <motion.h2
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  className="wsh2-section-heading"
-                >
-                  {page.listSectionTitle}{' '}
-                  <span className="gradient-text">{page.listSectionHighlight}</span>
-                </motion.h2>
-                <p className="wsh2-schedule__sub">{page.listSectionSubtitle}</p>
-              </div>
+        <section id="workshop-list" className="wsh3-upcoming section-padding">
+          <div className="container wsh3-upcoming__container">
+            <header className="wsh3-upcoming__header">
+              <div className="wsh3-upcoming__spacer" aria-hidden="true" />
 
-              {styleFilters.length > 2 && (
-                <div className="wsh2-filter-dock" role="tablist" aria-label="Filter workshops by dance style">
+              <motion.h2
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="wsh3-upcoming__title"
+              >
+                {page.listSectionTitle} {page.listSectionHighlight}
+              </motion.h2>
+
+              <div className="wsh3-upcoming__nav" aria-label="Scroll workshops">
+                <button
+                  type="button"
+                  className={`wsh3-arrow-btn${canPrev ? ' is-active' : ''}`}
+                  onClick={() => scrollTrack(-1)}
+                  disabled={!canPrev}
+                  aria-label="Previous workshops"
+                >
+                  &larr;
+                </button>
+                <button
+                  type="button"
+                  className={`wsh3-arrow-btn${canNext ? ' is-active' : ''}`}
+                  onClick={() => scrollTrack(1)}
+                  disabled={!canNext}
+                  aria-label="Next workshops"
+                >
+                  &rarr;
+                </button>
+              </div>
+            </header>
+
+            {styleFilters.length > 2 && (
+              <div className="wsh3-filter-row">
+                <div className="wsh3-filter-dock" role="tablist" aria-label="Filter workshops by dance style">
                   {styleFilters.map((style) => {
                     const active = selectedStyle === style;
                     return (
@@ -91,27 +138,31 @@ const Workshops: React.FC = () => {
                         type="button"
                         role="tab"
                         aria-selected={active}
-                        className={`wsh2-filter-pill${active ? ' is-active' : ''}`}
+                        className={`wsh3-filter-pill${active ? ' is-active' : ''}`}
                         onClick={() => setSelectedStyle(style)}
                       >
                         {active && (
                           <motion.span
-                            layoutId="wsh2FilterPill"
-                            className="wsh2-filter-pill__bg"
+                            layoutId="wsh3FilterPill"
+                            className="wsh3-filter-pill__bg"
                             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                           />
                         )}
-                        <span className="wsh2-filter-pill__label">{style}</span>
+                        <span className="wsh3-filter-pill__label">{style}</span>
                       </button>
                     );
                   })}
                 </div>
-              )}
-            </header>
+              </div>
+            )}
 
-            {loading && <div className="wsh2-schedule__status">Loading live sessions…</div>}
+            {loading && <div className="wsh3-upcoming__status">Loading live sessions…</div>}
 
-            <motion.div layout className="wsh2-tickets-list">
+            <div
+              ref={trackRef}
+              className="wsh3-track"
+              onScroll={updateScrollButtons}
+            >
               <AnimatePresence mode="popLayout">
                 {filteredWorkshops.map((workshop, i) => (
                   <WorkshopCard
@@ -121,15 +172,15 @@ const Workshops: React.FC = () => {
                   />
                 ))}
               </AnimatePresence>
-            </motion.div>
+            </div>
 
             {!loading && filteredWorkshops.length === 0 && (
-              <div className="wsh2-schedule__empty">
+              <div className="wsh3-upcoming__empty">
                 <h3>No workshops scheduled right now</h3>
                 <p>Contact us to know about the next live session.</p>
                 <button
                   type="button"
-                  className="wsh2-primary-btn"
+                  className="wsh3-col__btn"
                   onClick={() => openEnquiry({ purpose: 'service', topic: 'the next workshop' })}
                 >
                   Contact GDP Studio

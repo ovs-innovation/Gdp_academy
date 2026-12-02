@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import LazyImage from '../common/LazyImage';
 import { useEnquiryPopup } from '../../contexts/EnquiryPopupContext';
 import { intentFromContactUrl } from '../../lib/trialEnquiry';
 import type { WorkshopsPageContent } from '../../lib/workshopsPageCms';
@@ -10,69 +9,6 @@ type Props = {
   content: WorkshopsPageContent;
   children?: React.ReactNode;
 };
-
-type CountdownParts = {
-  active: boolean;
-  ended: boolean;
-  days: string;
-  hours: string;
-  mins: string;
-  secs: string;
-};
-
-const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, '0');
-
-function useOfferCountdown(endIso: string, enabled: boolean): CountdownParts {
-  const [parts, setParts] = useState<CountdownParts>({
-    active: false,
-    ended: false,
-    days: '00',
-    hours: '00',
-    mins: '00',
-    secs: '00',
-  });
-
-  useEffect(() => {
-    if (!enabled) {
-      setParts((prev) => ({ ...prev, active: false }));
-      return;
-    }
-
-    const end = endIso
-      ? new Date(endIso).getTime()
-      : Date.now() + 3 * 24 * 60 * 60 * 1000;
-    if (Number.isNaN(end)) return;
-
-    const tick = () => {
-      const diff = Math.max(0, end - Date.now());
-      if (diff <= 0) {
-        setParts({
-          active: true,
-          ended: true,
-          days: '00',
-          hours: '00',
-          mins: '00',
-          secs: '00',
-        });
-        return;
-      }
-      setParts({
-        active: true,
-        ended: false,
-        days: pad2(Math.floor(diff / 86400000)),
-        hours: pad2(Math.floor((diff % 86400000) / 3600000)),
-        mins: pad2(Math.floor((diff % 3600000) / 60000)),
-        secs: pad2(Math.floor((diff % 60000) / 1000)),
-      });
-    };
-
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [endIso, enabled]);
-
-  return parts;
-}
 
 const VALUE_ICONS = [
   (
@@ -194,14 +130,11 @@ function getInitials(name: string): string {
 const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
   const { openEnquiry } = useEnquiryPopup();
   const featuredIntent = intentFromContactUrl(content.ctaLink, content.featuredTitle);
-  const [descOpen, setDescOpen] = useState(false);
-  const [mobileDetailsOpen, setMobileDetailsOpen] = useState(false);
   const [activeValueIdx, setActiveValueIdx] = useState(0);
   const [activeReviewIdx, setActiveReviewIdx] = useState(0);
   const [reviewPaused, setReviewPaused] = useState(false);
   const [showStickyMobile, setShowStickyMobile] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
-  const countdown = useOfferCountdown(content.countdownEnd, content.showCountdown);
 
   const stars = useMemo(
     () =>
@@ -240,19 +173,6 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
     if (activeReviewIdx >= content.testimonials.length) setActiveReviewIdx(0);
   }, [content.testimonials.length, activeReviewIdx]);
 
-  const showReadMore = content.featuredDescription.length > 155;
-  const shortDesc =
-    showReadMore && !descOpen
-      ? `${content.featuredDescription.slice(0, 155).trim()}…`
-      : content.featuredDescription;
-
-  const scrollToUpcoming = () => {
-    const el = document.getElementById('workshop-list');
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - 90;
-    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-  };
-
   const tickerItems = useMemo(() => {
     const base = [
       ...content.featuredBadges,
@@ -266,194 +186,115 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
   const activeValue = content.valueBlocks[activeValueIdx] || content.valueBlocks[0];
   const activeReview = content.testimonials[activeReviewIdx] || content.testimonials[0];
 
+  const briefDescription = (() => {
+    const text = content.featuredDescription.trim();
+    if (text.length <= 140) return text;
+    const firstSentence = text.match(/^[^.!?]+[.!?]/)?.[0];
+    if (firstSentence && firstSentence.length >= 60 && firstSentence.length <= 155) {
+      return firstSentence;
+    }
+    const cut = text.slice(0, 130).replace(/\s+\S*$/, '').replace(/[,;:\s]+$/, '');
+    return `${cut}…`;
+  })();
+
   return (
     <div className="wsh2-root">
-      {/* ── 1. FULL-BLEED CINEMATIC STAGE HERO ── */}
-      <section className="wsh2-hero" id="featured" ref={heroRef}>
-        <div className="wsh2-hero__backdrop" aria-hidden="true">
-          <img
-            src={content.featuredImage}
-            alt=""
-            className="wsh2-hero__bg-img"
-            decoding="async"
-          />
-          <div className="wsh2-hero__bg-mask" />
-          <div className="wsh2-hero__beam wsh2-hero__beam--left" />
-          <div className="wsh2-hero__beam wsh2-hero__beam--right" />
-          <div className="wsh2-hero__grid" />
+      {/* ── 1. EDITORIAL "DANCE STUDIO" LAYERED POSTER HERO ── */}
+      <section className="wsh2-poster-hero" id="featured" ref={heroRef}>
+        {/* Atmospheric Purple Spotlight Clouds */}
+        <div className="wsh2-poster-hero__sky" aria-hidden="true">
+          <div className="wsh2-poster-hero__cloud wsh2-poster-hero__cloud--1" />
+          <div className="wsh2-poster-hero__cloud wsh2-poster-hero__cloud--2" />
+          <div className="wsh2-poster-hero__cloud wsh2-poster-hero__cloud--3" />
+          <div className="wsh2-poster-hero__bottom-fade" />
         </div>
 
-        <div className="container wsh2-hero__container">
-          <div className="wsh2-hero__grid-layout">
-            {/* Editorial Copy (uses display:contents on mobile for image-first ordering) */}
+        {/* Main Poster Stage Canvas: Huge Display Typography + Floating Charms + Centered Dancer Cutout */}
+        <div className="wsh2-poster-stage">
+          {/* Layer 1: Towering Condensed Display Letters Behind Subject */}
+          <div className="wsh2-poster-stage__type" aria-hidden="true">
+            <span className="wsh2-poster-word">DANCE</span>
+            <span className="wsh2-poster-word">STUDIO</span>
+          </div>
+
+          {/* Layer 2: Floating Graphic Charms & Sketch Loops */}
+          <div className="wsh2-poster-charms" aria-hidden="true">
+            {/* Sparkle Star (Top Left) */}
+            <svg className="wsh2-charm wsh2-charm--spark" viewBox="0 0 32 32" fill="currentColor">
+              <path d="M16 0L19.8 12.2L32 16L19.8 19.8L16 32L12.2 19.8L0 16L12.2 12.2L16 0Z" />
+            </svg>
+            {/* Lightning Bolt (Upper Left) */}
+            <svg className="wsh2-charm wsh2-charm--bolt-left" viewBox="0 0 24 32" fill="currentColor">
+              <path d="M14 0L2 18H11L9 32L22 13H13L14 0Z" />
+            </svg>
+            {/* Crescent Moon (Lower Left) */}
+            <svg className="wsh2-charm wsh2-charm--moon" viewBox="0 0 28 28" fill="currentColor">
+              <path d="M21.5 18.6A11.5 11.5 0 0 1 11.4 3.5a11.5 11.5 0 1 0 13.1 15.1c-1 0-2 .1-3 0Z" />
+            </svg>
+            {/* Heart (Center Left) */}
+            <svg className="wsh2-charm wsh2-charm--heart-mid" viewBox="0 0 24 22" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+            {/* Lightning Bolt (Upper Right) */}
+            <svg className="wsh2-charm wsh2-charm--bolt-right" viewBox="0 0 24 32" fill="currentColor">
+              <path d="M14 0L2 18H11L9 32L22 13H13L14 0Z" />
+            </svg>
+            {/* Heart (Middle Right) */}
+            <svg className="wsh2-charm wsh2-charm--heart-right" viewBox="0 0 24 22" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+            {/* Delicate Wave Squiggle */}
+            <svg className="wsh2-charm wsh2-charm--wave" viewBox="0 0 60 28" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M2 6C16 2 44 10 56 6C42 14 14 12 4 18C18 16 44 20 58 24" strokeLinecap="round" />
+            </svg>
+          </div>
+
+          {/* Layer 3: Foreground Expressive Dancer Cutout */}
+          <motion.div
+            className="wsh2-poster-stage__dancer"
+            initial={{ opacity: 0, y: 28, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <img
+              src="/workshop-dancer.png"
+              alt="Garima Dance Productions Workshop Dancer"
+              decoding="async"
+              fetchPriority="high"
+            />
+          </motion.div>
+
+          {/* Layer 4: Editorial Corner Copy Matching Reference Poster */}
+          <div className="container wsh2-poster-corners">
             <motion.div
-              className="wsh2-hero__copy"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              className="wsh2-poster-corner wsh2-poster-corner--left"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.65, delay: 0.2 }}
             >
-              {/* Header Group: Offer Capsule + Eyebrow + Title */}
-              <div className="wsh2-hero__header-group">
-                {(content.offerBannerText || countdown.active) && (
-                  <div className="wsh2-offer-capsule" id="offer">
-                    <div className="wsh2-offer-capsule__lead">
-                      <span className="wsh2-offer-capsule__pulse" aria-hidden="true" />
-                      {content.offerBannerText && (
-                        <span className="wsh2-offer-capsule__text">{content.offerBannerText}</span>
-                      )}
-                    </div>
-                    {countdown.active && !countdown.ended && (
-                      <span className="wsh2-offer-capsule__timer" aria-live="polite">
-                        <span>{countdown.days}d</span>
-                        <i>:</i>
-                        <span>{countdown.hours}h</span>
-                        <i>:</i>
-                        <span>{countdown.mins}m</span>
-                        <i>:</i>
-                        <span>{countdown.secs}s</span>
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                <div className="wsh2-eyebrow">
-                  <span className="wsh2-eyebrow__line" aria-hidden="true" />
-                  <span>{content.featuredLabel}</span>
-                </div>
-
-                <h1 className="wsh2-hero__title">{content.featuredTitle}</h1>
-              </div>
-
-              {/* Compact Trust Strip */}
-              <div className="wsh2-trust-row">
-                <span className="wsh2-trust-pill">
-                  <span className="wsh2-trust-stars" aria-hidden="true">{stars}</span>
-                  <strong>{content.socialProofReviews}</strong>
-                </span>
-                <span className="wsh2-trust-pill wsh2-trust-pill--muted">
-                  {content.trustedByText}
-                </span>
-              </div>
-
-              {/* Mobile Expand Toggle (keeps mobile first-screen super clean!) */}
-              <div className="wsh2-hero__details-wrap">
-                <button
-                  type="button"
-                  className="wsh2-mobile-syllabus-btn"
-                  onClick={() => setMobileDetailsOpen((v) => !v)}
-                  aria-expanded={mobileDetailsOpen}
-                >
-                  <span>
-                    {mobileDetailsOpen ? 'Hide Workshop Details' : `View Syllabus & ${content.featuredPerks.length} Perks`}
-                  </span>
-                  <span className="wsh2-mobile-syllabus-chevron" aria-hidden="true">
-                    {mobileDetailsOpen ? '▴' : '▾'}
-                  </span>
-                </button>
-
-                <div className={`wsh2-hero__details-body${mobileDetailsOpen ? ' is-open' : ''}`}>
-                  <p className="wsh2-hero__desc">{shortDesc}</p>
-                  {showReadMore && (
-                    <button
-                      type="button"
-                      className="wsh2-readmore"
-                      onClick={() => setDescOpen((v) => !v)}
-                    >
-                      {descOpen ? 'Show less' : 'Read full syllabus'}
-                    </button>
-                  )}
-
-                  <ul className="wsh2-perks-rail">
-                    {content.featuredPerks.slice(0, 6).map((perk) => (
-                      <li key={perk}>
-                        <span className="wsh2-perks-rail__check" aria-hidden="true">✓</span>
-                        <span>{perk}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {/* Integrated Glass Price + CTA Dock */}
-              <div className="wsh2-action-dock">
-                <div className="wsh2-action-dock__price">
-                  <span className="wsh2-action-dock__label">Masterclass Pass</span>
-                  <div className="wsh2-action-dock__nums">
-                    <strong>{content.featuredPrice}</strong>
-                    {content.featuredOriginalPrice && (
-                      <del>{content.featuredOriginalPrice}</del>
-                    )}
-                    {content.featuredDiscount && (
-                      <em>{content.featuredDiscount} OFF</em>
-                    )}
-                  </div>
-                </div>
-
-                <div className="wsh2-action-dock__btns">
-                  {featuredIntent ? (
-                    <button
-                      type="button"
-                      className="wsh2-primary-btn"
-                      onClick={() => openEnquiry(featuredIntent)}
-                    >
-                      <span>{content.ctaText}</span>
-                      <span className="wsh2-btn-icon" aria-hidden="true">→</span>
-                    </button>
-                  ) : (
-                    <Link to={content.ctaLink} className="wsh2-primary-btn">
-                      <span>{content.ctaText}</span>
-                      <span className="wsh2-btn-icon" aria-hidden="true">→</span>
-                    </Link>
-                  )}
-
-                  <button
-                    type="button"
-                    className="wsh2-ghost-btn"
-                    onClick={scrollToUpcoming}
-                  >
-                    Upcoming Dates ↓
-                  </button>
-                </div>
-              </div>
+              <span className="wsh2-poster-corner__tag">{content.featuredLabel}</span>
+              <h1 className="wsh2-poster-corner__title">{content.featuredTitle}</h1>
             </motion.div>
 
-            {/* Right Column (Moves above copy details on mobile): 3D Floating VIP Stage Pass */}
             <motion.div
-              className="wsh2-hero__stage-wrap"
-              initial={{ opacity: 0, scale: 0.94, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="wsh2-poster-corner wsh2-poster-corner--right"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.65, delay: 0.25 }}
             >
-              <div className="wsh2-stage-pass">
-                <div className="wsh2-stage-pass__header">
-                  <span className="wsh2-stage-pass__code">GDP // LIVE PASS</span>
-                  <span className="wsh2-stage-pass__eq" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                </div>
-
-                <div className="wsh2-stage-pass__media">
-                  <LazyImage src={content.featuredImage} alt={content.featuredTitle} />
-                  <div className="wsh2-stage-pass__shade" aria-hidden="true" />
-                  {content.featuredDiscount && (
-                    <span className="wsh2-stage-pass__ribbon">
-                      SAVE {content.featuredDiscount}
-                    </span>
-                  )}
-                </div>
-
-                <div className="wsh2-stage-pass__badges">
-                  {content.featuredBadges.map((badge) => (
-                    <span key={badge}>{badge}</span>
-                  ))}
-                </div>
+              <p>{briefDescription}</p>
+              <div className="wsh2-poster-corner__proof">
+                <span className="wsh2-trust-stars" aria-hidden="true">{stars}</span>
+                <span>{content.socialProofReviews}</span>
+                <span>·</span>
+                <span>{content.trustedByText}</span>
               </div>
             </motion.div>
           </div>
         </div>
+
+        {/* Lower Stage Deck: Glass Pass Action Dock + Included Perks */}
+
       </section>
 
       {/* Dual Kinetic Strip */}
