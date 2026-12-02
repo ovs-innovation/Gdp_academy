@@ -61,33 +61,28 @@ const Workshops: React.FC = () => {
       />
 
       <WorkshopsLanding content={page}>
-        <section id="workshop-list" className="wsh-list-section section-padding">
+        <section id="workshop-list" className="wsh2-schedule section-padding">
           <div className="container">
-            <header className="wsh-list-header">
-              <motion.div
-                className="prog-cyber-label wsh-label"
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-              >
-                <span className="prog-cyber-label__dot" />
-                LIVE SESSIONS &amp; INTENSIVES
-              </motion.div>
-
-              <motion.h2
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.05 }}
-                className="section-title"
-              >
-                {page.listSectionTitle}{' '}
-                <span className="gradient-text">{page.listSectionHighlight}</span>
-              </motion.h2>
-              <p className="section-desc">{page.listSectionSubtitle}</p>
+            <header className="wsh2-schedule__header">
+              <div className="wsh2-schedule__title-col">
+                <div className="wsh2-eyebrow">
+                  <span className="wsh2-eyebrow__line" aria-hidden="true" />
+                  <span>EVENT PASSES &amp; SCHEDULE</span>
+                </div>
+                <motion.h2
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  className="wsh2-section-heading"
+                >
+                  {page.listSectionTitle}{' '}
+                  <span className="gradient-text">{page.listSectionHighlight}</span>
+                </motion.h2>
+                <p className="wsh2-schedule__sub">{page.listSectionSubtitle}</p>
+              </div>
 
               {styleFilters.length > 2 && (
-                <div className="wsh-filter-bar" role="tablist" aria-label="Filter workshops by dance style">
+                <div className="wsh2-filter-dock" role="tablist" aria-label="Filter workshops by dance style">
                   {styleFilters.map((style) => {
                     const active = selectedStyle === style;
                     return (
@@ -96,17 +91,17 @@ const Workshops: React.FC = () => {
                         type="button"
                         role="tab"
                         aria-selected={active}
-                        className={`wsh-filter-pill${active ? ' is-active' : ''}`}
+                        className={`wsh2-filter-pill${active ? ' is-active' : ''}`}
                         onClick={() => setSelectedStyle(style)}
                       >
                         {active && (
                           <motion.span
-                            layoutId="wshFilterPill"
-                            className="wsh-filter-pill__bg"
+                            layoutId="wsh2FilterPill"
+                            className="wsh2-filter-pill__bg"
                             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                           />
                         )}
-                        <span className="wsh-filter-pill__label">{style}</span>
+                        <span className="wsh2-filter-pill__label">{style}</span>
                       </button>
                     );
                   })}
@@ -114,9 +109,9 @@ const Workshops: React.FC = () => {
               )}
             </header>
 
-            {loading && <div className="wsh-list-status">Loading workshops...</div>}
+            {loading && <div className="wsh2-schedule__status">Loading live sessions…</div>}
 
-            <motion.div layout className="wsh-list-grid">
+            <motion.div layout className="wsh2-tickets-list">
               <AnimatePresence mode="popLayout">
                 {filteredWorkshops.map((workshop, i) => (
                   <WorkshopCard
@@ -129,12 +124,12 @@ const Workshops: React.FC = () => {
             </motion.div>
 
             {!loading && filteredWorkshops.length === 0 && (
-              <div className="wsh-list-empty">
+              <div className="wsh2-schedule__empty">
                 <h3>No workshops scheduled right now</h3>
                 <p>Contact us to know about the next live session.</p>
                 <button
                   type="button"
-                  className="prog-btn-glow"
+                  className="wsh2-primary-btn"
                   onClick={() => openEnquiry({ purpose: 'service', topic: 'the next workshop' })}
                 >
                   Contact GDP Studio

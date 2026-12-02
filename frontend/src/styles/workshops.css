@@ -1,45 +1,56 @@
 @import './workshops-landing.css';
 
-/* ─── Upcoming workshops list & interactive style filter ─── */
+/* ==========================================================================
+   Upcoming Workshops — VIP Stage Ticket Pass Rows & Interactive Filter Dock
+   ========================================================================== */
 
-.wsh-list-section {
+.wsh2-schedule {
   position: relative;
-  padding-top: 80px;
-  padding-bottom: 92px;
-  background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(30, 255, 228, 0.045), transparent 70%);
+  padding: 84px 0 92px;
+  background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(99, 75, 250, 0.06), transparent 72%);
 }
 
-.wsh-list-header {
-  text-align: center;
-  margin-bottom: 44px;
+.wsh2-schedule__header {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: 42px;
 }
 
-.wsh-list-header .section-desc {
-  max-width: 560px;
-  margin: 12px auto 0;
-  color: var(--text-gray);
+@media (min-width: 900px) {
+  .wsh2-schedule__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
 }
 
-.wsh-filter-bar {
+.wsh2-schedule__sub {
+  margin: 12px 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 15px;
+  max-width: 520px;
+}
+
+.wsh2-filter-dock {
   display: inline-flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 28px;
+  gap: 6px;
   padding: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  width: fit-content;
 }
 
-.wsh-filter-pill {
+.wsh2-filter-pill {
   position: relative;
-  padding: 9px 20px;
+  padding: 9px 18px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(255, 255, 255, 0.7);
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.4px;
@@ -47,115 +58,158 @@
   transition: color 0.25s ease;
 }
 
-.wsh-filter-pill:hover {
-  color: #fff;
+.wsh2-filter-pill:hover {
+  color: #ffffff;
 }
 
-.wsh-filter-pill.is-active {
+.wsh2-filter-pill.is-active {
   color: #06060a;
 }
 
-.wsh-filter-pill__bg {
+.wsh2-filter-pill__bg {
   position: absolute;
   inset: 0;
   border-radius: 999px;
   background: linear-gradient(135deg, #634bfa 0%, #1effe4 100%);
-  box-shadow: 0 4px 18px rgba(99, 75, 250, 0.45);
+  box-shadow: 0 4px 16px rgba(99, 75, 250, 0.45);
   z-index: 0;
 }
 
-.wsh-filter-pill__label {
+.wsh2-filter-pill__label {
   position: relative;
   z-index: 1;
 }
 
-.wsh-list-status {
+.wsh2-schedule__status {
   text-align: center;
-  color: var(--text-gray);
+  color: rgba(255, 255, 255, 0.62);
   padding: 24px;
 }
 
-.wsh-list-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 28px;
-  width: 100%;
-}
-
-.wsh-list-empty {
+.wsh2-schedule__empty {
   text-align: center;
   padding: 52px 24px;
   border-radius: 20px;
-  background: rgba(16, 15, 26, 0.75);
+  background: rgba(16, 15, 28, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.wsh-list-empty h3 {
-  font-family: var(--font-body);
-  font-size: 19px;
-  text-transform: none;
-  color: #fff;
+.wsh2-schedule__empty h3 {
+  font-size: 20px;
+  color: #ffffff;
   margin: 0 0 8px;
 }
 
-.wsh-list-empty p {
-  color: var(--text-gray);
+.wsh2-schedule__empty p {
+  color: rgba(255, 255, 255, 0.62);
   margin: 0 0 24px;
 }
 
-/* ─── Workshop event cards ─── */
-
-.wsh-event-card,
-.wsh-cw-card {
-  position: relative;
+/* ── Ticket Pass Stack ── */
+.wsh2-tickets-list {
   display: flex;
   flex-direction: column;
+  gap: 22px;
+}
+
+.wsh2-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: 108px 18px 220px 1fr 220px;
+  align-items: stretch;
   border-radius: 20px;
   overflow: hidden;
-  background: linear-gradient(160deg, rgba(22, 20, 34, 0.96) 0%, rgba(9, 9, 14, 0.99) 100%);
-  border: 1px solid rgba(99, 75, 250, 0.24);
-  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(135deg, rgba(20, 18, 34, 0.94) 0%, rgba(10, 10, 16, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
-.wsh-event-card__glow {
-  position: absolute;
-  inset: -1px;
-  border-radius: 20px;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(99, 75, 250, 0.6), rgba(30, 255, 228, 0.45), transparent);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-  z-index: 3;
+.wsh2-ticket:hover {
+  transform: translateY(-4px);
+  border-color: rgba(99, 75, 250, 0.62);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), 0 0 38px rgba(99, 75, 250, 0.22);
 }
 
-.wsh-event-card:hover,
-.wsh-cw-card:hover {
-  transform: translateY(-8px);
-  border-color: rgba(99, 75, 250, 0.6);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), 0 0 40px rgba(99, 75, 250, 0.22);
+/* Left Perforated Date Stub */
+.wsh2-ticket__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px;
+  background: linear-gradient(180deg, rgba(99, 75, 250, 0.16) 0%, rgba(30, 255, 228, 0.06) 100%);
+  text-align: center;
 }
 
-.wsh-event-card:hover .wsh-event-card__glow {
-  opacity: 1;
+.wsh2-ticket__month {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: #1effe4;
 }
 
-.wsh-event-card__media,
-.wsh-cw-card__media {
+.wsh2-ticket__day {
+  font-family: var(--font-krona, 'Krona One', sans-serif);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  margin: 4px 0;
+}
+
+.wsh2-ticket__year {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+/* Perforated Seam with Top & Bottom Circular Cutouts */
+.wsh2-ticket__seam {
   position: relative;
-  height: 215px;
+  display: flex;
+  justify-content: center;
+}
+
+.wsh2-ticket__seam::before,
+.wsh2-ticket__seam::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #06060a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.wsh2-ticket__seam::before {
+  top: -10px;
+}
+
+.wsh2-ticket__seam::after {
+  bottom: -10px;
+}
+
+.wsh2-ticket__seam {
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.18) 45%, transparent 45%);
+  background-position: center;
+  background-size: 2px 10px;
+  background-repeat: repeat-y;
+}
+
+/* Thumbnail Media */
+.wsh2-ticket__media {
+  position: relative;
+  min-height: 180px;
   overflow: hidden;
   background: #141320;
 }
 
-.wsh-event-card__media img,
-.wsh-event-card__media .lazy-image,
-.wsh-cw-card__media img,
-.wsh-cw-card__media .lazy-image {
+.wsh2-ticket__media img,
+.wsh2-ticket__media .lazy-image {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -164,295 +218,413 @@
   transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.wsh-event-card:hover .wsh-event-card__media img,
-.wsh-event-card:hover .wsh-event-card__media .lazy-image,
-.wsh-cw-card:hover .wsh-cw-card__media img,
-.wsh-cw-card:hover .wsh-cw-card__media .lazy-image {
+.wsh2-ticket:hover .wsh2-ticket__media img,
+.wsh2-ticket:hover .wsh2-ticket__media .lazy-image {
   transform: scale(1.07);
 }
 
-.wsh-event-card__shade {
+.wsh2-ticket__live {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(9, 9, 14, 0.92) 0%,
-    rgba(9, 9, 14, 0.2) 52%,
-    rgba(9, 9, 14, 0.3) 100%
-  );
-  pointer-events: none;
-}
-
-.wsh-event-card__cal {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 48px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  background: rgba(8, 8, 14, 0.78);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  z-index: 2;
-}
-
-.wsh-event-card__cal-month {
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  color: #1effe4;
-  line-height: 1.1;
-}
-
-.wsh-event-card__cal-day {
-  font-size: 18px;
-  font-weight: 800;
-  color: #fff;
-  line-height: 1.15;
-}
-
-.wsh-event-card__price,
-.wsh-cw-card__price {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(99, 75, 250, 0.92);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #fff;
-  font-size: 13.5px;
-  font-weight: 800;
-  box-shadow: 0 6px 20px rgba(99, 75, 250, 0.45);
-  z-index: 2;
-}
-
-.wsh-event-card__live {
-  position: absolute;
-  bottom: 14px;
-  left: 14px;
+  bottom: 12px;
+  left: 12px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(6, 6, 10, 0.72);
+  background: rgba(6, 6, 10, 0.78);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(30, 255, 228, 0.35);
   color: #1effe4;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
-  z-index: 2;
 }
 
-.wsh-event-card__live-dot {
+.wsh2-ticket__live i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: #1effe4;
   box-shadow: 0 0 8px #1effe4;
-  animation: wshLivePulse 1.5s ease-in-out infinite;
+  animation: wsh2LivePulse 1.5s ease-in-out infinite;
 }
 
-@keyframes wshLivePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.82); }
+@keyframes wsh2LivePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
-.wsh-event-card__body,
-.wsh-cw-card__body {
-  padding: 22px 24px 24px;
+/* Center Info Body */
+.wsh2-ticket__body {
+  padding: 22px 26px;
   display: flex;
   flex-direction: column;
-  flex: 1;
+  justify-content: center;
+  min-width: 0;
 }
 
-.wsh-event-card__tag,
-.wsh-cw-card__tag {
-  display: inline-block;
-  width: fit-content;
+.wsh2-ticket__top-tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 10px;
+}
+
+.wsh2-ticket__style {
   padding: 4px 10px;
   border-radius: 6px;
-  background: rgba(30, 255, 228, 0.08);
-  border: 1px solid rgba(30, 255, 228, 0.22);
+  background: rgba(30, 255, 228, 0.1);
+  border: 1px solid rgba(30, 255, 228, 0.25);
   color: #1effe4;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 1.2px;
+  letter-spacing: 1px;
   text-transform: uppercase;
 }
 
-.wsh-event-card__title,
-.wsh-cw-card__title {
-  font-size: 18.5px;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1.35;
-  margin: 0 0 10px;
-  text-transform: none;
+.wsh2-ticket__pass-id {
+  font-family: var(--font-krona, 'Krona One', sans-serif);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.35);
+  letter-spacing: 1.2px;
 }
 
-.wsh-event-card__desc,
-.wsh-cw-card__desc {
+.wsh2-ticket__title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+
+.wsh2-ticket__desc {
   font-size: 13.5px;
-  line-height: 1.65;
+  line-height: 1.6;
   color: rgba(255, 255, 255, 0.62);
-  margin: 0 0 18px;
+  margin: 0 0 14px;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.wsh-event-card__meta {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: auto;
-  margin-bottom: 20px;
-  padding: 13px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.wsh-cw-card__meta {
+.wsh2-ticket__meta {
   display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: auto;
-  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px 20px;
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.85);
 }
 
-.wsh-event-card__meta-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.wsh-event-card__meta-label {
+.wsh2-ticket__meta span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 9.5px;
+  gap: 6px;
+}
+
+.wsh2-ticket__meta svg {
+  color: #1effe4;
+}
+
+/* Right Action Dock */
+.wsh2-ticket__action-dock {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px 24px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.wsh2-ticket__price-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wsh2-ticket__price-label {
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 1.3px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.45);
 }
 
-.wsh-event-card__meta-item strong {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.92);
+.wsh2-ticket__price {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
 }
 
-.wsh-event-card__actions {
+.wsh2-ticket__btns {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 8px;
 }
 
-.wsh-event-card__btn,
-.wsh-cw-card__btn {
+.wsh2-ticket__cta {
   display: flex;
   width: 100%;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 14px 20px;
+  padding: 13px 16px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 11px;
   cursor: pointer;
-  font-family: inherit;
   background: linear-gradient(135deg, #634bfa 0%, #8364ff 100%);
-  color: #fff;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
-  text-decoration: none;
-  box-shadow: 0 6px 22px rgba(99, 75, 250, 0.38);
+  box-shadow: 0 8px 22px rgba(99, 75, 250, 0.38);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.wsh-btn-arrow {
-  display: inline-block;
-  transition: transform 0.25s ease;
-}
-
-.wsh-event-card__btn:hover,
-.wsh-cw-card__btn:hover {
+.wsh2-ticket__cta:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(99, 75, 250, 0.55);
-  color: #fff;
+  box-shadow: 0 12px 28px rgba(99, 75, 250, 0.58);
 }
 
-.wsh-event-card__btn:hover .wsh-btn-arrow {
+.wsh2-ticket__cta:hover .wsh2-btn-icon {
   transform: translateX(4px);
 }
 
-.wsh-event-card__btn-outline {
+.wsh2-ticket__zoom {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 20px;
-  border-radius: 12px;
-  background: transparent;
-  border: 1px solid rgba(30, 255, 228, 0.42);
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(30, 255, 228, 0.38);
   color: #1effe4;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
   text-decoration: none;
-  transition: background 0.25s ease;
 }
 
-.wsh-event-card__btn-outline:hover {
-  background: rgba(30, 255, 228, 0.12);
+.wsh2-ticket__zoom:hover {
+  background: rgba(30, 255, 228, 0.1);
+}
+
+.wsh2-ticket__share {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Preserved compact cw variant card styling */
+.wsh-cw-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(22, 20, 34, 0.96) 0%, rgba(9, 9, 14, 0.99) 100%);
+  border: 1px solid rgba(99, 75, 250, 0.24);
+}
+
+.wsh-cw-card__media {
+  position: relative;
+  height: 190px;
+}
+
+.wsh-cw-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wsh-cw-card__price {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(99, 75, 250, 0.92);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.wsh-cw-card__body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wsh-cw-card__tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
   color: #1effe4;
 }
 
-@media (max-width: 768px) {
-  .wsh-list-section {
-    padding-top: 56px;
-    padding-bottom: 64px;
+.wsh-cw-card__title {
+  font-size: 17px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.wsh-cw-card__desc {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.62);
+  margin: 0;
+}
+
+.wsh-cw-card__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.wsh-cw-card__btn {
+  margin-top: 8px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #634bfa 0%, #8364ff 100%);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Tablet & Mobile Ticket Responsive ── */
+@media (max-width: 1080px) {
+  .wsh2-ticket {
+    grid-template-columns: 92px 16px 190px 1fr;
   }
 
-  .wsh-filter-bar {
+  .wsh2-ticket__action-dock {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 16px 22px;
+  }
+
+  .wsh2-ticket__btns {
+    flex-direction: row;
+  }
+}
+
+@media (max-width: 720px) {
+  .wsh2-schedule {
+    padding: 58px 0 64px;
+  }
+
+  .wsh2-filter-dock {
     border-radius: 16px;
+    width: 100%;
   }
 
-  .wsh-filter-pill {
-    padding: 8px 14px;
+  .wsh2-filter-pill {
+    padding: 8px 13px;
     font-size: 12px;
   }
 
-  .wsh-list-grid {
+  .wsh2-ticket {
     grid-template-columns: 1fr;
+  }
+
+  .wsh2-ticket__stub {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 12px 18px;
+  }
+
+  .wsh2-ticket__day {
+    font-size: 20px;
+    margin: 0;
+  }
+
+  .wsh2-ticket__seam {
+    height: 16px;
+    width: 100%;
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.16) 45%, transparent 45%);
+    background-size: 10px 2px;
+    background-repeat: repeat-x;
+  }
+
+  .wsh2-ticket__seam::before,
+  .wsh2-ticket__seam::after {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .wsh2-ticket__seam::before {
+    left: -10px;
+  }
+
+  .wsh2-ticket__seam::after {
+    left: auto;
+    right: -10px;
+  }
+
+  .wsh2-ticket__media {
+    min-height: 165px;
+  }
+
+  .wsh2-ticket__body {
+    padding: 16px 18px 14px;
+  }
+
+  .wsh2-ticket__title {
+    font-size: 17px;
+  }
+
+  .wsh2-ticket__desc {
+    -webkit-line-clamp: 2;
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+
+  .wsh2-ticket__action-dock {
+    padding: 14px 18px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .wsh2-ticket__price {
+    font-size: 20px;
+  }
+
+  .wsh2-ticket__btns {
+    flex-direction: row;
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .wsh2-ticket__cta {
+    width: auto;
+    padding: 11px 16px;
+    font-size: 11.5px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wsh-event-card__live-dot {
+  .wsh2-ticket__live i {
     animation: none;
   }
 
-  .wsh-event-card,
-  .wsh-cw-card,
-  .wsh-event-card__media img,
-  .wsh-event-card__btn {
+  .wsh2-ticket,
+  .wsh2-ticket__media img,
+  .wsh2-ticket__cta {
     transition: none !important;
   }
 }

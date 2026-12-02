@@ -68,19 +68,19 @@ interface WorkshopCardProps {
   variant?: 'default' | 'cw';
 }
 
+const ClockIcon = () => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
 const CalendarIcon = () => (
-  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
     <line x1="16" y1="2" x2="16" y2="6" />
     <line x1="8" y1="2" x2="8" y2="6" />
     <line x1="3" y1="10" x2="21" y2="10" />
-  </svg>
-);
-
-const ClockIcon = () => (
-  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="10" />
-    <polyline points="12 6 12 12 16 14" />
   </svg>
 );
 
@@ -103,8 +103,9 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
     ? {
         month: parsedDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
         day: parsedDate.toLocaleDateString('en-US', { day: '2-digit' }),
+        year: parsedDate.getFullYear(),
       }
-    : null;
+    : { month: 'SOON', day: 'LIVE', year: '2026' };
 
   const formatDate = (value?: string) => {
     if (!value) return 'TBA';
@@ -181,14 +182,24 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
   return (
     <motion.article
       layout
-      className="wsh-event-card"
-      initial={{ opacity: 0, y: 26 }}
+      className="wsh2-ticket"
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.45, delay: Math.min(index * 0.07, 0.24), ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.45, delay: Math.min(index * 0.07, 0.22), ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="wsh-event-card__glow" aria-hidden="true" />
-      <div className="wsh-event-card__media">
+      {/* Left Date Ticket Stub */}
+      <div className="wsh2-ticket__stub" aria-label={`Scheduled ${date}`}>
+        <span className="wsh2-ticket__month">{dateChip.month}</span>
+        <strong className="wsh2-ticket__day">{dateChip.day}</strong>
+        <span className="wsh2-ticket__year">{dateChip.year}</span>
+      </div>
+
+      {/* Perforated Seam + Notches */}
+      <div className="wsh2-ticket__seam" aria-hidden="true" />
+
+      {/* Stage Photo Thumbnail */}
+      <div className="wsh2-ticket__media">
         <LazyImage
           src={image}
           alt={title}
@@ -197,65 +208,65 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
             e.currentTarget.src = imageFallback;
           }}
         />
-        <div className="wsh-event-card__shade" aria-hidden="true" />
-
-        {dateChip && (
-          <div className="wsh-event-card__cal" aria-label={`Scheduled ${date}`}>
-            <span className="wsh-event-card__cal-month">{dateChip.month}</span>
-            <span className="wsh-event-card__cal-day">{dateChip.day}</span>
-          </div>
-        )}
-
-        <span className="wsh-event-card__price">{priceText}</span>
-        <span className="wsh-event-card__live">
-          <span className="wsh-event-card__live-dot" />
-          Live Session
+        <span className="wsh2-ticket__live">
+          <i aria-hidden="true" />
+          Live Intensive
         </span>
       </div>
 
-      <div className="wsh-event-card__body">
-        <span className="wsh-event-card__tag">{style}</span>
-        <h3 className="wsh-event-card__title">{title}</h3>
-        <p className="wsh-event-card__desc">{desc}</p>
-
-        <div className="wsh-event-card__meta">
-          <div className="wsh-event-card__meta-item">
-            <span className="wsh-event-card__meta-label">
-              <CalendarIcon /> Date
-            </span>
-            <strong>{date}</strong>
-          </div>
-          <div className="wsh-event-card__meta-item">
-            <span className="wsh-event-card__meta-label">
-              <ClockIcon /> Time
-            </span>
-            <strong>{time}</strong>
-          </div>
+      {/* Center Content */}
+      <div className="wsh2-ticket__body">
+        <div className="wsh2-ticket__top-tags">
+          <span className="wsh2-ticket__style">{style}</span>
+          <span className="wsh2-ticket__pass-id">PASS #{String(index + 1).padStart(2, '0')}</span>
         </div>
 
-        <div className="wsh-event-card__actions">
-          <button type="button" className="wsh-event-card__btn" onClick={bookWorkshop}>
-            <span>Book Your Spot</span>
-            <span className="wsh-btn-arrow" aria-hidden="true">→</span>
+        <h3 className="wsh2-ticket__title">{title}</h3>
+        <p className="wsh2-ticket__desc">{desc}</p>
+
+        <div className="wsh2-ticket__meta">
+          <span>
+            <CalendarIcon /> {date}
+          </span>
+          <span>
+            <ClockIcon /> {time}
+          </span>
+        </div>
+      </div>
+
+      {/* Right Pricing & Action Dock */}
+      <div className="wsh2-ticket__action-dock">
+        <div className="wsh2-ticket__price-wrap">
+          <span className="wsh2-ticket__price-label">Ticket Price</span>
+          <strong className="wsh2-ticket__price">{priceText}</strong>
+        </div>
+
+        <div className="wsh2-ticket__btns">
+          <button type="button" className="wsh2-ticket__cta" onClick={bookWorkshop}>
+            <span>Reserve Spot</span>
+            <span className="wsh2-btn-icon" aria-hidden="true">→</span>
           </button>
+
           {workshop.zoomLink && (
             <a
               href={workshop.zoomLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="wsh-event-card__btn-outline"
+              className="wsh2-ticket__zoom"
             >
               Join on Zoom
             </a>
           )}
         </div>
 
-        <ShareActions
-          title={title}
-          text={`Check out this GDP workshop: ${title}`}
-          path="/workshops"
-          compact
-        />
+        <div className="wsh2-ticket__share">
+          <ShareActions
+            title={title}
+            text={`Check out this GDP workshop: ${title}`}
+            path="/workshops"
+            compact
+          />
+        </div>
       </div>
     </motion.article>
   );
