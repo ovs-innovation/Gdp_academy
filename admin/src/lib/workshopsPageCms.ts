@@ -3,6 +3,11 @@
 export type WorkshopValueBlock = {
   eyebrow: string;
   title: string;
+  badge?: string;
+  tag?: string;
+  description?: string;
+  highlights?: string[];
+  image?: string;
 };
 
 export type WorkshopTestimonial = {
@@ -38,6 +43,7 @@ export type WorkshopsPageContent = {
   trustedByText: string;
   valuesSectionTitle: string;
   valuesSectionHighlight: string;
+  valuesSectionSubtitle: string;
   valueBlocks: WorkshopValueBlock[];
   testimonialsHeading: string;
   testimonialsSubheading: string;
@@ -85,12 +91,81 @@ export const DEFAULT_WORKSHOPS_PAGE: WorkshopsPageContent = {
   trustedByText: "Trusted By 2,500+ Students",
   valuesSectionTitle: "Why join",
   valuesSectionHighlight: "GDP workshops",
+  valuesSectionSubtitle:
+    "Scroll to glide through what students learn, build, and walk away with inside every Garima Dance Productions workshop.",
   valueBlocks: [
-    { eyebrow: "Become Stage Ready", title: "Start for Only ₹999" },
-    { eyebrow: "2,500+ Students Joined", title: "Now It Is Your Turn" },
-    { eyebrow: "Zero to Stage Roadmap", title: "Learn Online or In Studio" },
-    { eyebrow: "Wedding to Showcase", title: "Perform With Confidence" },
-    { eyebrow: "₹20,000+ Value Pack", title: "ONLY ₹999" },
+    {
+      eyebrow: "Become Stage Ready",
+      title: "Start for Only ₹999",
+      badge: "Beginner Friendly",
+      tag: "Stage Choreography",
+      description:
+        "Go from basic warm-up grooves to a complete, camera-ready routine with beat-by-beat breakdowns anyone can follow.",
+      highlights: [
+        "Body isolation, groove & clean footwork transitions",
+        "Live mentor feedback + full HD lifetime replay",
+        "Structured choreography counts & audio track pack",
+      ],
+      image: "/svc-hiphop.webp",
+    },
+    {
+      eyebrow: "2,500+ Students Joined",
+      title: "Now It Is Your Turn",
+      badge: "2,500+ Alumni",
+      tag: "Guided Community",
+      description:
+        "Students join GDP because every batch blends structured technique with warm encouragement — zero judgment on day one.",
+      highlights: [
+        "Overcome rhythm hesitation in small guided cohorts",
+        "Direct WhatsApp feedback from GDP mentors",
+        "Supportive community across India & abroad",
+      ],
+      image:
+        "https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=900&q=85",
+    },
+    {
+      eyebrow: "Zero to Stage Roadmap",
+      title: "Learn Online or In Studio",
+      badge: "Zoom + Studio HD",
+      tag: "Hybrid Flexibility",
+      description:
+        "Train live over interactive two-way Zoom from anywhere in the world or step onto the studio floor with dual-angle clarity.",
+      highlights: [
+        "Slow-tempo (0.75x) breakdown before full speed",
+        "Front & back mirror demos for effortless clarity",
+        "Rewatch every module anytime on any device",
+      ],
+      image:
+        "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=900&q=85",
+    },
+    {
+      eyebrow: "Wedding to Showcase",
+      title: "Perform With Confidence",
+      badge: "Audience Ready",
+      tag: "Performance & Sangeet",
+      description:
+        "Built for wedding sangeet stars, college performers, and reel creators — walk in shy, step onto stage fearless.",
+      highlights: [
+        "High-impact crowd hooks & memorable finale poses",
+        "Personal mentor review on your practice video",
+        "Live showcase & stage performance opportunities",
+      ],
+      image: "/svc-wedding.jpg",
+    },
+    {
+      eyebrow: "₹20,000+ Value Pack",
+      title: "ONLY ₹999",
+      badge: "Best Student Value",
+      tag: "All-Inclusive Pass",
+      description:
+        "One accessible workshop pass unlocks live choreography coaching, permanent video replays, music edits, and official certification.",
+      highlights: [
+        "Verified Certificate of Completion signed by GDP",
+        "Lifetime recorded library + edited audio mix",
+        "WhatsApp doubt clearing & routine notes",
+      ],
+      image: "/svc-stage.webp",
+    },
   ],
   testimonialsHeading: "How This Workshop Changed Their Journey",
   testimonialsSubheading: "REVIEWS",
@@ -166,16 +241,26 @@ export function mergeWorkshopsPageContent(
 
   const valueBlocks = Array.isArray(valueSource)
     ? (valueSource as WorkshopValueBlock[])
-        .map((item) => {
+        .map((item, idx) => {
           if (!item || typeof item !== "object") return null;
           const o = item as Record<string, unknown>;
+          const def = d.valueBlocks[idx % d.valueBlocks.length];
           const eyebrow = asString(o.eyebrow, asString(o.subtitle, ""));
           const title = asString(o.title, "");
           if (!title && !eyebrow) return null;
-          if (!o.eyebrow && o.subtitle) {
-            return { eyebrow: asString(o.subtitle, ""), title };
-          }
-          return { eyebrow: eyebrow || title, title: title || eyebrow };
+          const highlights = Array.isArray(o.highlights)
+            ? o.highlights.map((h) => String(h))
+            : def?.highlights || [];
+          return {
+            eyebrow: (!o.eyebrow && o.subtitle ? asString(o.subtitle, "") : eyebrow) || title,
+            title: title || eyebrow,
+            badge: typeof o.badge === "string" ? o.badge : def?.badge || "",
+            tag: typeof o.tag === "string" ? o.tag : def?.tag || "",
+            description:
+              typeof o.description === "string" ? o.description : def?.description || "",
+            highlights,
+            image: typeof o.image === "string" ? o.image : def?.image || "",
+          };
         })
         .filter(Boolean) as WorkshopValueBlock[]
     : d.valueBlocks;
@@ -230,6 +315,7 @@ export function mergeWorkshopsPageContent(
     trustedByText: asString(raw.trustedByText, d.trustedByText),
     valuesSectionTitle: asString(raw.valuesSectionTitle, d.valuesSectionTitle),
     valuesSectionHighlight: asString(raw.valuesSectionHighlight, d.valuesSectionHighlight),
+    valuesSectionSubtitle: asString(raw.valuesSectionSubtitle, d.valuesSectionSubtitle),
     valueBlocks: valueBlocks.length ? valueBlocks : d.valueBlocks,
     testimonialsHeading: asString(raw.testimonialsHeading, d.testimonialsHeading),
     testimonialsSubheading: asString(raw.testimonialsSubheading, d.testimonialsSubheading),

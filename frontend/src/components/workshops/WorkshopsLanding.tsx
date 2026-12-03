@@ -4,46 +4,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEnquiryPopup } from '../../contexts/EnquiryPopupContext';
 import { intentFromContactUrl } from '../../lib/trialEnquiry';
 import type { WorkshopsPageContent } from '../../lib/workshopsPageCms';
+import WorkshopScrollShowcase from './WorkshopScrollShowcase';
 
 type Props = {
   content: WorkshopsPageContent;
   children?: React.ReactNode;
 };
-
-const VALUE_ICONS = [
-  (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-    </svg>
-  ),
-  (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  ),
-  (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-    </svg>
-  ),
-  (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 18V5l12-2v13" />
-      <circle cx="6" cy="18" r="3" />
-      <circle cx="18" cy="16" r="3" />
-    </svg>
-  ),
-  (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="8" r="7" />
-      <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
-    </svg>
-  ),
-];
 
 const AnimatedStatValue: React.FC<{ value: string }> = ({ value }) => {
   const ref = useRef<HTMLSpanElement>(null);
@@ -130,7 +96,6 @@ function getInitials(name: string): string {
 const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
   const { openEnquiry } = useEnquiryPopup();
   const featuredIntent = intentFromContactUrl(content.ctaLink, content.featuredTitle);
-  const [activeValueIdx, setActiveValueIdx] = useState(0);
   const [activeReviewIdx, setActiveReviewIdx] = useState(0);
   const [reviewPaused, setReviewPaused] = useState(false);
   const [showStickyMobile, setShowStickyMobile] = useState(false);
@@ -166,10 +131,6 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
   }, [reviewPaused, content.testimonials.length]);
 
   useEffect(() => {
-    if (activeValueIdx >= content.valueBlocks.length) setActiveValueIdx(0);
-  }, [content.valueBlocks.length, activeValueIdx]);
-
-  useEffect(() => {
     if (activeReviewIdx >= content.testimonials.length) setActiveReviewIdx(0);
   }, [content.testimonials.length, activeReviewIdx]);
 
@@ -183,7 +144,6 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
     return base.length ? base : ['Live Choreography', 'Beginner Friendly', 'Global Zoom Batches'];
   }, [content.featuredBadges, content.instituteTags, content.trustedByText, content.socialProofReviews]);
 
-  const activeValue = content.valueBlocks[activeValueIdx] || content.valueBlocks[0];
   const activeReview = content.testimonials[activeReviewIdx] || content.testimonials[0];
 
   const briefDescription = (() => {
@@ -312,84 +272,12 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
       {/* ── 2. UPCOMING LIVE SESSIONS (VIP EVENT PASSES) ── */}
       {children}
 
-      {/* ── 3. INTERACTIVE SPOTLIGHT BENEFITS ("WHY JOIN GDP WORKSHOPS") ── */}
-      {content.valueBlocks.length > 0 && (
-        <section className="wsh2-benefits section-padding" id="why-join">
-          <div className="container">
-            <div className="wsh2-benefits__split">
-              <div className="wsh2-benefits__left">
-                <div className="wsh2-eyebrow">
-                  <span className="wsh2-eyebrow__line" aria-hidden="true" />
-                  <span>WHY THIS EXPERIENCE</span>
-                </div>
-                <h2 className="wsh2-section-heading">
-                  {content.valuesSectionTitle}{' '}
-                  <span className="gradient-text">{content.valuesSectionHighlight}</span>
-                </h2>
-
-                {activeValue && (
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeValueIdx}
-                      className="wsh2-spotlight-box"
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.28 }}
-                    >
-                      <span className="wsh2-spotlight-box__watermark" aria-hidden="true">
-                        {String(activeValueIdx + 1).padStart(2, '0')}
-                      </span>
-                      <div className="wsh2-spotlight-box__icon" aria-hidden="true">
-                        {VALUE_ICONS[activeValueIdx % VALUE_ICONS.length]}
-                      </div>
-                      <span className="wsh2-spotlight-box__eye">{activeValue.eyebrow}</span>
-                      <h3>{activeValue.title}</h3>
-                      <p>
-                        Built for fast progress — learn expressive choreography, clean rhythm, and
-                        confident stage presence step-by-step with GDP mentors.
-                      </p>
-                    </motion.div>
-                  </AnimatePresence>
-                )}
-              </div>
-
-              <div className="wsh2-benefits__list" role="tablist" aria-label="Workshop highlights">
-                {content.valueBlocks.map((block, i) => {
-                  const isActive = i === activeValueIdx;
-                  return (
-                    <button
-                      key={`${block.eyebrow}-${block.title}-${i}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      className={`wsh2-benefit-rail${isActive ? ' is-active' : ''}`}
-                      onClick={() => setActiveValueIdx(i)}
-                      onMouseEnter={() => setActiveValueIdx(i)}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="wsh2BenefitActive"
-                          className="wsh2-benefit-rail__active-bg"
-                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        />
-                      )}
-                      <span className="wsh2-benefit-rail__num">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <div className="wsh2-benefit-rail__text">
-                        <span>{block.eyebrow}</span>
-                        <strong>{block.title}</strong>
-                      </div>
-                      <span className="wsh2-benefit-rail__arrow" aria-hidden="true">↗</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {/* ── 3. ARCHED SCROLL-DRIVEN CONVEYOR ("WHY JOIN GDP WORKSHOPS") ── */}
+      <WorkshopScrollShowcase
+        content={content}
+        featuredIntent={featuredIntent}
+        onOpenEnquiry={openEnquiry}
+      />
 
       {/* ── 4. EDITORIAL SPOTLIGHT REVIEWS ── */}
       {content.testimonials.length > 0 && (

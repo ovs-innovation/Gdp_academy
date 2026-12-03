@@ -40,7 +40,22 @@ export function WorkshopsPageCMSEditor({ content, onChange }: Props) {
   };
 
   const addValueBlock = () => {
-    onChange("valueBlocks", [...c.valueBlocks, { eyebrow: "New benefit", title: "Headline here" }]);
+    onChange("valueBlocks", [
+      ...c.valueBlocks,
+      {
+        eyebrow: "New benefit",
+        title: "Headline here",
+        badge: "Workshop Highlight",
+        tag: "Student Benefit",
+        description: "Describe what students learn or get from this session.",
+        highlights: [
+          "Step-by-step live choreography breakdown",
+          "Lifetime HD replay & music track notes",
+          "Direct mentor feedback & Q&A",
+        ],
+        image: "",
+      },
+    ]);
   };
 
   const removeValueBlock = (index: number) => {
@@ -318,15 +333,26 @@ export function WorkshopsPageCMSEditor({ content, onChange }: Props) {
           </div>
         </div>
 
+        <div className="space-y-2">
+          <Label>Section subtitle</Label>
+          <Textarea
+            value={c.valuesSectionSubtitle}
+            onChange={(e) => onChange("valuesSectionSubtitle", e.target.value)}
+            className="bg-muted/50"
+            rows={2}
+            placeholder={d.valuesSectionSubtitle}
+          />
+        </div>
+
         <div className="space-y-3 pt-2">
           <div className="flex items-center justify-between">
-            <Label>Benefit cards</Label>
+            <Label>Benefit cards (title, summary, pointers, badge & image)</Label>
             <Button type="button" variant="outline" size="sm" onClick={addValueBlock} className="gap-1">
               <Plus className="h-4 w-4" /> Add card
             </Button>
           </div>
           {c.valueBlocks.map((block, i) => (
-            <div key={`vb-${i}`} className="rounded-lg border border-border bg-muted/20 p-3 space-y-2">
+            <div key={`vb-${i}`} className="rounded-lg border border-border bg-muted/20 p-3.5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-primary">Card {i + 1}</span>
                 <Button
@@ -340,17 +366,82 @@ export function WorkshopsPageCMSEditor({ content, onChange }: Props) {
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
-              <Input
-                value={block.eyebrow}
-                onChange={(e) => patchValueBlock(i, { eyebrow: e.target.value })}
-                className="bg-muted/50"
-                placeholder="Small line on top"
-              />
-              <Input
-                value={block.title}
-                onChange={(e) => patchValueBlock(i, { title: e.target.value })}
-                className="bg-muted/50"
-                placeholder="Big headline"
+
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-muted-foreground">Small line on top</Label>
+                  <Input
+                    value={block.eyebrow}
+                    onChange={(e) => patchValueBlock(i, { eyebrow: e.target.value })}
+                    className="bg-muted/50"
+                    placeholder="Become Stage Ready"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-muted-foreground">Top badge pill</Label>
+                  <Input
+                    value={block.badge || ""}
+                    onChange={(e) => patchValueBlock(i, { badge: e.target.value })}
+                    className="bg-muted/50"
+                    placeholder="Beginner Friendly"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-muted-foreground">Big headline</Label>
+                  <Input
+                    value={block.title}
+                    onChange={(e) => patchValueBlock(i, { title: e.target.value })}
+                    className="bg-muted/50"
+                    placeholder="Start for Only ₹999"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-muted-foreground">Footer category tag</Label>
+                  <Input
+                    value={block.tag || ""}
+                    onChange={(e) => patchValueBlock(i, { tag: e.target.value })}
+                    className="bg-muted/50"
+                    placeholder="Stage Choreography"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">Description / summary text</Label>
+                <Textarea
+                  value={block.description || ""}
+                  onChange={(e) => patchValueBlock(i, { description: e.target.value })}
+                  className="bg-muted/50"
+                  rows={2}
+                  placeholder="Short description of why students join and what happens in this benefit..."
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">
+                  Pointers / What students learn &amp; get (one per line)
+                </Label>
+                <Textarea
+                  value={lines(block.highlights, [])}
+                  onChange={(e) =>
+                    patchValueBlock(i, { highlights: e.target.value.split("\n") })
+                  }
+                  className="bg-muted/50"
+                  rows={3}
+                  placeholder={"Body isolation, groove & footwork\nLive mentor feedback + HD replay\nChoreography counts & music track"}
+                />
+              </div>
+
+              <MediaUrlField
+                label="Card background photo (optional)"
+                value={block.image || ""}
+                onChange={(url) => patchValueBlock(i, { image: url })}
+                placeholder="/svc-hiphop.webp or https://..."
+                hint="Leave blank for default studio photo"
+                previewClass="h-24 w-40 object-cover"
               />
             </div>
           ))}

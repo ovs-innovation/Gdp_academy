@@ -216,7 +216,9 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                 .hero-pill-badge {
                     display: inline-flex;
                     align-items: center;
+                    justify-content: center;
                     gap: 8px;
+                    max-width: 100%;
                     background: rgba(99, 75, 250, 0.08);
                     border: 1px solid var(--primary-color, rgba(99, 75, 250, 0.25));
                     padding: 8px 16px;
@@ -237,10 +239,13 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                     font-weight: 700;
                     letter-spacing: 0.5px;
                     color: rgba(255, 255, 255, 0.85);
+                    white-space: nowrap;
+                    line-height: 1.2;
                 }
 
                 .hero-pill-badge .heart-icon {
                     font-size: 12px;
+                    flex-shrink: 0;
                     animation: pulse 1.5s infinite;
                 }
 
@@ -688,6 +693,21 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                         padding-top: 110px;
                         padding-left: 16px;
                         padding-right: 16px;
+                    }
+                    .hero-pill-badge {
+                        padding: 6px 12px;
+                        gap: 6px;
+                        margin-bottom: 20px;
+                        max-width: 100%;
+                    }
+                    .hero-pill-badge span:not(.heart-icon) {
+                        font-size: clamp(8.8px, 2.55vw, 11px);
+                        letter-spacing: 0.1px;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                    }
+                    .hero-pill-badge .heart-icon {
+                        font-size: 10.5px;
                     }
                     .steezy-complex-hero {
                         width: 100%;
