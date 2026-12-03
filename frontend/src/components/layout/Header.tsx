@@ -167,8 +167,6 @@ const Header: React.FC = () => {
     return location.pathname === path;
   };
 
-  const isHomePage = location.pathname === "/" || location.pathname === "";
-
   const isExcludedNavItem = (path: string, name: string) => {
     const normalizedPath = path.toLowerCase().replace(/\/+$/, "") || "/";
     const normalizedName = name.toLowerCase().trim();
@@ -243,8 +241,6 @@ const Header: React.FC = () => {
   const brandLine1 = settings?.brandLine1 || "Garima";
   const brandLine2 = settings?.brandLine2 || "Dance";
   const brandLine3 = settings?.brandLine3 || "Productions";
-  const headerCtaLabel = settings?.headerCtaLabel || "Join Studio";
-  const headerCtaUrl = settings?.headerCtaUrl || "/login";
 
   const scrollToReviews = () => {
     const el = document.getElementById("reviews");
@@ -381,13 +377,7 @@ const Header: React.FC = () => {
           </ul>
         </nav>
 
-        <div className="header-actions">
-          {!isHomePage && (
-            <Link to={headerCtaUrl} className="contact-btn">
-              {headerCtaLabel}
-            </Link>
-          )}
-        </div>
+        <div className="header-actions" />
       </div>
 
       <AnimatePresence>
@@ -503,15 +493,6 @@ const Header: React.FC = () => {
                 </Link>
               );
             })}
-            {!isHomePage && (
-              <Link
-                to={headerCtaUrl}
-                onClick={closeMobile}
-                className="contact-btn mobile-join-cta"
-              >
-                {headerCtaLabel}
-              </Link>
-            )}
           </motion.div>
         )}
       </AnimatePresence>
