@@ -291,18 +291,36 @@ const WorkshopScrollShowcase: React.FC<Props> = ({
             const isActive = activeCardIdx === i;
             const badgeText = block.badge?.trim() || visual.metric;
             const tagText = block.tag?.trim() || visual.tag;
-            const summaryText = block.description?.trim() || visual.summary;
             const cleanedHighlights = Array.isArray(block.highlights)
               ? block.highlights.map((h) => h.trim()).filter(Boolean)
               : [];
-            const highlightItems =
-              cleanedHighlights.length > 0 ? cleanedHighlights : visual.highlights;
+            const summaryText =
+              block.description?.trim() ||
+              cleanedHighlights[0] ||
+              visual.summary;
             const cardImg = block.image?.trim() || visual.img;
+            const openCardEnquiry = () =>
+              onOpenEnquiry(
+                featuredIntent || {
+                  purpose: 'service',
+                  topic: block.title,
+                },
+              );
 
             return (
               <article
                 key={`${block.eyebrow}-${block.title}-${i}`}
                 className={`wsh-arc-card${isActive ? ' is-focused' : ''}`}
+                onClick={openCardEnquiry}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openCardEnquiry();
+                  }
+                }}
+                aria-label={`${block.title} — ${badgeText}`}
               >
                 <div className="wsh-arc-card__bg" style={{ background: visual.accentBg }}>
                   <img
@@ -322,54 +340,19 @@ const WorkshopScrollShowcase: React.FC<Props> = ({
 
                 <div className="wsh-arc-card__content">
                   <div className="wsh-arc-card__top">
-                    <span className="wsh-arc-card__num">{String(i + 1).padStart(2, '0')}</span>
                     <span className="wsh-arc-card__pill">{badgeText}</span>
+                    <span className="wsh-arc-card__num">{String(i + 1).padStart(2, '0')}</span>
                   </div>
 
                   <div className="wsh-arc-card__bottom">
                     <span className="wsh-arc-card__eye">{block.eyebrow}</span>
                     <h3>{block.title}</h3>
                     <p className="wsh-arc-card__summary">{summaryText}</p>
-
-                    <ul className="wsh-arc-card__list">
-                      {highlightItems.map((point) => (
-                        <li key={point}>
-                          <i aria-hidden="true">&#10003;</i>
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="wsh-arc-card__foot">
-                      <span className="wsh-arc-card__tag">{tagText}</span>
-                      <button
-                        type="button"
-                        className="wsh-arc-card__link"
-                        onClick={() =>
-                          onOpenEnquiry(
-                            featuredIntent || {
-                              purpose: 'service',
-                              topic: block.title,
-                            },
-                          )
-                        }
-                      >
-                        Book Pass {content.featuredPrice} &rarr;
-                      </button>
-                    </div>
                   </div>
                 </div>
               </article>
             );
           })}
-        </div>
-
-        {/* Bottom Scrub Bar */}
-        <div className="wsh-arc-progress" aria-hidden="true">
-          <span className="wsh-arc-progress__label">Scroll to explore benefits</span>
-          <div className="wsh-arc-progress__bar">
-            <div ref={progressFillRef} className="wsh-arc-progress__fill" />
-          </div>
         </div>
       </div>
     </section>
