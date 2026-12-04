@@ -285,7 +285,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
 
   useEffect(() => {
     if (!openMenu) return;
-    const onPointer = (event: MouseEvent) => {
+    const onPointer = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest('.enquiry-popup__menu, .enquiry-popup__picker')) return;
       setOpenMenu(null);
@@ -296,10 +296,10 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
       setOpenMenu(null);
     };
 
-    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('pointerdown', onPointer);
     window.addEventListener('scroll', onScroll, true);
     return () => {
-      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('pointerdown', onPointer);
       window.removeEventListener('scroll', onScroll, true);
     };
   }, [openMenu]);
@@ -496,7 +496,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                 {errors.name ? <em>{errors.name}</em> : null}
               </label>
 
-              <label className="enquiry-popup__field">
+              <div className="enquiry-popup__field">
                 <span>WhatsApp Number</span>
                 <span className={`enquiry-popup__phone${errors.phone ? ' is-invalid' : ''}`}>
                   <button
@@ -504,7 +504,10 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                     className="enquiry-popup__picker"
                     aria-label="Country code"
                     aria-expanded={openMenu === 'dial'}
-                    onClick={() => setOpenMenu((current) => (current === 'dial' ? null : 'dial'))}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setOpenMenu((current) => (current === 'dial' ? null : 'dial'));
+                    }}
                   >
                     <span className="enquiry-popup__dial">
                       <Flag iso={DIAL_CODES.find((item) => item.code === dial)?.iso || 'IN'} />
@@ -519,7 +522,8 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                           <button
                             type="button"
                             className={dial === item.code ? 'is-on' : ''}
-                            onClick={() => {
+                            onClick={(event) => {
+                              event.stopPropagation();
                               setDial(item.code);
                               setOpenMenu(null);
                               const maxLen = getMaxPhoneLength(item.code);
@@ -579,7 +583,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                   />
                 </span>
                 {errors.phone ? <em>{errors.phone}</em> : null}
-              </label>
+              </div>
 
               <fieldset className="enquiry-popup__programs">
                 <legend>Which course are you interested in?</legend>
@@ -617,7 +621,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                 {errors.program ? <em>{errors.program}</em> : null}
               </fieldset>
 
-              <label className="enquiry-popup__field">
+              <div className="enquiry-popup__field">
                 <span>Country</span>
                 <span className={`enquiry-popup__control${errors.country ? ' is-invalid' : ''}`}>
                   <span className="enquiry-popup__glyph enquiry-popup__glyph--globe"><Icon name="globe" /></span>
@@ -625,7 +629,10 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                     type="button"
                     className={`enquiry-popup__picker${country ? '' : ' is-placeholder'}`}
                     aria-expanded={openMenu === 'country'}
-                    onClick={() => setOpenMenu((current) => (current === 'country' ? null : 'country'))}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setOpenMenu((current) => (current === 'country' ? null : 'country'));
+                    }}
                   >
                     <span>{country || 'Select your country'}</span>
                     <span className="enquiry-popup__chevron" aria-hidden="true" />
@@ -637,7 +644,8 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                           <button
                             type="button"
                             className={country === item ? 'is-on' : ''}
-                            onClick={() => {
+                            onClick={(event) => {
+                              event.stopPropagation();
                               setCountry(item);
                               setOpenMenu(null);
                               setErrors((prev) => {
@@ -656,7 +664,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                   ) : null}
                 </span>
                 {errors.country ? <em>{errors.country}</em> : null}
-              </label>
+              </div>
 
               <label className="enquiry-popup__field">
                 <span>City or State</span>
