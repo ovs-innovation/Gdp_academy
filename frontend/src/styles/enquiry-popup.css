@@ -1315,3 +1315,13 @@
   }
 }
 
+/* Prevent iOS Safari auto-zoom when focusing form inputs/selects (< 16px triggers zoom) */
+@media (max-width: 768px) {
+  .enquiry-popup__dialog input,
+  .enquiry-popup__dialog select,
+  .enquiry-popup__dialog textarea {
+    font-size: 16px !important;
+  }
+}
+
+

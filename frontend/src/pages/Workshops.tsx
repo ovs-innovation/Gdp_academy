@@ -98,8 +98,7 @@ const Workshops: React.FC = () => {
 
               <motion.h2
                 initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                animate={{ opacity: 1, y: 0 }}
                 className="wsh3-upcoming__title"
               >
                 {page.listSectionTitle} {page.listSectionHighlight}
