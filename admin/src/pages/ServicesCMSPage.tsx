@@ -20,6 +20,7 @@ import {
   BarChart3,
   Layers,
   Sparkles,
+  CalendarClock,
   ArrowUp,
   ArrowDown,
 } from "lucide-react";
@@ -28,10 +29,13 @@ import { YoutubeUrlField } from "@/components/cms/YoutubeUrlField";
 import { extractYoutubeVideoId, toYoutubeWatchUrl } from "@/lib/youtube";
 import {
   getDefaultServiceDetails,
+  DEFAULT_SCHEDULE_TITLE,
+  DEFAULT_SCHEDULE_SUBTITLE,
   type ServiceProcessStep,
   type ServiceStatItem,
   type ServiceVideoItem,
   type ServiceFaqItem,
+  type ServiceScheduleItem,
 } from "@/lib/defaultServiceDetails";
 
 const getText = (val: string | Record<string, string> | undefined): string => {
@@ -68,7 +72,13 @@ const ServicesCMSPage = () => {
   const [studentVideos, setStudentVideos] = useState<ServiceVideoItem[]>([]);
   const [testimonialVideos, setTestimonialVideos] = useState<ServiceVideoItem[]>([]);
 
-  // 4. Timeline / How It Works
+  // 4. Classes & Schedule
+  const [scheduleTitle, setScheduleTitle] = useState(DEFAULT_SCHEDULE_TITLE);
+  const [scheduleSubtitle, setScheduleSubtitle] = useState(DEFAULT_SCHEDULE_SUBTITLE);
+  const [showSchedule, setShowSchedule] = useState(true);
+  const [classSchedule, setClassSchedule] = useState<ServiceScheduleItem[]>([]);
+
+  // 5. Timeline / How It Works
   const [processTitle, setProcessTitle] = useState("");
   const [processSubtitle, setProcessSubtitle] = useState("");
   const [processSteps, setProcessSteps] = useState<ServiceProcessStep[]>([]);
@@ -113,6 +123,11 @@ const ServicesCMSPage = () => {
     setRoutineVideos([]);
     setStudentVideos([]);
     setTestimonialVideos([]);
+
+    setScheduleTitle(DEFAULT_SCHEDULE_TITLE);
+    setScheduleSubtitle(DEFAULT_SCHEDULE_SUBTITLE);
+    setShowSchedule(true);
+    setClassSchedule([]);
 
     setProcessTitle("");
     setProcessSubtitle("");
@@ -167,6 +182,16 @@ const ServicesCMSPage = () => {
       setTestimonialVideos(c.testimonialVideos);
     } else {
       setTestimonialVideos(defaults.testimonialVideos);
+    }
+
+    // Classes & Schedule
+    setScheduleTitle(c.scheduleTitle || defaults.scheduleTitle);
+    setScheduleSubtitle(c.scheduleSubtitle || defaults.scheduleSubtitle);
+    setShowSchedule(c.showSchedule !== false);
+    if (Array.isArray(c.classSchedule)) {
+      setClassSchedule(c.classSchedule);
+    } else {
+      setClassSchedule(defaults.classSchedule);
     }
 
     // Process Timeline
@@ -229,6 +254,19 @@ const ServicesCMSPage = () => {
         routineVideos: cleanVideos(routineVideos),
         studentVideos: cleanVideos(studentVideos),
         testimonialVideos: cleanVideos(testimonialVideos),
+
+        // Classes & Weekly Schedule
+        scheduleTitle: scheduleTitle.trim() || DEFAULT_SCHEDULE_TITLE,
+        scheduleSubtitle: scheduleSubtitle.trim(),
+        showSchedule,
+        classSchedule: classSchedule
+          .filter((s) => s.day.trim() || s.time.trim())
+          .map((s, idx) => ({
+            id: s.id || `sched-${Date.now()}-${idx}`,
+            day: s.day.trim(),
+            time: s.time.trim(),
+            className: (s.className || "").trim() || undefined,
+          })),
 
         // Timeline Process
         processTitle: processTitle.trim(),
@@ -374,6 +412,50 @@ const ServicesCMSPage = () => {
     setFaq(faq.filter((_, i) => i !== index));
   };
 
+  // Classes & Schedule mutators
+  const updateScheduleItem = (
+    index: number,
+    field: keyof ServiceScheduleItem,
+    value: string
+  ) => {
+    const next = [...classSchedule];
+    next[index] = { ...next[index], [field]: value };
+    setClassSchedule(next);
+  };
+
+  const addScheduleItem = () => {
+    setClassSchedule([
+      ...classSchedule,
+      {
+        id: `sched-${Date.now()}`,
+        day: "MON & FRI",
+        time: "6 TO 7PM",
+        className: "",
+      },
+    ]);
+  };
+
+  const removeScheduleItem = (index: number) => {
+    setClassSchedule(classSchedule.filter((_, i) => i !== index));
+  };
+
+  const moveScheduleItem = (index: number, direction: "up" | "down") => {
+    const target = direction === "up" ? index - 1 : index + 1;
+    if (target < 0 || target >= classSchedule.length) return;
+    const next = [...classSchedule];
+    const temp = next[index];
+    next[index] = next[target];
+    next[target] = temp;
+    setClassSchedule(next);
+  };
+
+  const loadDefaultScheduleForCurrentKey = () => {
+    const defaults = getDefaultServiceDetails(key);
+    setClassSchedule(defaults.classSchedule);
+    if (!scheduleTitle.trim()) setScheduleTitle(defaults.scheduleTitle);
+    if (!scheduleSubtitle.trim()) setScheduleSubtitle(defaults.scheduleSubtitle);
+  };
+
   return (
     <AdminLayout>
       <div className="space-y-6">
@@ -436,7 +518,7 @@ const ServicesCMSPage = () => {
 
             <form onSubmit={handleSave} className="space-y-6">
               <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="grid grid-cols-2 md:grid-cols-5 bg-muted/60 p-1 mb-6">
+                <TabsList className="grid grid-cols-2 md:grid-cols-6 bg-muted/60 p-1 mb-6">
                   <TabsTrigger value="hero" className="gap-1.5 text-xs md:text-sm">
                     <Layers className="h-3.5 w-3.5" /> Hero & Info
                   </TabsTrigger>
@@ -445,6 +527,9 @@ const ServicesCMSPage = () => {
                   </TabsTrigger>
                   <TabsTrigger value="videos" className="gap-1.5 text-xs md:text-sm">
                     <Video className="h-3.5 w-3.5" /> Videos (3 Rows)
+                  </TabsTrigger>
+                  <TabsTrigger value="schedule" className="gap-1.5 text-xs md:text-sm">
+                    <CalendarClock className="h-3.5 w-3.5" /> Classes & Schedule
                   </TabsTrigger>
                   <TabsTrigger value="process" className="gap-1.5 text-xs md:text-sm">
                     <ListOrdered className="h-3.5 w-3.5" /> Timeline Steps
@@ -880,7 +965,179 @@ const ServicesCMSPage = () => {
                   </div>
                 </TabsContent>
 
-                {/* ─── TAB 4: TIMELINE / HOW IT WORKS ─── */}
+                {/* ─── TAB 4: CLASSES & WEEKLY SCHEDULE ─── */}
+                <TabsContent value="schedule" className="space-y-5">
+                  <div className="grid gap-4 md:grid-cols-3 p-4 rounded-xl border border-border bg-muted/20">
+                    <div className="space-y-2">
+                      <Label htmlFor="scheduleTitle">Section Heading</Label>
+                      <Input
+                        id="scheduleTitle"
+                        value={scheduleTitle}
+                        onChange={(e) => setScheduleTitle(e.target.value)}
+                        placeholder="Classes & Weekly Schedule"
+                        className="bg-card font-semibold"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="scheduleSubtitle">Section Subtitle</Label>
+                      <Input
+                        id="scheduleSubtitle"
+                        value={scheduleSubtitle}
+                        onChange={(e) => setScheduleSubtitle(e.target.value)}
+                        placeholder="Pick a day and time slot..."
+                        className="bg-card"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="showSchedule">Section Visibility</Label>
+                      <select
+                        id="showSchedule"
+                        value={String(showSchedule)}
+                        onChange={(e) => setShowSchedule(e.target.value === "true")}
+                        className="w-full rounded-md border border-input bg-card p-2 text-foreground text-sm"
+                      >
+                        <option value="true">Visible (after Why Students Love GDP)</option>
+                        <option value="false">Hidden on Service Page</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+                    <div>
+                      <h4 className="font-semibold text-foreground">
+                        Day &amp; Time-wise Class Schedule
+                      </h4>
+                      <p className="text-xs text-muted-foreground">
+                        Displayed right after &ldquo;Why Students Love GDP&rdquo; with interactive day filter tabs.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={loadDefaultScheduleForCurrentKey}
+                        className="text-xs"
+                      >
+                        Load Category Defaults
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={addScheduleItem}
+                        className="gap-1 text-xs"
+                      >
+                        <Plus className="h-3.5 w-3.5" /> Add Class Slot
+                      </Button>
+                    </div>
+                  </div>
+
+                  <datalist id="gdp-schedule-days">
+                    <option value="MON & FRI" />
+                    <option value="TUE & THU" />
+                    <option value="SAT & SUN" />
+                    <option value="MON – FRI" />
+                    <option value="MON – SUN" />
+                    <option value="MONDAY" />
+                    <option value="TUESDAY" />
+                    <option value="WEDNESDAY" />
+                    <option value="THURSDAY" />
+                    <option value="FRIDAY" />
+                    <option value="SATURDAY" />
+                    <option value="SUNDAY" />
+                  </datalist>
+
+                  {classSchedule.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                      No classes added yet. Click <strong>Add Class Slot</strong> or{" "}
+                      <strong>Load Category Defaults</strong>.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {classSchedule.map((slot, idx) => (
+                        <div
+                          key={slot.id || idx}
+                          className="p-4 rounded-xl border border-border bg-card space-y-3"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-primary">
+                              Slot #{idx + 1} {slot.day ? `· ${slot.day}` : ""}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                disabled={idx === 0}
+                                onClick={() => moveScheduleItem(idx, "up")}
+                                title="Move Up"
+                              >
+                                <ArrowUp className="h-3.5 w-3.5" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                disabled={idx === classSchedule.length - 1}
+                                onClick={() => moveScheduleItem(idx, "down")}
+                                title="Move Down"
+                              >
+                                <ArrowDown className="h-3.5 w-3.5" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => removeScheduleItem(idx)}
+                                title="Delete Slot"
+                              >
+                                <Trash2 className="h-4 w-4 text-red-500" />
+                              </Button>
+                            </div>
+                          </div>
+
+                          <div className="grid gap-3 md:grid-cols-12">
+                            <div className="md:col-span-4">
+                              <Label className="text-[10px] text-muted-foreground">Days Label</Label>
+                              <Input
+                                list="gdp-schedule-days"
+                                value={slot.day}
+                                onChange={(e) => updateScheduleItem(idx, "day", e.target.value)}
+                                placeholder="e.g. MON & FRI"
+                                className="text-xs font-semibold uppercase"
+                              />
+                            </div>
+                            <div className="md:col-span-5">
+                              <Label className="text-[10px] text-muted-foreground">
+                                Timings (separate multiple pills with comma)
+                              </Label>
+                              <Input
+                                value={slot.time}
+                                onChange={(e) => updateScheduleItem(idx, "time", e.target.value)}
+                                placeholder="e.g. 6 TO 7PM or SAT 5 TO 6PM, SUN 11AM TO 12PM"
+                                className="text-xs font-semibold"
+                              />
+                            </div>
+                            <div className="md:col-span-3">
+                              <Label className="text-[10px] text-muted-foreground">
+                                Class / Batch Label (Optional)
+                              </Label>
+                              <Input
+                                value={slot.className || ""}
+                                onChange={(e) => updateScheduleItem(idx, "className", e.target.value)}
+                                placeholder="Optional label"
+                                className="text-xs"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
+
+                {/* ─── TAB 5: TIMELINE / HOW IT WORKS ─── */}
                 <TabsContent value="process" className="space-y-5">
                   <div className="grid gap-4 md:grid-cols-2 p-4 rounded-xl border border-border bg-muted/20">
                     <div className="space-y-2">
@@ -1156,6 +1413,13 @@ const ServicesCMSPage = () => {
                     </span>
                     <span>
                       💬 Reviews: {Array.isArray(svc.content?.testimonialVideos) ? svc.content.testimonialVideos.length : 4}
+                    </span>
+                    <span>
+                      📅 Schedule: {svc.content?.showSchedule === false
+                        ? "Hidden"
+                        : Array.isArray(svc.content?.classSchedule)
+                          ? `${svc.content.classSchedule.length} slots`
+                          : "Default"}
                     </span>
                     <span>
                       📍 Steps: {Array.isArray(svc.content?.processSteps) ? svc.content.processSteps.length : 4}

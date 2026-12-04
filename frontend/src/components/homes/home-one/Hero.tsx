@@ -966,7 +966,6 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                             <img src="https://flagcdn.com/w40/au.png" alt="Australia" className="flag-img" />
                             <span>Australia</span>
                         </div>
-                        <a href="#contact" onClick={handleScrollTo('contact')} className="trusted-more-link">and more...</a>
                     </div>
                 </div>
             </section>

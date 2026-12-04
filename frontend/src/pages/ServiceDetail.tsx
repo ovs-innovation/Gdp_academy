@@ -17,6 +17,7 @@ import { getServiceTheme } from "../lib/serviceThemes";
 import { buildWhatsAppUrl } from "../utils/whatsapp";
 import { getCMSByKey } from "../services/cmsService";
 import ServiceVideoSection from "../components/services/ServiceVideoSection";
+import ServiceScheduleSection from "../components/services/ServiceScheduleSection";
 import ServiceProcessTimeline from "../components/services/ServiceProcessTimeline";
 import { usePauseOnScroll } from "../hooks/usePauseOnScroll";
 import "../styles/services.css";
@@ -299,6 +300,15 @@ const ServiceDetail: React.FC = () => {
           activeVideoId={activeVideoId}
           onPlayVideo={setActiveVideoId}
           onStopVideo={stopSectionVideo}
+        />
+
+        {/* 4. Classes & Weekly Schedule (Day & Timewise) */}
+        <ServiceScheduleSection
+          title={service.scheduleTitle || "AVAILABLE BATCH TIMINGS (IST)"}
+          subtitle={service.scheduleSubtitle}
+          serviceTitle={service.title}
+          whatsappNumber={settings?.whatsappNumber || "7838416907"}
+          items={service.classSchedule || []}
         />
 
         {gallery.length > 0 ? (

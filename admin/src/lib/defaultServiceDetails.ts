@@ -24,6 +24,60 @@ export interface ServiceFaqItem {
   a: string;
 }
 
+export interface ServiceScheduleItem {
+  id: string;
+  day: string;
+  time: string;
+  className?: string;
+}
+
+export const DEFAULT_SCHEDULE_TITLE = "AVAILABLE BATCH TIMINGS (IST)";
+export const DEFAULT_SCHEDULE_SUBTITLE = "";
+
+const SIMPLE_LIVE_SCHEDULE: ServiceScheduleItem[] = [
+  { id: "sched-1", day: "MON & FRI", time: "6 TO 7PM" },
+  { id: "sched-2", day: "MON & FRI", time: "8 TO 9PM" },
+  { id: "sched-3", day: "TUE & THU", time: "6 TO 7PM" },
+  { id: "sched-4", day: "SAT & SUN", time: "SAT 5 TO 6PM, SUN 11AM TO 12PM" },
+];
+
+export const DEFAULT_SCHEDULES: Record<
+  "wedding" | "online" | "fitness" | "wellness" | "recorded" | "dance",
+  ServiceScheduleItem[]
+> = {
+  online: SIMPLE_LIVE_SCHEDULE,
+  wedding: [
+    { id: "sched-wed-1", day: "MON & FRI", time: "6 TO 7PM, 8 TO 9PM" },
+    { id: "sched-wed-2", day: "TUE & THU", time: "7 TO 8PM" },
+    { id: "sched-wed-3", day: "SAT & SUN", time: "SAT 5 TO 6PM, SUN 11AM TO 12PM" },
+    { id: "sched-wed-4", day: "1-ON-1 CUSTOM SLOTS", time: "FLEXIBLE GLOBAL TIMINGS" },
+  ],
+  fitness: SIMPLE_LIVE_SCHEDULE,
+  wellness: [
+    { id: "sched-well-1", day: "MON & FRI", time: "8 TO 9AM, 6 TO 7PM" },
+    { id: "sched-well-2", day: "TUE & THU", time: "6 TO 7PM" },
+    { id: "sched-well-3", day: "SAT & SUN", time: "SAT 10 TO 11AM, SUN 11AM TO 12PM" },
+  ],
+  recorded: [
+    { id: "sched-rec-1", day: "MON – SUN", time: "24/7 ON-DEMAND ACCESS" },
+    { id: "sched-rec-2", day: "WED & SAT (LIVE Q&A)", time: "WED 7 TO 7:45PM, SAT 5 TO 6PM" },
+  ],
+  dance: SIMPLE_LIVE_SCHEDULE,
+};
+
+function getDefaultScheduleForKey(normKey: string): ServiceScheduleItem[] {
+  if (normKey === "3" || normKey.includes("wedding")) return DEFAULT_SCHEDULES.wedding;
+  if (normKey.includes("pcod") || normKey.includes("thyroid") || normKey.includes("pregnancy") || normKey.includes("wellness")) {
+    return DEFAULT_SCHEDULES.wellness;
+  }
+  if (normKey.includes("recorded")) return DEFAULT_SCHEDULES.recorded;
+  if (normKey === "2" || normKey.includes("fitness") || normKey.includes("combo") || normKey.includes("zumba") || normKey.includes("hiit") || normKey.includes("yoga")) {
+    return DEFAULT_SCHEDULES.fitness;
+  }
+  if (normKey === "1" || normKey.includes("online")) return DEFAULT_SCHEDULES.online;
+  return DEFAULT_SCHEDULES.dance;
+}
+
 export const DEFAULT_ROUTINE_VIDEOS: ServiceVideoItem[] = [
   {
     id: "rot-1",
@@ -203,6 +257,9 @@ export function getDefaultServiceDetails(key: string) {
       routineVideos: DEFAULT_ROUTINE_VIDEOS,
       studentVideos: DEFAULT_STUDENT_VIDEOS,
       testimonialVideos: DEFAULT_TESTIMONIAL_VIDEOS,
+      scheduleTitle: DEFAULT_SCHEDULE_TITLE,
+      scheduleSubtitle: DEFAULT_SCHEDULE_SUBTITLE,
+      classSchedule: DEFAULT_SCHEDULES.wedding,
     };
   }
 
@@ -252,6 +309,9 @@ export function getDefaultServiceDetails(key: string) {
       routineVideos: DEFAULT_ROUTINE_VIDEOS,
       studentVideos: DEFAULT_STUDENT_VIDEOS,
       testimonialVideos: DEFAULT_TESTIMONIAL_VIDEOS,
+      scheduleTitle: DEFAULT_SCHEDULE_TITLE,
+      scheduleSubtitle: DEFAULT_SCHEDULE_SUBTITLE,
+      classSchedule: DEFAULT_SCHEDULES.online,
     };
   }
 
@@ -301,5 +361,8 @@ export function getDefaultServiceDetails(key: string) {
     routineVideos: DEFAULT_ROUTINE_VIDEOS,
     studentVideos: DEFAULT_STUDENT_VIDEOS,
     testimonialVideos: DEFAULT_TESTIMONIAL_VIDEOS,
+    scheduleTitle: DEFAULT_SCHEDULE_TITLE,
+    scheduleSubtitle: DEFAULT_SCHEDULE_SUBTITLE,
+    classSchedule: getDefaultScheduleForKey(normKey),
   };
 }

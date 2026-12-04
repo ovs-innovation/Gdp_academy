@@ -189,7 +189,7 @@ const About: React.FC = () => {
               >
                 <div className="cyber-label">SYSTEM INITIATIVE</div>
                 <h1 style={{ marginBottom: '15px' }}>
-                  ABOUT <span className="green-glow">GDP</span>
+                  ABOUT <span className="gradient-text">GDP</span>
                 </h1>
                 <p style={{
                   fontFamily: 'var(--font-krona)',
@@ -212,11 +212,6 @@ const About: React.FC = () => {
                     content.heroText
                   )}
                 </p>
-                <div className="futuristic-cta-wrapper" style={{ marginTop: '35px' }}>
-                  <Link to="/signup" className="glow-btn-primary">
-                    Join The Studio
-                  </Link>
-                </div>
               </motion.div>
 
               {/* Right Side: Hero Dancer Cutout */}
@@ -383,21 +378,20 @@ const About: React.FC = () => {
         </section>
 
         {/* ================= 1.7 MISSION STATEMENT CALLOUT ================= */}
-        <section className="mission-statement-section section-padding" id="mission" style={{ position: 'relative', zIndex: 10, background: 'rgba(5, 5, 5, 0.4)' }}>
+        <section className="mission-statement-section section-padding" id="mission" style={{ position: 'relative', zIndex: 10 }}>
           <div className="container" style={{ maxWidth: '900px' }}>
             <motion.div
-              className="glass-card"
-              style={{ padding: '40px', border: '1px solid rgba(99, 75, 250, 0.2)', borderRadius: '20px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}
+              className="glass-card mission-glass-card"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
             >
-              <div className="cyber-label" style={{ marginBottom: '15px' }}>{content.missionTitle.toUpperCase()}</div>
-              <h3 style={{ fontSize: '24px', color: 'var(--theme-green)', marginBottom: '20px', fontFamily: 'var(--font-krona)', letterSpacing: '1px' }}>
+              <div className="cyber-label" style={{ justifyContent: 'center', marginBottom: '14px' }}>{content.missionTitle.toUpperCase()}</div>
+              <h3 className="gradient-text mission-card-title">
                 HONORING ROOTS, EMBRACING FUTURE
               </h3>
-              <p style={{ fontSize: '16px', lineHeight: '1.8', color: 'rgba(255, 255, 255, 0.9)' }}>
+              <p className="mission-card-desc">
                 {content.missionText}
               </p>
             </motion.div>
@@ -516,8 +510,8 @@ const About: React.FC = () => {
               <p className="premium-cta-desc">
                 {content.ctaText}
               </p>
-              <div style={{ marginTop: '40px' }}>
-                <button type="button" className="glow-btn-primary" style={{ padding: '20px 45px', fontSize: '13px', display: 'inline-block' }} onClick={() => openEnquiry({ purpose: 'contact', topic: 'About GDP' })}>
+              <div style={{ marginTop: '32px' }}>
+                <button type="button" className="glow-btn-primary glow-btn-primary--lg" onClick={() => openEnquiry({ purpose: 'contact', topic: 'About GDP' })}>
                   {content.ctaButtonText}
                 </button>
               </div>

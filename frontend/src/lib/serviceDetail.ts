@@ -122,6 +122,41 @@ export const DEFAULT_TESTIMONIAL_VIDEOS: ServiceVideoItem[] = [
   },
 ];
 
+export type ServiceScheduleItem = {
+  id?: string;
+  day: string;
+  time: string;
+  className?: string;
+};
+
+const SIMPLE_LIVE_SCHEDULE: ServiceScheduleItem[] = [
+  { id: "sched-1", day: "MON & FRI", time: "6 TO 7PM" },
+  { id: "sched-2", day: "MON & FRI", time: "8 TO 9PM" },
+  { id: "sched-3", day: "TUE & THU", time: "6 TO 7PM" },
+  { id: "sched-4", day: "SAT & SUN", time: "SAT 5 TO 6PM, SUN 11AM TO 12PM" },
+];
+
+export const DEFAULT_SCHEDULES_BY_CATEGORY: Record<ServiceThemeId, ServiceScheduleItem[]> = {
+  online: SIMPLE_LIVE_SCHEDULE,
+  wedding: [
+    { id: "sched-wed-1", day: "MON & FRI", time: "6 TO 7PM, 8 TO 9PM" },
+    { id: "sched-wed-2", day: "TUE & THU", time: "7 TO 8PM" },
+    { id: "sched-wed-3", day: "SAT & SUN", time: "SAT 5 TO 6PM, SUN 11AM TO 12PM" },
+    { id: "sched-wed-4", day: "1-ON-1 CUSTOM SLOTS", time: "FLEXIBLE GLOBAL TIMINGS" },
+  ],
+  fitness: SIMPLE_LIVE_SCHEDULE,
+  wellness: [
+    { id: "sched-well-1", day: "MON & FRI", time: "8 TO 9AM, 6 TO 7PM" },
+    { id: "sched-well-2", day: "TUE & THU", time: "6 TO 7PM" },
+    { id: "sched-well-3", day: "SAT & SUN", time: "SAT 10 TO 11AM, SUN 11AM TO 12PM" },
+  ],
+  recorded: [
+    { id: "sched-rec-1", day: "MON – SUN", time: "24/7 ON-DEMAND ACCESS" },
+    { id: "sched-rec-2", day: "WED & SAT (LIVE Q&A)", time: "WED 7 TO 7:45PM, SAT 5 TO 6PM" },
+  ],
+  dance: SIMPLE_LIVE_SCHEDULE,
+};
+
 export type ServiceDetailData = {
   title: string;
   tagline: string;
@@ -145,6 +180,10 @@ export type ServiceDetailData = {
   routineVideos?: ServiceVideoItem[];
   studentVideos?: ServiceVideoItem[];
   testimonialVideos?: ServiceVideoItem[];
+  scheduleTitle?: string;
+  scheduleSubtitle?: string;
+  showSchedule?: boolean;
+  classSchedule?: ServiceScheduleItem[];
 };
 
 const DEFAULT_SERVICE_IMAGE =
@@ -299,6 +338,10 @@ export function cmsContentToServiceDetail(cms: CMSContent): ServiceDetailData {
     routineVideos: Array.isArray(c.routineVideos) ? c.routineVideos : undefined,
     studentVideos: Array.isArray(c.studentVideos) ? c.studentVideos : undefined,
     testimonialVideos: Array.isArray(c.testimonialVideos) ? c.testimonialVideos : undefined,
+    scheduleTitle: c.scheduleTitle,
+    scheduleSubtitle: c.scheduleSubtitle,
+    showSchedule: typeof c.showSchedule === "boolean" ? c.showSchedule : undefined,
+    classSchedule: Array.isArray(c.classSchedule) ? c.classSchedule : undefined,
   };
 }
 
@@ -364,6 +407,20 @@ export function buildServiceDetail(
     testimonialVideos: isNonEmpty(cmsPartial?.testimonialVideos)
       ? cmsPartial!.testimonialVideos
       : hardcoded?.testimonialVideos || DEFAULT_TESTIMONIAL_VIDEOS,
+    scheduleTitle:
+      cmsPartial?.scheduleTitle || hardcoded?.scheduleTitle || "AVAILABLE BATCH TIMINGS (IST)",
+    scheduleSubtitle:
+      cmsPartial?.scheduleSubtitle ?? hardcoded?.scheduleSubtitle ?? "",
+    showSchedule:
+      cmsPartial?.showSchedule !== undefined
+        ? cmsPartial.showSchedule
+        : hardcoded?.showSchedule ?? true,
+    classSchedule:
+      cmsPartial?.showSchedule === false
+        ? []
+        : Array.isArray(cmsPartial?.classSchedule)
+          ? cmsPartial.classSchedule
+          : hardcoded?.classSchedule || DEFAULT_SCHEDULES_BY_CATEGORY[theme.id] || DEFAULT_SCHEDULES_BY_CATEGORY.dance,
   };
 
   if (!base.features.length) {
