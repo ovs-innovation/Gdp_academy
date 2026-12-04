@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Layout from '../components/layout/Layout';
 import SEO from '../components/SEO';
+import IframeTouchShield from '../components/common/IframeTouchShield';
 import { getGalleryItems, getPageContentBySlug } from '../services/cmsService';
 import {
   resolvePublicMediaUrl,
@@ -189,13 +190,16 @@ const Gallery: React.FC = () => {
                 variants={itemFade}
               >
                 {youtubeEmbed ? (
-                  <iframe
-                    src={youtubeEmbed}
-                    title={item.title}
-                    className="gal-image gal-youtube"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
+                  <>
+                    <iframe
+                      src={youtubeEmbed}
+                      title={item.title}
+                      className="gal-image gal-youtube"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                    <IframeTouchShield resetKey={item.id} />
+                  </>
                 ) : showVideo ? (
                   <video
                     src={item.url}

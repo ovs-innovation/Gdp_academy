@@ -354,10 +354,12 @@
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-y: auto;
 }
 
 .services-v2-track::-webkit-scrollbar {
@@ -1062,9 +1064,11 @@
     display: flex;
     gap: 16px;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: x proximity;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-y: auto;
     padding-bottom: 4px;
   }
 
@@ -1332,8 +1336,11 @@
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-y: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -1439,6 +1446,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
   cursor: pointer;
   outline: none;
+  touch-action: pan-x pan-y;
 }
 
 /* Individual card mute button */
@@ -1470,12 +1478,26 @@
   box-shadow: 0 0 0 2px var(--accent-color), 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-.yt-short-card video,
+.yt-short-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  touch-action: pan-x pan-y;
+}
+
 .yt-short-card iframe {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
+}
+
+.yt-short-card.is-playing iframe {
   pointer-events: auto;
+}
+
+.yt-short-iframe-wrapper {
+  touch-action: pan-x pan-y;
 }
 
 /* Iframe link wrapper for real YouTube Shorts */
@@ -1500,6 +1522,7 @@
   inset: 0;
   z-index: 2;
   cursor: pointer;
+  touch-action: pan-x pan-y;
 }
 
 .gdp-video-card-overlay {
@@ -1889,6 +1912,7 @@
   text-decoration: none;
   color: inherit;
   cursor: pointer;
+  touch-action: pan-x pan-y;
 }
 
 .insta-video-card video,

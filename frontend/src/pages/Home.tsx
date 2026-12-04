@@ -18,6 +18,7 @@ import InstagramReelsSection from '../components/home/InstagramReelsSection';
 import ReviewsSection from '../components/home/ReviewsSection';
 import { useScrollToHash } from '../hooks/useScrollToHash';
 import { usePauseOnScroll } from '../hooks/usePauseOnScroll';
+import IframeTouchShield from '../components/common/IframeTouchShield';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import HomeMediaMarquee from '../components/home/HomeMediaMarquee';
 import {
@@ -647,6 +648,7 @@ const Home: React.FC = () => {
                   }
                 }}
               />
+              {aboutPlaying && <IframeTouchShield resetKey={aboutYoutubeId} />}
 
               <div
                 style={{

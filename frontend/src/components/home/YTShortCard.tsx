@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import MediaPlayButton from './MediaPlayButton';
 import { prefetchUrl, warmupMediaOrigins } from '../../utils/mediaWarmup';
 import { usePauseOnScroll } from '../../hooks/usePauseOnScroll';
+import IframeTouchShield from '../common/IframeTouchShield';
 
 type Props = {
   ytId: string;
@@ -78,7 +79,7 @@ const YTShortCard: React.FC<Props> = ({ ytId, title, views, isPlaying, onPlay, o
   return (
     <div
       ref={cardRef}
-      className="yt-short-card"
+      className={`yt-short-card${isPlaying ? ' is-playing' : ''}`}
       role={isPlaying ? undefined : 'button'}
       tabIndex={isPlaying ? undefined : 0}
       aria-label={isPlaying ? undefined : `Play ${title || 'YouTube short'}`}
@@ -103,20 +104,23 @@ const YTShortCard: React.FC<Props> = ({ ytId, title, views, isPlaying, onPlay, o
           />
         )}
         {isPlaying && (
-          <iframe
-            src={buildEmbedUrl(ytId)}
-            className="yt-short-iframe"
-            frameBorder="0"
-            loading="eager"
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
-            title={title}
-            onLoad={() => setFrameReady(true)}
-            style={{
-              opacity: frameReady ? 1 : 0,
-              transition: 'opacity 0.25s ease',
-            }}
-          />
+          <>
+            <iframe
+              src={buildEmbedUrl(ytId)}
+              className="yt-short-iframe"
+              frameBorder="0"
+              loading="eager"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+              title={title}
+              onLoad={() => setFrameReady(true)}
+              style={{
+                opacity: frameReady ? 1 : 0,
+                transition: 'opacity 0.25s ease',
+              }}
+            />
+            <IframeTouchShield resetKey={ytId} />
+          </>
         )}
         {!isPlaying && (
           <>

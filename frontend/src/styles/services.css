@@ -12,7 +12,7 @@
   background-color: var(--svc-bg);
   color: #ffffff;
   font-family: var(--font-montserrat);
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -678,7 +678,7 @@
 
 /* ================= PREMIUM SERVICES DETAIL (SVCD) LAYOUTS ================= */
 .svcd-container {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .svcd-hero-section {
@@ -831,6 +831,7 @@
   position: relative;
   width: 100%;
   line-height: 0;
+  touch-action: pan-y;
 }
 
 .svcd-showcase-img {
@@ -2293,9 +2294,13 @@
   display: flex;
   gap: 20px;
   overflow-x: auto;
+  overflow-y: hidden;
   padding: 8px 4px 18px;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
   scrollbar-width: none;
 }
 
@@ -2311,6 +2316,7 @@
   background: rgba(14, 12, 24, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.08);
   scroll-snap-align: start;
+  touch-action: pan-x pan-y;
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
@@ -2328,6 +2334,7 @@
   overflow: hidden;
   background: #07060f;
   border-radius: 19px 19px 0 0;
+  touch-action: pan-x pan-y;
 }
 
 .svcd-video-poster {
@@ -2335,6 +2342,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  touch-action: pan-x pan-y;
   transition: transform 0.4s ease;
 }
 
@@ -2363,6 +2371,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: pan-x pan-y;
   z-index: 3;
 }
 

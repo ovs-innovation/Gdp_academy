@@ -34,7 +34,7 @@ body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3 {
@@ -150,5 +150,46 @@ button.primary-btn {
   .home-skel {
     animation: none;
     background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* Mobile touch-scroll shield for cross-origin video iframes (YouTube / Instagram) */
+.gdp-iframe-touch-shield,
+.gdp-iframe-lock-scroll-btn {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .gdp-iframe-touch-shield {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: transparent;
+    pointer-events: auto;
+    touch-action: pan-x pan-y;
+    cursor: pointer;
+  }
+
+  .gdp-iframe-lock-scroll-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 8;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(10, 10, 14, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    touch-action: pan-x pan-y;
   }
 }

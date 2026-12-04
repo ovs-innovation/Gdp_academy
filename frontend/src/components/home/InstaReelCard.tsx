@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import MediaPlayButton from './MediaPlayButton';
 import { warmupMediaOrigins } from '../../utils/mediaWarmup';
 import { usePauseOnScroll } from '../../hooks/usePauseOnScroll';
+import IframeTouchShield from '../common/IframeTouchShield';
 
 type Props = {
   reelId: string;
@@ -37,7 +38,7 @@ const InstaReelCard: React.FC<Props> = ({ reelId, isPlaying, onPlay, onStop }) =
   return (
     <div
       ref={cardRef}
-      className="yt-short-card"
+      className={`yt-short-card${isPlaying ? ' is-playing' : ''}`}
       onClick={isPlaying ? undefined : onPlay}
       onPointerEnter={warmUp}
       onTouchStart={warmUp}
@@ -65,6 +66,7 @@ const InstaReelCard: React.FC<Props> = ({ reelId, isPlaying, onPlay, onStop }) =
           allow="encrypted-media; autoplay"
           title={`Instagram reel ${reelId}`}
         />
+        {isPlaying && <IframeTouchShield resetKey={`${reelId}-${embedNonce}`} />}
         <div
           style={{
             position: 'absolute',

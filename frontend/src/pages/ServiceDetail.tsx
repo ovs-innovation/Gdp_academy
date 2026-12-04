@@ -20,6 +20,7 @@ import ServiceVideoSection from "../components/services/ServiceVideoSection";
 import ServiceScheduleSection from "../components/services/ServiceScheduleSection";
 import ServiceProcessTimeline from "../components/services/ServiceProcessTimeline";
 import { usePauseOnScroll } from "../hooks/usePauseOnScroll";
+import IframeTouchShield from "../components/common/IframeTouchShield";
 import "../styles/services.css";
 
 const ServiceDetail: React.FC = () => {
@@ -206,16 +207,19 @@ const ServiceDetail: React.FC = () => {
                   }`}
                 >
                   {service.youtubeId && isPlayingVideo ? (
-                    <iframe
-                      width="100%"
-                      height="100%"
-                      src={`https://www.youtube.com/embed/${service.youtubeId}?autoplay=1&rel=0`}
-                      title={service.title}
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                      className="svcd-showcase-iframe"
-                    />
+                    <>
+                      <iframe
+                        width="100%"
+                        height="100%"
+                        src={`https://www.youtube.com/embed/${service.youtubeId}?autoplay=1&rel=0`}
+                        title={service.title}
+                        frameBorder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                        className="svcd-showcase-iframe"
+                      />
+                      <IframeTouchShield resetKey={service.youtubeId} />
+                    </>
                   ) : (
                     <div
                       className={`svcd-showcase-img-wrap${service.youtubeId ? " is-clickable" : ""}`}

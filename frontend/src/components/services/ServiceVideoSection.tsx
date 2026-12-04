@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { prefetchUrl, warmupMediaOrigins } from '../../utils/mediaWarmup';
 import { usePauseOnScroll } from '../../hooks/usePauseOnScroll';
+import IframeTouchShield from '../common/IframeTouchShield';
 
 export type ServiceVideoItem = {
   id: string;
@@ -73,15 +74,18 @@ const ServiceVideoCard: React.FC<CardProps> = ({
         )}
 
         {isPlaying && (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${vid.ytId}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`}
-            title={vid.title}
-            className="svcd-video-iframe"
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
-            loading="eager"
-            onLoad={() => setIsReady(true)}
-          />
+          <>
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${vid.ytId}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`}
+              title={vid.title}
+              className="svcd-video-iframe"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+              loading="eager"
+              onLoad={() => setIsReady(true)}
+            />
+            <IframeTouchShield resetKey={vid.ytId} />
+          </>
         )}
 
         {isPlaying && !isReady && (
