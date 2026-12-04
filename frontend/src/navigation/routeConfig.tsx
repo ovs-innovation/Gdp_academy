@@ -15,6 +15,7 @@ const pageLoaders = {
   Dashboard: () => import('../pages/Dashboard'),
   Blog: () => import('../pages/Blog'),
   Workshops: () => import('../pages/Workshops'),
+  WorkshopDetail: () => import('../pages/WorkshopDetail'),
   Gallery: () => import('../pages/Gallery'),
   FAQ: () => import('../pages/FAQ'),
   Terms: () => import('../pages/Terms'),
@@ -42,6 +43,7 @@ const Signup = React.lazy(pageLoaders.Signup);
 const Dashboard = React.lazy(pageLoaders.Dashboard);
 const Blog = React.lazy(pageLoaders.Blog);
 const Workshops = React.lazy(pageLoaders.Workshops);
+const WorkshopDetail = React.lazy(pageLoaders.WorkshopDetail);
 const Gallery = React.lazy(pageLoaders.Gallery);
 const FAQ = React.lazy(pageLoaders.FAQ);
 const Terms = React.lazy(pageLoaders.Terms);
@@ -87,6 +89,7 @@ export const routeConfig: RouteItem[] = [
   { path: '/my-history', element: <PrivateRoute><Dashboard /></PrivateRoute> },
   { path: '/blog', element: <Blog /> },
   { path: '/workshops', element: <Workshops /> },
+  { path: '/workshops/:slug', element: <WorkshopDetail /> },
   { path: '/gallery', element: <Gallery /> },
   { path: '/faq', element: <FAQ /> },
   { path: '/terms', element: <Terms /> },

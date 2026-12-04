@@ -13,7 +13,6 @@ import { useEnquiryPopup } from '../contexts/EnquiryPopupContext';
 import { programFromLabel } from '../lib/trialEnquiry';
 import Hero from '../components/homes/home-one/Hero';
 import YouTubeShortsSection from '../components/home/YouTubeShortsSection';
-import MediaPlayButton from '../components/home/MediaPlayButton';
 import InstagramReelsSection from '../components/home/InstagramReelsSection';
 import ReviewsSection from '../components/home/ReviewsSection';
 import { useScrollToHash } from '../hooks/useScrollToHash';
@@ -713,7 +712,16 @@ const Home: React.FC = () => {
                       transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                     }}
                   >
-                    <MediaPlayButton size="md" />
+                    <svg
+                      width="26"
+                      height="26"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      style={{ display: 'block', marginLeft: '2px' }}
+                    >
+                      <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.04-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14z" />
+                    </svg>
                   </span>
                 </button>
               </div>

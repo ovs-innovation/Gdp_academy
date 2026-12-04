@@ -25,7 +25,7 @@ function buildEmbedUrl(ytId: string): string {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const params = new URLSearchParams({
     autoplay: '1',
-    mute: '1', // Essential for instant autoplay without browser autoplay-policy block
+    mute: '0',
     loop: '1',
     playlist: ytId,
     controls: '1',

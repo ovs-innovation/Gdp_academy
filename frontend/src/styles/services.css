@@ -2309,8 +2309,8 @@
 }
 
 .svcd-video-card {
-  flex: 0 0 310px;
-  width: 310px;
+  flex: 0 0 240px;
+  width: 240px;
   border-radius: 20px;
   overflow: hidden;
   background: rgba(14, 12, 24, 0.75);
@@ -2330,10 +2330,10 @@
 .svcd-video-media-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 9 / 15;
   overflow: hidden;
   background: #07060f;
-  border-radius: 19px 19px 0 0;
+  border-radius: inherit;
   touch-action: pan-x pan-y;
 }
 
@@ -2490,13 +2490,13 @@
   }
 
   .svcd-video-card {
-    flex: 0 0 270px;
-    width: 270px;
+    flex: 0 0 220px;
+    width: 220px;
     border-radius: 16px;
   }
 
   .svcd-video-media-wrap {
-    border-radius: 15px 15px 0 0;
+    border-radius: inherit;
   }
 }
 
@@ -2506,13 +2506,13 @@
   }
 
   .svcd-video-card {
-    flex: 0 0 250px;
-    width: 250px;
+    flex: 0 0 200px;
+    width: 200px;
     border-radius: 14px;
   }
 
   .svcd-video-media-wrap {
-    border-radius: 13px 13px 0 0;
+    border-radius: inherit;
   }
 
   .svcd-video-play-circle {

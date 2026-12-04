@@ -1,23 +1,31 @@
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import ShareActions from '../common/ShareActions';
 import LazyImage from '../common/LazyImage';
-import { useEnquiryPopup } from '../../contexts/EnquiryPopupContext';
-import { programFromLabel } from '../../lib/trialEnquiry';
 
 export interface WorkshopItem {
   _id?: string;
   id?: string;
+  slug?: string | { en?: string; [key: string]: string };
   name?: string | { en?: string;[key: string]: string };
   danceStyle?: string;
   DanceStyle?: string;
+  category?: string;
+  level?: string;
+  venue?: string;
+  instructorName?: string;
   workshopDate?: string;
   workshopTime?: string;
+  workshopEndTime?: string;
   price?: number | string;
   description?: string | { en?: string;[key: string]: string };
   workshopBanner?: string;
   image?: string;
   zoomLink?: string;
+  highlights?: Array<string | { en?: string }>;
+  curriculum?: Array<{ title?: string | { en?: string }; description?: string | { en?: string } }>;
+  faqs?: Array<{ question?: string | { en?: string }; answer?: string | { en?: string } }>;
 }
 
 export const defaultWorkshops: WorkshopItem[] = [
@@ -92,12 +100,19 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
   index = 0,
   variant = 'default',
 }) => {
-  const { openEnquiry } = useEnquiryPopup();
+  const navigate = useNavigate();
   const title =
     typeof workshop.name === 'string'
       ? workshop.name
       : workshop.name?.en || 'Workshop';
-  const style = workshop.danceStyle || workshop.DanceStyle || 'Workshop';
+  const style = workshop.danceStyle || workshop.DanceStyle || workshop.category || 'Workshop';
+  const rawSlug = typeof workshop.slug === 'string' ? workshop.slug : workshop.slug?.en;
+  const slugValue =
+    rawSlug ||
+    workshop._id ||
+    workshop.id ||
+    title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const detailHref = `/workshops/${slugValue}`;
 
   const parsedDate = workshop.workshopDate ? new Date(workshop.workshopDate) : null;
   const hasValidDate = parsedDate !== null && !Number.isNaN(parsedDate.getTime());
@@ -136,12 +151,8 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
     typeof workshop.description === 'string'
       ? workshop.description
       : workshop.description?.en || 'Join this live session with GDP mentors.';
-  const bookWorkshop = () => {
-    openEnquiry({
-      purpose: 'service',
-      topic: title,
-      program: programFromLabel(title, style),
-    });
+  const openWorkshopDetail = () => {
+    navigate(detailHref);
   };
 
   const shortDate = hasValidDate
@@ -182,9 +193,9 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
             <span>{date}</span>
             <span>{time}</span>
           </div>
-          <button type="button" className="wsh-cw-card__btn" onClick={bookWorkshop}>
-            Book Now
-          </button>
+          <Link to={detailHref} className="wsh-cw-card__btn" style={{ textDecoration: 'none', textAlign: 'center' }}>
+            View Details
+          </Link>
         </div>
       </motion.article>
     );
@@ -207,13 +218,17 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
           </span>
         </div>
 
-        <h3 className="wsh3-col__title">{title}</h3>
+        <h3 className="wsh3-col__title">
+          <Link to={detailHref} style={{ color: 'inherit', textDecoration: 'none' }}>
+            {title}
+          </Link>
+        </h3>
         <p className="wsh3-col__desc">{desc}</p>
 
         <div className="wsh3-col__actions">
-          <button type="button" className="wsh3-col__btn" onClick={bookWorkshop}>
-            Join now
-          </button>
+          <Link to={detailHref} className="wsh3-col__btn" style={{ textDecoration: 'none' }}>
+            View Details
+          </Link>
 
           {workshop.zoomLink && (
             <a
@@ -239,16 +254,16 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
 
       <div
         className="wsh3-col__media"
-        onClick={bookWorkshop}
+        onClick={openWorkshopDetail}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            bookWorkshop();
+            openWorkshopDetail();
           }
         }}
-        aria-label={`Join ${title}`}
+        aria-label={`View ${title} details`}
       >
         <div className="wsh3-col__clouds" aria-hidden="true" />
         <LazyImage

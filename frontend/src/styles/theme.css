@@ -4,7 +4,7 @@
   --bg-color: #060606;
   --primary-color: #634BFA;
   --accent-color: #1EFFE4;
-  --highlight-gradient: linear-gradient(135deg, #634BFA 0%, #1EFFE4 100%);
+  --highlight-gradient: linear-gradient(90deg, #ffffff 0%, #ffffff 22%, #bfe6f7 55%, #0077b6 100%);
   --gradient-primary: linear-gradient(135deg, #634BFA 0%, #1EFFE4 100%);
   --theme-purple: #634bfa;
   --svc-purple: #634bfa;

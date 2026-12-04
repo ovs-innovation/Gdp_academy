@@ -84,6 +84,12 @@ const WorkshopsManagementPage = () => {
     workshopEndTime: '',
     price: '',
     zoomLink: '',
+    instructorName: '',
+    venue: '',
+    level: '',
+    highlights: '',
+    curriculum: [] as Array<{ title: string; description: string }>,
+    faqs: [] as Array<{ question: string; answer: string }>,
   });
 
   const formatDateInput = (value?: string) => {
@@ -137,6 +143,27 @@ const WorkshopsManagementPage = () => {
         workshopEndTime: workshop.workshopEndTime || '',
         price: workshop.price != null ? String(workshop.price) : '',
         zoomLink: workshop.zoomLink || '',
+        instructorName: (workshop as any).instructorName || '',
+        venue: (workshop as any).venue || '',
+        level: (workshop as any).level || '',
+        highlights: Array.isArray((workshop as any).highlights)
+          ? (workshop as any).highlights
+              .map((h: any) => (typeof h === 'string' ? h : getLanguageValue(h)))
+              .filter(Boolean)
+              .join('\n')
+          : '',
+        curriculum: Array.isArray((workshop as any).curriculum)
+          ? (workshop as any).curriculum.map((c: any) => ({
+              title: getLanguageValue(c.title),
+              description: getLanguageValue(c.description),
+            }))
+          : [],
+        faqs: Array.isArray((workshop as any).faqs)
+          ? (workshop as any).faqs.map((f: any) => ({
+              question: getLanguageValue(f.question),
+              answer: getLanguageValue(f.answer),
+            }))
+          : [],
       });
     } else {
       setEditWorkshop(null);
@@ -152,6 +179,12 @@ const WorkshopsManagementPage = () => {
         workshopEndTime: '',
         price: '',
         zoomLink: '',
+        instructorName: '',
+        venue: '',
+        level: '',
+        highlights: '',
+        curriculum: [],
+        faqs: [],
       });
     }
     setDialogOpen(true);
@@ -172,6 +205,12 @@ const WorkshopsManagementPage = () => {
       workshopEndTime: '',
       price: '',
       zoomLink: '',
+      instructorName: '',
+      venue: '',
+      level: '',
+      highlights: '',
+      curriculum: [],
+      faqs: [],
     });
   };
 
@@ -190,6 +229,27 @@ const WorkshopsManagementPage = () => {
         workshopEndTime: formData.workshopEndTime || undefined,
         zoomLink: formData.zoomLink || undefined,
         price: formData.price ? Number(formData.price) : undefined,
+        instructorName: formData.instructorName.trim() || undefined,
+        venue: formData.venue.trim() || undefined,
+        level: formData.level
+          ? formData.level.trim().toLowerCase().replace(/\s+/g, '_')
+          : undefined,
+        highlights: formData.highlights
+          .split(/\n/)
+          .map((line) => line.trim())
+          .filter(Boolean),
+        curriculum: formData.curriculum
+          .filter((c) => c.title.trim() || c.description.trim())
+          .map((c) => ({
+            title: normalizeLanguageValue(c.title.trim()),
+            description: normalizeLanguageValue(c.description.trim()),
+          })),
+        faqs: formData.faqs
+          .filter((f) => f.question.trim() || f.answer.trim())
+          .map((f) => ({
+            question: normalizeLanguageValue(f.question.trim()),
+            answer: normalizeLanguageValue(f.answer.trim()),
+          })),
       };
       if (editWorkshop) {
         await ProgramsAPI.update(editWorkshop._id, payload);
@@ -512,6 +572,176 @@ const WorkshopsManagementPage = () => {
                 onChange={(e) => setFormData({ ...formData, zoomLink: e.target.value })}
                 placeholder="https://zoom.us/j/..."
               />
+            </div>
+
+            {/* Landing Page Details */}
+            <div className="pt-2 border-t border-border space-y-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Workshop Landing Page Details
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="instructorName">Instructor / Mentor</Label>
+                  <Input
+                    id="instructorName"
+                    value={formData.instructorName}
+                    onChange={(e) => setFormData({ ...formData, instructorName: e.target.value })}
+                    placeholder="e.g. Garima Singh"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="venue">Venue / Mode</Label>
+                  <Input
+                    id="venue"
+                    value={formData.venue}
+                    onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
+                    placeholder="Live Zoom & Studio"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="level">Level</Label>
+                  <Select
+                    value={formData.level || 'all_levels'}
+                    onValueChange={(value) => setFormData({ ...formData, level: value })}
+                  >
+                    <SelectTrigger id="level">
+                      <SelectValue placeholder="Select level" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all_levels">All Levels</SelectItem>
+                      <SelectItem value="beginner">Beginner</SelectItem>
+                      <SelectItem value="intermediate">Intermediate</SelectItem>
+                      <SelectItem value="advanced">Advanced</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="highlights">Highlights / What You&apos;ll Learn (one per line)</Label>
+                <Textarea
+                  id="highlights"
+                  value={formData.highlights}
+                  onChange={(e) => setFormData({ ...formData, highlights: e.target.value })}
+                  placeholder={"Step-by-step choreography breakdown\nLive posture & expression feedback"}
+                  rows={3}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>Curriculum / Sessions</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setFormData({
+                        ...formData,
+                        curriculum: [...formData.curriculum, { title: '', description: '' }],
+                      })
+                    }
+                  >
+                    + Add Session
+                  </Button>
+                </div>
+                {formData.curriculum.map((mod, idx) => (
+                  <div key={idx} className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+                    <div className="flex gap-2">
+                      <Input
+                        value={mod.title}
+                        onChange={(e) => {
+                          const next = [...formData.curriculum];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setFormData({ ...formData, curriculum: next });
+                        }}
+                        placeholder={`Session ${idx + 1} Title`}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          setFormData({
+                            ...formData,
+                            curriculum: formData.curriculum.filter((_, i) => i !== idx),
+                          })
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                    <Textarea
+                      value={mod.description}
+                      onChange={(e) => {
+                        const next = [...formData.curriculum];
+                        next[idx] = { ...next[idx], description: e.target.value };
+                        setFormData({ ...formData, curriculum: next });
+                      }}
+                      placeholder="Session details..."
+                      rows={2}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>Workshop FAQs</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setFormData({
+                        ...formData,
+                        faqs: [...formData.faqs, { question: '', answer: '' }],
+                      })
+                    }
+                  >
+                    + Add FAQ
+                  </Button>
+                </div>
+                {formData.faqs.map((faq, idx) => (
+                  <div key={idx} className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+                    <div className="flex gap-2">
+                      <Input
+                        value={faq.question}
+                        onChange={(e) => {
+                          const next = [...formData.faqs];
+                          next[idx] = { ...next[idx], question: e.target.value };
+                          setFormData({ ...formData, faqs: next });
+                        }}
+                        placeholder="Question..."
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          setFormData({
+                            ...formData,
+                            faqs: formData.faqs.filter((_, i) => i !== idx),
+                          })
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                    <Textarea
+                      value={faq.answer}
+                      onChange={(e) => {
+                        const next = [...formData.faqs];
+                        next[idx] = { ...next[idx], answer: e.target.value };
+                        setFormData({ ...formData, faqs: next });
+                      }}
+                      placeholder="Answer..."
+                      rows={2}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="image">Workshop Image</Label>

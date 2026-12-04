@@ -4,10 +4,10 @@
 .about-page-wrapper {
   --theme-bg: var(--bg-color, #060606);
   --theme-purple: var(--primary-color, #634bfa);
-  --theme-green: var(--accent-color, #1effe4);
-  --theme-gradient: var(--highlight-gradient, linear-gradient(135deg, #634bfa 0%, #1effe4 100%));
+  --theme-green: #69c5f0;
+  --theme-gradient: var(--highlight-gradient, linear-gradient(90deg, #ffffff 0%, #ffffff 22%, #bfe6f7 55%, #0077b6 100%));
   --theme-purple-glow: rgba(99, 75, 250, 0.14);
-  --theme-green-glow: rgba(30, 255, 228, 0.08);
+  --theme-green-glow: rgba(0, 119, 182, 0.14);
   --about-card-bg: #0c0c0e;
   --about-card-border: rgba(255, 255, 255, 0.08);
   --font-krona: var(--font-title, 'Krona One', sans-serif);
@@ -254,7 +254,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--highlight-gradient, linear-gradient(135deg, #634bfa 0%, #1effe4 100%));
+  background: var(--highlight-gradient, linear-gradient(90deg, #ffffff 0%, #ffffff 22%, #bfe6f7 55%, #0077b6 100%));
   z-index: -1;
   opacity: 0;
   transition: opacity 0.35s ease;
@@ -621,7 +621,7 @@
   left: 0;
   width: 100%;
   height: 3px;
-  background: linear-gradient(90deg, var(--theme-purple), var(--theme-green));
+  background: linear-gradient(90deg, #99d8f4, #0077b6);
   opacity: 0.5;
   transition: opacity 0.3s ease;
 }
@@ -923,7 +923,7 @@
 
 .laptop-exp-title span.grad-text {
   display: block;
-  background: linear-gradient(90deg, #ffffff, var(--theme-purple), var(--theme-green));
+  background: var(--highlight-gradient, linear-gradient(90deg, #ffffff 0%, #99d8f4 48%, #0077b6 100%));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   padding-bottom: 5px;

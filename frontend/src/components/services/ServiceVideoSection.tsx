@@ -42,14 +42,24 @@ const ServiceVideoCard: React.FC<CardProps> = ({
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [isReady, setIsReady] = useState(false);
+  const [posterKind, setPosterKind] = useState<'oar2' | 'maxres' | 'hq'>('oar2');
 
   useEffect(() => {
     if (!isPlaying) setIsReady(false);
   }, [isPlaying]);
 
+  useEffect(() => {
+    setPosterKind('oar2');
+  }, [vid.ytId]);
+
   usePauseOnScroll(cardRef, isPlaying, onStop);
 
-  const poster = `https://i.ytimg.com/vi/${vid.ytId}/hqdefault.jpg`;
+  const poster =
+    posterKind === 'oar2'
+      ? `https://i.ytimg.com/vi_webp/${vid.ytId}/oar2.webp`
+      : posterKind === 'maxres'
+        ? `https://i.ytimg.com/vi/${vid.ytId}/maxresdefault.jpg`
+        : `https://i.ytimg.com/vi/${vid.ytId}/hqdefault.jpg`;
 
   return (
     <motion.div
@@ -70,13 +80,25 @@ const ServiceVideoCard: React.FC<CardProps> = ({
             className="svcd-video-poster"
             loading="lazy"
             decoding="async"
+            onLoad={(e) => {
+              if (e.currentTarget.naturalWidth <= 120) {
+                setPosterKind((prev) =>
+                  prev === 'oar2' ? 'maxres' : prev === 'maxres' ? 'hq' : 'hq',
+                );
+              }
+            }}
+            onError={() => {
+              setPosterKind((prev) =>
+                prev === 'oar2' ? 'maxres' : prev === 'maxres' ? 'hq' : 'hq',
+              );
+            }}
           />
         )}
 
         {isPlaying && (
           <>
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${vid.ytId}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`}
+              src={`https://www.youtube-nocookie.com/embed/${vid.ytId}?autoplay=1&mute=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`}
               title={vid.title}
               className="svcd-video-iframe"
               allow="autoplay; encrypted-media; picture-in-picture"
@@ -112,14 +134,6 @@ const ServiceVideoCard: React.FC<CardProps> = ({
             </span>
           </button>
         )}
-
-        {vid.tag ? <span className="svcd-video-tag">{vid.tag}</span> : null}
-        {vid.duration ? <span className="svcd-video-duration">{vid.duration}</span> : null}
-      </div>
-
-      <div className="svcd-video-info">
-        <h3 className="svcd-video-title">{vid.title}</h3>
-        {vid.views ? <span className="svcd-video-views">{vid.views}</span> : null}
       </div>
     </motion.div>
   );

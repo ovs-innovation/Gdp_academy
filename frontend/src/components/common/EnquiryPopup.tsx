@@ -10,6 +10,13 @@ import {
   programLabel,
   type EnquiryIntent,
 } from '../../lib/trialEnquiry';
+import {
+  countryMatchesQuery,
+  loadGeoCountries,
+  loadStatesByCountryIso,
+  resolveCountryIso,
+  type GeoCountry,
+} from '../../lib/geoLocations';
 import '../../styles/enquiry-popup.css';
 
 type Props = {
@@ -222,11 +229,21 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
   const [courseMode, setCourseMode] = useState<'Online' | 'Offline' | null>(null);
   const [pendingCourse, setPendingCourse] = useState<CourseOption | null>(null);
   const [country, setCountry] = useState('');
+  const [countryIso, setCountryIso] = useState('');
+  const [countryFilterActive, setCountryFilterActive] = useState(false);
+  const [geoCountries, setGeoCountries] = useState<GeoCountry[]>(() =>
+    ENQUIRY_COUNTRIES.filter((item) => item !== 'Other').map((item) => ({
+      name: item,
+      isoCode: COUNTRY_ISO[item] || '',
+    })),
+  );
+  const [countryStates, setCountryStates] = useState<string[]>([]);
   const [city, setCity] = useState('');
+  const [stateFilterActive, setStateFilterActive] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
-  const [openMenu, setOpenMenu] = useState<'dial' | 'country' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'dial' | 'country' | 'state' | null>(null);
   const openMenuRef = useRef(openMenu);
   openMenuRef.current = openMenu;
 
@@ -236,7 +253,11 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
     setDial('+91');
     setPhone('');
     setCountry('');
+    setCountryIso('');
+    setCountryFilterActive(false);
+    setCountryStates([]);
     setCity('');
+    setStateFilterActive(false);
     setErrors({});
     setSending(false);
     setDone(false);
@@ -258,7 +279,35 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
       setProgram('');
       setCourseMode(null);
     }
+
+    let active = true;
+    loadGeoCountries()
+      .then((list) => {
+        if (active && list.length > 0) setGeoCountries(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [intent]);
+
+  useEffect(() => {
+    if (!countryIso) {
+      setCountryStates([]);
+      return;
+    }
+    let active = true;
+    loadStatesByCountryIso(countryIso)
+      .then((states) => {
+        if (active) setCountryStates(states);
+      })
+      .catch(() => {
+        if (active) setCountryStates([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [countryIso]);
 
   useEffect(() => {
     if (!intent) return;
@@ -287,7 +336,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
     if (!openMenu) return;
     const onPointer = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest('.enquiry-popup__menu, .enquiry-popup__picker')) return;
+      if (target?.closest('.enquiry-popup__menu, .enquiry-popup__picker, .enquiry-popup__combo')) return;
       setOpenMenu(null);
     };
     const onScroll = (event: Event) => {
@@ -351,6 +400,59 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
       : `Hello! I'd like to know more about ${copy.subject}.`,
   );
 
+  const cleanCountryInput = country.trim();
+  const filteredCountries =
+    countryFilterActive && cleanCountryInput
+      ? geoCountries.filter((item) => countryMatchesQuery(item, cleanCountryInput))
+      : geoCountries;
+  const hasExactCountryMatch = geoCountries.some(
+    (item) => item.name.toLowerCase() === cleanCountryInput.toLowerCase(),
+  );
+
+  const cleanStateInput = city.trim();
+  const filteredStates =
+    stateFilterActive && cleanStateInput
+      ? (() => {
+          const q = cleanStateInput.toLowerCase();
+          const starts = countryStates.filter((s) => s.toLowerCase().startsWith(q));
+          const contains = countryStates.filter(
+            (s) => !s.toLowerCase().startsWith(q) && s.toLowerCase().includes(q),
+          );
+          return [...starts, ...contains];
+        })()
+      : countryStates;
+  const hasExactStateMatch = countryStates.some(
+    (s) => s.toLowerCase() === cleanStateInput.toLowerCase(),
+  );
+
+  const selectCountry = (countryName: string, explicitIso?: string) => {
+    const resolvedIso = explicitIso || resolveCountryIso(countryName, geoCountries);
+    if (countryName.trim().toLowerCase() !== country.trim().toLowerCase()) {
+      setCity('');
+      setStateFilterActive(false);
+    }
+    setCountry(countryName);
+    setCountryIso(resolvedIso);
+    setCountryFilterActive(false);
+    setOpenMenu(null);
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.country;
+      return next;
+    });
+  };
+
+  const selectState = (stateName: string) => {
+    setCity(stateName);
+    setStateFilterActive(false);
+    setOpenMenu(null);
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.city;
+      return next;
+    });
+  };
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const next: Record<string, string> = {};
@@ -363,24 +465,29 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
     } else if (!courseMode) {
       next.program = 'Please choose Online or Offline mode.';
     }
-    if (!country) next.country = 'Select your country.';
+    const cleanCountry = country.trim();
+    if (!cleanCountry) {
+      next.country = 'Select or enter your country.';
+    } else if (cleanCountry.length < 2) {
+      next.country = 'Country name must be at least 2 characters.';
+    }
     const cleanCity = city.trim();
     if (!cleanCity) {
-      next.city = 'Enter your city or state.';
+      next.city = 'Select or enter your state.';
     } else if (cleanCity.length < 2) {
-      next.city = 'City or state must be at least 2 characters.';
+      next.city = 'State or city must be at least 2 characters.';
     }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
     const chosen = selectedCourse ? `${selectedCourse.label}${courseMode ? ` (${courseMode})` : ''}` : programLabel(program);
-    const place = [cleanCity, country].filter(Boolean).join(', ');
+    const place = [cleanCity, cleanCountry].filter(Boolean).join(', ');
     const message = [
       `${copy.purposeLabel}${intent.topic ? `: ${intent.topic}` : ''}.`,
       chosen ? `Course: ${chosen}.` : '',
       courseMode ? `Mode: ${courseMode}.` : '',
       `WhatsApp: ${dial} ${phone}.`,
-      `Country / city: ${place}.`,
+      `Country / state: ${place}.`,
     ].filter(Boolean).join(' ');
 
     setSending(true);
@@ -406,10 +513,10 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
   return (
     <div className="enquiry-popup" role="presentation" onClick={onClose}>
       <div
-        className="enquiry-popup__dialog"
+        className={`enquiry-popup__dialog${done ? ' is-done' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="enquiry-popup-title"
+        aria-labelledby={done ? 'enquiry-popup-done-title' : 'enquiry-popup-title'}
         onClick={(event) => event.stopPropagation()}
         onScroll={(event) => {
           const target = event.target as HTMLElement | null;
@@ -421,40 +528,42 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
         <button type="button" className="enquiry-popup__close" onClick={onClose} aria-label="Close">
           ✕
         </button>
-        <aside className="enquiry-popup__aside">
-          <p className="enquiry-popup__eyebrow">{eyebrowText}</p>
-          <h2 id="enquiry-popup-title">
-            {titleLines[0]}
-            <br />
-            {titleLines[1]}
-            <br />
-            <span>{titleLines[2]}</span>
-          </h2>
-          {blurbText ? <p className="enquiry-popup__blurb">{blurbText}</p> : null}
-          <ul className="enquiry-popup__stats">
-            {statsList.map((stat) => (
-              <li key={stat.label}>
-                <span className={`enquiry-popup__stat-icon enquiry-popup__stat-icon--${stat.icon}`}><Icon name={stat.icon} /></span>
+        {!done && (
+          <aside className="enquiry-popup__aside">
+            <p className="enquiry-popup__eyebrow">{eyebrowText}</p>
+            <h2 id="enquiry-popup-title">
+              {titleLines[0]}
+              <br />
+              {titleLines[1]}
+              <br />
+              <span>{titleLines[2]}</span>
+            </h2>
+            {blurbText ? <p className="enquiry-popup__blurb">{blurbText}</p> : null}
+            <ul className="enquiry-popup__stats">
+              {statsList.map((stat) => (
+                <li key={stat.label}>
+                  <span className={`enquiry-popup__stat-icon enquiry-popup__stat-icon--${stat.icon}`}><Icon name={stat.icon} /></span>
+                  <span>
+                    <strong>{stat.value}</strong>
+                    <em>{stat.label}</em>
+                  </span>
+                </li>
+              ))}
+              <li className="enquiry-popup__stat-wide">
+                <span className="enquiry-popup__stat-icon enquiry-popup__stat-icon--clock"><Icon name="clock" /></span>
                 <span>
-                  <strong>{stat.value}</strong>
-                  <em>{stat.label}</em>
+                  <strong>Average Response Time</strong>
+                  <em className="is-green">Quick Response</em>
                 </span>
               </li>
-            ))}
-            <li className="enquiry-popup__stat-wide">
-              <span className="enquiry-popup__stat-icon enquiry-popup__stat-icon--clock"><Icon name="clock" /></span>
-              <span>
-                <strong>Average Response Time</strong>
-                <em className="is-green">Quick Response</em>
-              </span>
-            </li>
-          </ul>
-        </aside>
+            </ul>
+          </aside>
+        )}
 
         <div className="enquiry-popup__form-wrap">
           {done ? (
             <div className="enquiry-popup__done">
-              <h3>{successTitleText}</h3>
+              <h3 id="enquiry-popup-done-title">{successTitleText}</h3>
               <p>{successMessageText}</p>
               <button type="button" className="enquiry-popup__submit" onClick={onClose}>
                 Close
@@ -623,40 +732,86 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
 
               <div className="enquiry-popup__field">
                 <span>Country</span>
-                <span className={`enquiry-popup__control${errors.country ? ' is-invalid' : ''}`}>
+                <span className={`enquiry-popup__control enquiry-popup__combo${errors.country ? ' is-invalid' : ''}`}>
                   <span className="enquiry-popup__glyph enquiry-popup__glyph--globe"><Icon name="globe" /></span>
-                  <button
-                    type="button"
-                    className={`enquiry-popup__picker${country ? '' : ' is-placeholder'}`}
+                  <input
+                    type="text"
+                    value={country}
+                    role="combobox"
                     aria-expanded={openMenu === 'country'}
+                    aria-autocomplete="list"
+                    placeholder="Select or type your country"
+                    maxLength={60}
+                    autoComplete="country-name"
+                    onFocus={() => {
+                      setCountryFilterActive(false);
+                      setOpenMenu('country');
+                    }}
                     onClick={(event) => {
                       event.stopPropagation();
+                      setCountryFilterActive(false);
+                      setOpenMenu('country');
+                    }}
+                    onChange={(event) => {
+                      const val = event.target.value.slice(0, 60);
+                      const matchedIso = resolveCountryIso(val, geoCountries);
+                      if (matchedIso !== countryIso) {
+                        setCity('');
+                        setStateFilterActive(false);
+                      }
+                      setCountry(val);
+                      setCountryIso(matchedIso);
+                      setCountryFilterActive(true);
+                      setOpenMenu('country');
+                      if (errors.country && val.trim().length >= 2) {
+                        setErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.country;
+                          return next;
+                        });
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="enquiry-popup__combo-toggle"
+                    aria-label="Toggle country list"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setCountryFilterActive(false);
                       setOpenMenu((current) => (current === 'country' ? null : 'country'));
                     }}
                   >
-                    <span>{country || 'Select your country'}</span>
                     <span className="enquiry-popup__chevron" aria-hidden="true" />
                   </button>
                   {openMenu === 'country' ? (
                     <ul className="enquiry-popup__menu" role="listbox">
-                      {ENQUIRY_COUNTRIES.map((item) => (
-                        <li key={item}>
+                      {cleanCountryInput && !hasExactCountryMatch ? (
+                        <li>
                           <button
                             type="button"
-                            className={country === item ? 'is-on' : ''}
+                            className="enquiry-popup__menu-custom"
                             onClick={(event) => {
                               event.stopPropagation();
-                              setCountry(item);
-                              setOpenMenu(null);
-                              setErrors((prev) => {
-                                const next = { ...prev };
-                                delete next.country;
-                                return next;
-                              });
+                              selectCountry(cleanCountryInput);
                             }}
                           >
-                            {COUNTRY_ISO[item] ? <Flag iso={COUNTRY_ISO[item]} /> : null}
-                            {item}
+                            + Select &ldquo;{cleanCountryInput}&rdquo;
+                          </button>
+                        </li>
+                      ) : null}
+                      {filteredCountries.map((item) => (
+                        <li key={`${item.isoCode}-${item.name}`}>
+                          <button
+                            type="button"
+                            className={country.toLowerCase() === item.name.toLowerCase() ? 'is-on' : ''}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              selectCountry(item.name, item.isoCode);
+                            }}
+                          >
+                            {COUNTRY_ISO[item.name] ? <Flag iso={COUNTRY_ISO[item.name]} /> : null}
+                            {item.name}
                           </button>
                         </li>
                       ))}
@@ -666,15 +821,30 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                 {errors.country ? <em>{errors.country}</em> : null}
               </div>
 
-              <label className="enquiry-popup__field">
-                <span>City or State</span>
-                <span className={`enquiry-popup__control${errors.city ? ' is-invalid' : ''}`}>
+              <div className="enquiry-popup__field">
+                <span>State</span>
+                <span className={`enquiry-popup__control enquiry-popup__combo${errors.city ? ' is-invalid' : ''}`}>
                   <span className="enquiry-popup__glyph enquiry-popup__glyph--pin"><Icon name="pin" /></span>
                   <input
+                    type="text"
                     value={city}
+                    role="combobox"
+                    aria-expanded={openMenu === 'state'}
+                    aria-autocomplete="list"
+                    onFocus={() => {
+                      setStateFilterActive(false);
+                      setOpenMenu('state');
+                    }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setStateFilterActive(false);
+                      setOpenMenu('state');
+                    }}
                     onChange={(event) => {
                       const val = event.target.value.slice(0, 60);
                       setCity(val);
+                      setStateFilterActive(true);
+                      setOpenMenu('state');
                       if (errors.city && val.trim().length >= 2) {
                         setErrors((prev) => {
                           const next = { ...prev };
@@ -683,13 +853,68 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                         });
                       }
                     }}
-                    placeholder="Enter your city or state (e.g. Ghaziabad, Delhi)"
-                    autoComplete="address-level2"
+                    placeholder={
+                      countryStates.length > 0
+                        ? `Select or type state in ${country || 'your country'}`
+                        : 'Enter or type your state / city'
+                    }
+                    autoComplete="address-level1"
                     maxLength={60}
                   />
+                  <button
+                    type="button"
+                    className="enquiry-popup__combo-toggle"
+                    aria-label="Toggle state list"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setStateFilterActive(false);
+                      setOpenMenu((current) => (current === 'state' ? null : 'state'));
+                    }}
+                  >
+                    <span className="enquiry-popup__chevron" aria-hidden="true" />
+                  </button>
+                  {openMenu === 'state' ? (
+                    <ul className="enquiry-popup__menu" role="listbox">
+                      {cleanStateInput && !hasExactStateMatch ? (
+                        <li>
+                          <button
+                            type="button"
+                            className="enquiry-popup__menu-custom"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              selectState(cleanStateInput);
+                            }}
+                          >
+                            + Select &ldquo;{cleanStateInput}&rdquo;
+                          </button>
+                        </li>
+                      ) : null}
+                      {filteredStates.map((stateName) => (
+                        <li key={stateName}>
+                          <button
+                            type="button"
+                            className={city.toLowerCase() === stateName.toLowerCase() ? 'is-on' : ''}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              selectState(stateName);
+                            }}
+                          >
+                            {stateName}
+                          </button>
+                        </li>
+                      ))}
+                      {filteredStates.length === 0 && !cleanStateInput ? (
+                        <li className="enquiry-popup__menu-empty">
+                          {country
+                            ? 'No preset states listed — type your state or city above to select it.'
+                            : 'Select a country first, or type your state / city above.'}
+                        </li>
+                      ) : null}
+                    </ul>
+                  ) : null}
                 </span>
                 {errors.city ? <em>{errors.city}</em> : null}
-              </label>
+              </div>
 
               {errors.form ? <p className="enquiry-popup__form-error">{errors.form}</p> : null}
 
