@@ -154,8 +154,8 @@ const WorkshopScrollShowcase: React.FC<Props> = ({
       const applyArcPositions = (
         progress: number,
         slotSpacing: number,
-        arcDrop: number,
-        tiltAngle: number,
+        _arcDrop: number,
+        _tiltAngle: number,
       ) => {
         const maxIndex = Math.max(0, setters.length - 1);
         const activePos = progress * maxIndex;
@@ -164,9 +164,9 @@ const WorkshopScrollShowcase: React.FC<Props> = ({
           const u = i - activePos;
           const absU = Math.abs(u);
           const x = u * slotSpacing;
-          const y = u * u * arcDrop;
-          const rot = Math.max(-18, Math.min(18, u * tiltAngle));
-          const scale = Math.max(0.84, 1 - absU * 0.055);
+          const y = 0;
+          const rot = 0;
+          const scale = 1;
           const opacity = absU <= 1.5 ? 1 : Math.max(0, 1 - (absU - 1.5) * 1.15);
 
           setters[i].x(x);
