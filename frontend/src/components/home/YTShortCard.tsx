@@ -21,11 +21,21 @@ const posterFill: React.CSSProperties = {
   objectFit: 'cover',
 };
 
+function shouldMuteForSafari(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+  return isIOS || isSafari;
+}
+
 function buildEmbedUrl(ytId: string): string {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const params = new URLSearchParams({
     autoplay: '1',
-    mute: '0',
+    mute: shouldMuteForSafari() ? '1' : '0',
     loop: '1',
     playlist: ytId,
     controls: '1',

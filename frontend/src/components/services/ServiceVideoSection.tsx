@@ -98,7 +98,14 @@ const ServiceVideoCard: React.FC<CardProps> = ({
         {isPlaying && (
           <>
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${vid.ytId}?autoplay=1&mute=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`}
+              src={`https://www.youtube-nocookie.com/embed/${vid.ytId}?autoplay=1&mute=${
+                typeof navigator !== 'undefined' &&
+                (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+                  /^((?!chrome|android).)*safari/i.test(navigator.userAgent || ''))
+                  ? 1
+                  : 0
+              }&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`}
               title={vid.title}
               className="svcd-video-iframe"
               allow="autoplay; encrypted-media; picture-in-picture"
