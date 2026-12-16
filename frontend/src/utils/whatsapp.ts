@@ -6,7 +6,8 @@ export function buildWhatsAppUrl(
   message: string = DEFAULT_WHATSAPP_MESSAGE,
 ): string {
   const digits = phone.replace(/\D/g, "");
+  const normalized = digits.length === 10 ? `91${digits}` : digits;
   const text = encodeURIComponent(message);
-  if (!digits) return `https://wa.me/?text=${text}`;
-  return `https://wa.me/${digits}?text=${text}`;
+  if (!normalized) return `https://wa.me/?text=${text}`;
+  return `https://wa.me/${normalized}?text=${text}`;
 }

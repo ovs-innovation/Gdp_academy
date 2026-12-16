@@ -230,17 +230,6 @@ const WorkshopCard: React.FC<WorkshopCardProps> = ({
             View Details
           </Link>
 
-          {workshop.zoomLink && (
-            <a
-              href={workshop.zoomLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="wsh3-col__zoom"
-            >
-              Zoom Live ↗
-            </a>
-          )}
-
           <div className="wsh3-col__share">
             <ShareActions
               title={title}

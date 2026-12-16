@@ -26,7 +26,7 @@ const Footer: React.FC = () => {
 
   const defaultSocialLinks = [
     { platform: 'Instagram', url: 'https://www.instagram.com/gdp_garimadanceproductions?igsh=MWhueGpqZGQzZGN0ZA==' },
-    { platform: 'YouTube', url: 'https://youtube.com/@garimadanceproductions1146?si=XEMV40bqEVW6JM71' },
+    { platform: 'YouTube', url: 'https://www.youtube.com/@garimadanceproductions1146' },
     { platform: 'WhatsApp', url: buildWhatsAppUrl('917838416907') },
   ];
   const defaultFooterLinks = [

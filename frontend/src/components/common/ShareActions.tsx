@@ -1,4 +1,5 @@
 import React from 'react';
+import { toast } from 'react-toastify';
 import { buildShareUrl, shareToInstagram, shareToWhatsApp } from '../../utils/share';
 
 interface ShareActionsProps {
@@ -51,7 +52,10 @@ const ShareActions: React.FC<ShareActionsProps> = ({
         className="share-actions__btn share-actions__btn--instagram"
         title="Share on Instagram"
         aria-label="Share on Instagram"
-        onClick={() => shareToInstagram(shareText, url)}
+        onClick={() => {
+          shareToInstagram(shareText, url);
+          toast.success('Link copied!');
+        }}
       >
         <InstagramIcon />
         {!compact && <span>Instagram</span>}

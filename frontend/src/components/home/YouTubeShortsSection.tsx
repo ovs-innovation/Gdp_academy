@@ -30,6 +30,7 @@ const YouTubeIcon = () => (
 const YouTubeShortsSection: React.FC<Props> = ({
   shorts,
   channel,
+  channelUrl,
   loading = false,
   activeVideoId,
   setActiveVideoId,
@@ -51,7 +52,10 @@ const YouTubeShortsSection: React.FC<Props> = ({
             </motion.h2>
             {!loading && (
               <div className="youtube-header-actions">
-                <motion.div
+                <motion.a
+                  href={channelUrl || 'https://www.youtube.com/@garimadanceproductions1146'}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="youtube-badge"
                   initial={{ opacity: 0, scale: 0.9 }}
                   whileInView={{ opacity: 1, scale: 1 }}
@@ -63,7 +67,7 @@ const YouTubeShortsSection: React.FC<Props> = ({
                     </span>
                     <span className="youtube-handle">{displayName}</span>
                   </div>
-                </motion.div>
+                </motion.a>
               </div>
             )}
           </div>

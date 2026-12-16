@@ -234,18 +234,8 @@ const WorkshopDetail: React.FC = () => {
 
               <div className="wshd-actions-row">
                 <button type="button" className="wsh3-col__btn" onClick={openBookEnquiry} style={{ padding: '13px 26px', fontSize: 13 }}>
-                  Book Your Spot
+                  Enquire Now
                 </button>
-                {workshop.zoomLink ? (
-                  <a
-                    href={workshop.zoomLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="wsh3-col__zoom"
-                  >
-                    Zoom Live ↗
-                  </a>
-                ) : null}
                 <ShareActions
                   title={title}
                   text={`Check out this GDP workshop: ${title}`}

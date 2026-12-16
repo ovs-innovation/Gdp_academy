@@ -88,6 +88,7 @@ export const routeConfig: RouteItem[] = [
   { path: '/my-profile-setting', element: <PrivateRoute><Dashboard /></PrivateRoute> },
   { path: '/my-history', element: <PrivateRoute><Dashboard /></PrivateRoute> },
   { path: '/blog', element: <Blog /> },
+  { path: '/blog/:slug', element: <Blog /> },
   { path: '/workshops', element: <Workshops /> },
   { path: '/workshops/:slug', element: <WorkshopDetail /> },
   { path: '/gallery', element: <Gallery /> },
@@ -101,6 +102,42 @@ export const routeConfig: RouteItem[] = [
   { path: '/wellness/*', element: <Navigate to="/services" replace /> },
   { path: '/testimonials', element: <Navigate to="/#reviews" replace /> },
   { path: '/live-zoom', element: <LiveZoomSessions /> },
+  {
+    path: '*',
+    element: (
+      <div
+        style={{
+          minHeight: '70vh',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          padding: '40px 20px',
+          color: '#fff',
+          background: '#070a10',
+        }}
+      >
+        <h1 style={{ fontSize: '48px', fontWeight: 700, marginBottom: '12px' }}>404</h1>
+        <p style={{ fontSize: '18px', color: 'rgba(255,255,255,0.72)', marginBottom: '24px' }}>
+          Page not found. The page you are looking for does not exist.
+        </p>
+        <a
+          href="/"
+          style={{
+            padding: '12px 26px',
+            borderRadius: '999px',
+            background: 'linear-gradient(135deg, #634bfa, #38bdf8)',
+            color: '#fff',
+            textDecoration: 'none',
+            fontWeight: 600,
+          }}
+        >
+          Back to Home
+        </a>
+      </div>
+    ),
+  },
 ];
 
 export default routeConfig;

@@ -30,12 +30,24 @@ export const TRIAL_PROGRAMS: Array<{ id: TrialProgram; label: string; short: str
 ];
 
 export const DIAL_CODES = [
-  { code: '+91', label: 'IN', iso: 'IN' },
-  { code: '+971', label: 'AE', iso: 'AE' },
-  { code: '+1', label: 'US', iso: 'US' },
-  { code: '+44', label: 'UK', iso: 'GB' },
-  { code: '+61', label: 'AU', iso: 'AU' },
-  { code: '+65', label: 'SG', iso: 'SG' },
+  { code: '+91', label: 'IN', iso: 'IN', country: 'India' },
+  { code: '+971', label: 'AE', iso: 'AE', country: 'United Arab Emirates' },
+  { code: '+1', label: 'US', iso: 'US', country: 'United States' },
+  { code: '+44', label: 'UK', iso: 'GB', country: 'United Kingdom' },
+  { code: '+61', label: 'AU', iso: 'AU', country: 'Australia' },
+  { code: '+65', label: 'SG', iso: 'SG', country: 'Singapore' },
+  { code: '+1-CA', label: 'CA', iso: 'CA', country: 'Canada', dial: '+1' },
+  { code: '+49', label: 'DE', iso: 'DE', country: 'Germany' },
+  { code: '+33', label: 'FR', iso: 'FR', country: 'France' },
+  { code: '+31', label: 'NL', iso: 'NL', country: 'Netherlands' },
+  { code: '+81', label: 'JP', iso: 'JP', country: 'Japan' },
+  { code: '+60', label: 'MY', iso: 'MY', country: 'Malaysia' },
+  { code: '+966', label: 'SA', iso: 'SA', country: 'Saudi Arabia' },
+  { code: '+974', label: 'QA', iso: 'QA', country: 'Qatar' },
+  { code: '+968', label: 'OM', iso: 'OM', country: 'Oman' },
+  { code: '+965', label: 'KW', iso: 'KW', country: 'Kuwait' },
+  { code: '+973', label: 'BH', iso: 'BH', country: 'Bahrain' },
+  { code: '+64', label: 'NZ', iso: 'NZ', country: 'New Zealand' },
 ];
 
 export const ENQUIRY_COUNTRIES = [
@@ -151,7 +163,7 @@ export function enquiryCopy(intent: EnquiryIntent): EnquiryCopy {
   const topic = (intent.topic || '').trim();
   const programName = programLabel(intent.program);
   const subject = topic || programName;
-  const about = subject ? `This is about ${subject}.` : '';
+  const about = subject ? `Tell us a bit about your goals for ${subject} and our team will reach out shortly.` : '';
 
   if (intent.purpose === 'trial') {
     return {

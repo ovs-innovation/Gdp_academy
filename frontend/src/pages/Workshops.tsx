@@ -24,8 +24,15 @@ const Workshops: React.FC = () => {
   useEffect(() => {
     fetchWorkshops({ status: 'active' })
       .then((data: any) => {
-        const list = data.Programs || data.courses || data.programs || [];
-        if (list?.length > 0) setWorkshopsList(list);
+        const list: WorkshopItem[] = data.Programs || data.courses || data.programs || [];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const upcoming = list.filter((w) => {
+          if (!w.workshopDate) return true;
+          const d = new Date(w.workshopDate);
+          return Number.isNaN(d.getTime()) || d >= today;
+        });
+        if (upcoming.length > 0) setWorkshopsList(upcoming);
       })
       .catch((err) => console.error('Error loading workshops:', err))
       .finally(() => setLoading(false));

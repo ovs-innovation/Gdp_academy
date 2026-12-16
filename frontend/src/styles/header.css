@@ -202,7 +202,7 @@ button.nav-link {
   top: 0;
   right: 0;
   width: 100%;
-  height: 100vh;
+  height: 100dvh;
   background: #060606;
   padding: 100px 40px 60px 40px;
   display: flex;
@@ -475,10 +475,11 @@ button.nav-link {
     gap: 4px;
   }
   .site-logo {
-    height: 48px;
+    height: 54px;
   }
   .site-text span {
-    font-size: 8px;
+    font-size: 10.5px;
+    line-height: 1.15;
     letter-spacing: 0.6px;
   }
   .mobile-toggle {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Layout from '../components/layout/Layout';
 import SEO from '../components/SEO';
@@ -70,8 +71,27 @@ const Blog: React.FC = () => {
     }
   ];
 
+  const { slug } = useParams<{ slug?: string }>();
+  const navigate = useNavigate();
   const [blogsList, setBlogsList] = useState<BlogType[]>([]);
   const [selectedPost, setSelectedPost] = useState<BlogPostUI | null>(null);
+
+  const postSlug = (post: BlogPostUI) =>
+    post.title
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || post._id;
+
+  const openPost = (post: BlogPostUI) => {
+    setSelectedPost(post);
+    navigate(`/blog/${postSlug(post)}`);
+  };
+
+  const closePost = () => {
+    setSelectedPost(null);
+    navigate('/blog');
+  };
 
   useEffect(() => {
     getBlogs({ status: 'published' })
@@ -112,6 +132,16 @@ const Blog: React.FC = () => {
   const hasBlogs = blogsList.length > 0;
   const featuredPost = hasBlogs ? mapToPostUI(blogsList[0]) : defaultFeaturedPost;
   const posts = hasBlogs ? blogsList.slice(1).map(mapToPostUI) : defaultPosts;
+
+  useEffect(() => {
+    if (!slug) {
+      setSelectedPost(null);
+      return;
+    }
+    const all = [featuredPost, ...posts];
+    const matched = all.find((p) => postSlug(p) === slug || p._id === slug);
+    if (matched) setSelectedPost(matched);
+  }, [slug, blogsList]);
 
   const fadeUp = {
     hidden: { opacity: 0, y: 30 },
@@ -161,7 +191,7 @@ const Blog: React.FC = () => {
             whileInView="visible"
             viewport={{ once: true, margin: "-50px" }}
             variants={fadeUp}
-            onClick={() => setSelectedPost(featuredPost)}
+            onClick={() => openPost(featuredPost)}
           >
             <div className="blog-featured-img">
               <ResponsiveImage src={featuredPost.image} alt={featuredPost.title} fill sizes="(max-width: 768px) 100vw, 50vw" />
@@ -182,7 +212,7 @@ const Blog: React.FC = () => {
                   className="blog-read-more"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setSelectedPost(featuredPost);
+                    openPost(featuredPost);
                   }}
                 >
                   READ ARTICLE <span>→</span>
@@ -202,7 +232,7 @@ const Blog: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.5, delay: i * 0.08 }}
-                  onClick={() => setSelectedPost(post)}
+                  onClick={() => openPost(post)}
                   style={{ cursor: 'pointer' }}
                 >
                   <div className="blog-card-img">
@@ -224,7 +254,7 @@ const Blog: React.FC = () => {
                         className="blog-read-more"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedPost(post);
+                          openPost(post);
                         }}
                       >
                         READ <span>→</span>
@@ -245,7 +275,7 @@ const Blog: React.FC = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setSelectedPost(null)}
+              onClick={closePost}
             >
               <motion.div
                 className="blog-modal-card"
@@ -257,7 +287,7 @@ const Blog: React.FC = () => {
               >
                 <button
                   className="blog-modal-close-btn"
-                  onClick={() => setSelectedPost(null)}
+                  onClick={closePost}
                   aria-label="Close"
                 >
                   ✕

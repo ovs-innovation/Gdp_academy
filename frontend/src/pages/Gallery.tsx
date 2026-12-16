@@ -73,6 +73,7 @@ const Gallery: React.FC = () => {
   const [heroTitle, setHeroTitle] = useState(DEFAULT_HERO_TITLE);
   const [heroSubtitle, setHeroSubtitle] = useState(DEFAULT_HERO_SUBTITLE);
   const [heroReady, setHeroReady] = useState(true);
+  const [activePhoto, setActivePhoto] = useState<{ url: string; title: string; category: string } | null>(null);
 
   useEffect(() => {
     getPageContentBySlug('gallery')
@@ -188,6 +189,12 @@ const Gallery: React.FC = () => {
                 key={item.id} 
                 className={`gal-item ${item.size}`}
                 variants={itemFade}
+                style={!youtubeEmbed && !showVideo ? { cursor: 'zoom-in' } : undefined}
+                onClick={() => {
+                  if (!youtubeEmbed && !showVideo) {
+                    setActivePhoto({ url: item.url, title: item.title, category: item.category });
+                  }
+                }}
               >
                 {youtubeEmbed ? (
                   <>
@@ -228,6 +235,63 @@ const Gallery: React.FC = () => {
           )}
         </section>
       </div>
+      {activePhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activePhoto.title}
+          onClick={() => setActivePhoto(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: 'rgba(5, 7, 12, 0.94)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setActivePhoto(null)}
+            aria-label="Close full-screen photo"
+            style={{
+              position: 'absolute',
+              top: '18px',
+              right: '18px',
+              width: '44px',
+              height: '44px',
+              borderRadius: '50%',
+              border: '1px solid rgba(255,255,255,0.25)',
+              background: 'rgba(255,255,255,0.1)',
+              color: '#fff',
+              fontSize: '20px',
+              cursor: 'pointer',
+            }}
+          >
+            ✕
+          </button>
+          <img
+            src={activePhoto.url}
+            alt={activePhoto.title}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: '94vw',
+              maxHeight: '80vh',
+              objectFit: 'contain',
+              borderRadius: '12px',
+            }}
+          />
+          <div style={{ marginTop: '14px', textAlign: 'center', color: '#fff' }}>
+            <div style={{ fontSize: '16px', fontWeight: 600 }}>{activePhoto.title}</div>
+            <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.65)', marginTop: '4px' }}>
+              {activePhoto.category}
+            </div>
+          </div>
+        </div>
+      )}
     </Layout>
   );
 };

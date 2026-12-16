@@ -15,12 +15,22 @@ const Signup: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (password.length < 6) {
+      toast.error('Password must be at least 6 characters.');
+      return;
+    }
     setIsLoading(true);
     try {
-      await register({ name, email, password, role: 'student' });
+      await register({ name, email, password });
       toast.success('Registration successful! Welcome to the Studio.');
     } catch (error: any) {
-      toast.error(error?.message || 'Registration failed');
+      const raw = String(error?.message || '').toLowerCase();
+      const friendly = raw.includes('already') || raw.includes('exists')
+        ? 'An account with this email already exists. Please log in instead.'
+        : raw.includes('network') || raw.includes('fetch')
+          ? 'Unable to connect right now. Please check your internet and try again.'
+          : 'Could not create your account right now. Please check your details and try again.';
+      toast.error(friendly);
     } finally {
       setIsLoading(false);
     }
@@ -70,8 +80,12 @@ const Signup: React.FC = () => {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  minLength={6}
                   required
                 />
+                <small style={{ display: 'block', marginTop: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.58)' }}>
+                  Minimum 6 characters
+                </small>
               </div>
               <p
                 className="terms-text"

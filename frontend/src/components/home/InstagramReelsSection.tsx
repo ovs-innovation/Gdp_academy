@@ -235,7 +235,10 @@ const InstagramReelsSection: React.FC<Props> = ({
             </motion.h2>
 
             <div className="youtube-header-actions">
-              <motion.div
+              <motion.a
+                href={`https://www.instagram.com/${handle.replace(/^@/, '')}/`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="youtube-badge"
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
@@ -247,7 +250,7 @@ const InstagramReelsSection: React.FC<Props> = ({
                   </span>
                   <span className="youtube-handle">{handle}</span>
                 </div>
-              </motion.div>
+              </motion.a>
             </div>
           </div>
 

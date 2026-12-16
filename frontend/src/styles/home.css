@@ -1,6 +1,6 @@
 .hero {
   position: relative;
-  height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -71,7 +71,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 2px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .glass-btn:hover {
@@ -91,7 +91,7 @@
 }
 
 .scroll-indicator span {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 4px;
   writing-mode: vertical-rl;
 }
@@ -222,7 +222,7 @@
   background: var(--highlight-gradient);
   padding: 4px 12px;
   border-radius: 20px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -568,7 +568,7 @@
 
 .home-stats-label {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -613,7 +613,7 @@
   border: 1px solid rgba(99, 75, 250, 0.45);
   background: rgba(99, 75, 250, 0.08);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -755,7 +755,7 @@
   background: rgba(99, 75, 250, 0.2);
   border: 1px solid rgba(99, 75, 250, 0.35);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #fff;
 }
@@ -910,7 +910,7 @@
   position: relative;
   z-index: 1;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -964,7 +964,7 @@
   z-index: 1;
   margin-top: 18px;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -1020,7 +1020,7 @@
 
 .reviews-v3-video-quote p {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.85);
   margin: 4px 0 0;
@@ -1240,7 +1240,7 @@
 }
 
 .youtube-shorts-header {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .youtube-gradient {
@@ -1258,6 +1258,8 @@
   border: 1px solid rgba(255, 0, 0, 0.35);
   padding: 10px 24px;
   border-radius: 12px;
+  text-decoration: none;
+  cursor: pointer;
   color: white;
   text-decoration: none;
   transition: all 0.3s ease;
@@ -1328,7 +1330,7 @@
 /* Shorts / reels — swipe/scroll carousel, no arrow controls */
 .home-media-carousel {
   position: relative;
-  margin-top: 60px;
+  margin-top: 16px;
   width: 100%;
 }
 
@@ -1640,7 +1642,7 @@
 }
 
 .yt-short-action span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   margin-top: 4px;
 }
@@ -1700,7 +1702,7 @@
   flex-shrink: 0;
   background: #fff;
   color: #0f0f0f;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   padding: 6px 14px;
   border-radius: 999px;
@@ -1770,7 +1772,7 @@
 }
 
 .yt-short-views {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(255, 255, 255, 0.75);
   font-weight: 500;
 }
@@ -1978,7 +1980,7 @@
 }
 
 .reel-action span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   margin-top: 4px;
 }
@@ -2019,6 +2021,7 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
+    margin-bottom: 10px;
   }
 
   .youtube-header-actions,
@@ -2032,6 +2035,41 @@
     margin-inline: auto;
     justify-content: center;
   }
+}
+
+.home-marquee-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.home-marquee-arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.home-marquee-arrow:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.home-marquee-hint {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.4px;
 }
 
 @media (max-width: 600px) {
@@ -2384,7 +2422,7 @@
 }
 
 .user-info p {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.5;
   margin: 0;
 }
@@ -2561,7 +2599,7 @@
 .faq-v3-num {
   flex-shrink: 0;
   font-family: var(--font-title);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1px;
   color: var(--primary-color);
   opacity: 0.85;
@@ -2787,7 +2825,7 @@
   border: 1px solid rgba(99, 75, 250, 0.4);
   background: rgba(99, 75, 250, 0.08);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -3025,7 +3063,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -3070,11 +3108,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .popup-gallery p {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   margin-bottom: 15px;
   opacity: 0.6;

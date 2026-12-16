@@ -127,7 +127,22 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
+const INLINE_FLAG_ISOS = new Set(['IN', 'AE', 'US', 'GB', 'CA', 'AU', 'SG']);
+
+function isoToFlagEmoji(iso: string): string {
+  const clean = iso.toUpperCase().slice(0, 2);
+  if (clean.length !== 2) return '🌐';
+  return String.fromCodePoint(...clean.split('').map((c) => 127397 + c.charCodeAt(0)));
+}
+
 function Flag({ iso }: { iso: string }) {
+  if (!INLINE_FLAG_ISOS.has(iso)) {
+    return (
+      <span className="enquiry-popup__flag" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', lineHeight: 1 }}>
+        {isoToFlagEmoji(iso)}
+      </span>
+    );
+  }
   return (
     <svg className="enquiry-popup__flag" viewBox="0 0 18 12" aria-hidden="true">
       {iso === 'IN' ? <><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#fff" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.15" fill="none" stroke="#000080" strokeWidth="0.45" /></> : null}
@@ -224,6 +239,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
   const { appSettings, cmsSettings } = useSiteData();
   const [name, setName] = useState('');
   const [dial, setDial] = useState('+91');
+  const [dialSearch, setDialSearch] = useState('');
   const [phone, setPhone] = useState('');
   const [program, setProgram] = useState('');
   const [courseMode, setCourseMode] = useState<'Online' | 'Offline' | null>(null);
@@ -626,22 +642,62 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                   </button>
                   {openMenu === 'dial' ? (
                     <ul className="enquiry-popup__menu enquiry-popup__menu--dial" role="listbox">
-                      {DIAL_CODES.map((item) => (
+                      <li style={{ padding: '6px 8px', position: 'sticky', top: 0, background: '#111420', zIndex: 2 }} onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="text"
+                          value={dialSearch}
+                          onChange={(e) => setDialSearch(e.target.value)}
+                          placeholder="Search country or +code..."
+                          autoFocus
+                          style={{
+                            width: '100%',
+                            padding: '7px 10px',
+                            borderRadius: '8px',
+                            border: '1px solid rgba(255,255,255,0.16)',
+                            background: 'rgba(255,255,255,0.06)',
+                            color: '#fff',
+                            fontSize: '13px',
+                            outline: 'none',
+                          }}
+                        />
+                      </li>
+                      {DIAL_CODES.filter((item) => {
+                        const q = dialSearch.trim().toLowerCase();
+                        if (!q) return true;
+                        const dialValue = (item as { dial?: string }).dial || item.code;
+                        return (
+                          item.label.toLowerCase().includes(q) ||
+                          (item.country || '').toLowerCase().includes(q) ||
+                          dialValue.toLowerCase().includes(q)
+                        );
+                      }).map((item) => {
+                        const dialValue = (item as { dial?: string }).dial || item.code;
+                        return (
                         <li key={item.code}>
                           <button
                             type="button"
-                            className={dial === item.code ? 'is-on' : ''}
+                            className={dial === dialValue && country === item.country ? 'is-on' : ''}
                             onClick={(event) => {
                               event.stopPropagation();
-                              setDial(item.code);
+                              setDial(dialValue);
+                              if (item.country && item.country !== country) {
+                                setCountry(item.country);
+                                setCity('');
+                                setErrors((prev) => {
+                                  if (!prev.country) return prev;
+                                  const updated = { ...prev };
+                                  delete updated.country;
+                                  return updated;
+                                });
+                              }
                               setOpenMenu(null);
-                              const maxLen = getMaxPhoneLength(item.code);
+                              const maxLen = getMaxPhoneLength(dialValue);
                               const trimmedPhone = phone.slice(0, maxLen);
                               if (trimmedPhone !== phone) {
                                 setPhone(trimmedPhone);
                               }
                               if (errors.phone && trimmedPhone) {
-                                const err = validatePhoneNumber(item.code, trimmedPhone);
+                                const err = validatePhoneNumber(dialValue, trimmedPhone);
                                 setErrors((prev) => {
                                   const updated = { ...prev };
                                   if (err) updated.phone = err;
@@ -652,10 +708,11 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                             }}
                           >
                             <Flag iso={item.iso} />
-                            {item.label} {item.code}
+                            {item.label} {dialValue}
                           </button>
                         </li>
-                      ))}
+                        );
+                      })}
                     </ul>
                   ) : null}
                   <input

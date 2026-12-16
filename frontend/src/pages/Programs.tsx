@@ -131,10 +131,9 @@ const formatLevel = (level?: Program['level']) => {
 const formatPrice = (program: Program) => {
   const price = program.discountPrice || program.price || 0;
   if (!price) return 'Free Trial';
-  const currency = program.currency || 'INR';
-  return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency,
+    currency: 'INR',
     maximumFractionDigits: 0,
   }).format(price);
 };
@@ -297,7 +296,7 @@ const Programs: React.FC = () => {
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Bollywood, kids, salsa..."
+                placeholder="Search programs (e.g., Bollywood, Kathak, Wedding)..."
               />
             </label>
           </div>

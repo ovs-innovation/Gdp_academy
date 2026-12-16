@@ -24,7 +24,7 @@
 /* ==================== LAYOUT ==================== */
 .gdp-dashboard {
   display: flex;
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--dash-bg);
   font-family: 'Montserrat', sans-serif;
   color: var(--dash-text);
@@ -33,7 +33,7 @@
 /* ==================== SIDEBAR ==================== */
 .gdp-sidebar {
   width: var(--dash-sidebar-w);
-  min-height: 100vh;
+  min-height: 100dvh;
   background: rgba(12, 12, 20, 0.95);
   border-right: 1px solid var(--dash-border);
   padding: 30px 16px;

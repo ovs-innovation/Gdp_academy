@@ -493,6 +493,20 @@ const Header: React.FC = () => {
                 </Link>
               );
             })}
+            <Link
+              to="/programs"
+              onClick={closeMobile}
+              className={`nav-link ${isNavActive("/programs") ? "active" : ""}`}
+            >
+              Programs
+            </Link>
+            <Link
+              to="/blog"
+              onClick={closeMobile}
+              className={`nav-link ${isNavActive("/blog") ? "active" : ""}`}
+            >
+              Blog
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>

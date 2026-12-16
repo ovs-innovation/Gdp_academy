@@ -33,6 +33,12 @@ function HomeMediaMarquee<T>({
   const trackRef = useRef<HTMLDivElement>(null);
   const config = LAYOUT[layout];
 
+  const scrollByAmount = (direction: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * 300, behavior: 'smooth' });
+  };
+
   return (
     <div className={config.carousel} role="region" aria-label={ariaLabel}>
       <div className={config.track} ref={trackRef}>
@@ -42,6 +48,27 @@ function HomeMediaMarquee<T>({
           ))}
         </div>
       </div>
+      {items.length > 1 && (
+        <div className="home-marquee-controls" aria-hidden="false">
+          <button
+            type="button"
+            className="home-marquee-arrow"
+            onClick={() => scrollByAmount(-1)}
+            aria-label={`Scroll ${ariaLabel} left`}
+          >
+            ‹
+          </button>
+          <span className="home-marquee-hint">Swipe or tap</span>
+          <button
+            type="button"
+            className="home-marquee-arrow"
+            onClick={() => scrollByAmount(1)}
+            aria-label={`Scroll ${ariaLabel} right`}
+          >
+            ›
+          </button>
+        </div>
+      )}
     </div>
   );
 }
