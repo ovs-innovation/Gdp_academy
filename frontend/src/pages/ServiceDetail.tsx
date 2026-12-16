@@ -162,6 +162,36 @@ const ServiceDetail: React.FC = () => {
                   <h1 className="svcd-title">{service.title}</h1>
                 </div>
                 <p className="svcd-subtitle">{service.tagline}</p>
+                {service.title.toLowerCase().includes('fitness') && (
+                  <div
+                    className="svcd-fitness-badges"
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '10px',
+                      marginBottom: '16px',
+                    }}
+                    aria-label="Fitness focus areas"
+                  >
+                    {['Weight loss', 'Belly fat', 'Flexibility & PCOS', 'Fun cardio'].map((badge) => (
+                      <span
+                        key={badge}
+                        style={{
+                          padding: '8px 16px',
+                          borderRadius: '999px',
+                          background: 'rgba(255, 255, 255, 0.06)',
+                          border: '1px solid rgba(255, 255, 255, 0.14)',
+                          color: '#f8fafc',
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          lineHeight: 1.2,
+                        }}
+                      >
+                        {badge}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <div className="svcd-hero-pills-slider" aria-label="Service highlights">
                   <div className="svcd-pills-track">
                     {(service.features.length < 5
@@ -202,9 +232,8 @@ const ServiceDetail: React.FC = () => {
               >
                 <div className="svcd-showcase-glow" />
                 <div
-                  className={`svcd-showcase-frame${
-                    service.youtubeId && isPlayingVideo ? " svcd-showcase-frame--video" : ""
-                  }`}
+                  className={`svcd-showcase-frame${service.youtubeId && isPlayingVideo ? " svcd-showcase-frame--video" : ""
+                    }`}
                 >
                   {service.youtubeId && isPlayingVideo ? (
                     <>
@@ -229,8 +258,8 @@ const ServiceDetail: React.FC = () => {
                       onKeyDown={
                         service.youtubeId
                           ? (e) => {
-                              if (e.key === "Enter" || e.key === " ") setIsPlayingVideo(true);
-                            }
+                            if (e.key === "Enter" || e.key === " ") setIsPlayingVideo(true);
+                          }
                           : undefined
                       }
                     >
