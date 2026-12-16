@@ -144,7 +144,7 @@ const Header: React.FC = () => {
     { name: "Services", path: "/services" },
     { name: "Workshops", path: "/workshops" },
     { name: "Gallery", path: "/gallery" },
-    { name: "Review", path: "/#reviews" },
+    { name: "Blog", path: "/blog" },
     { name: "Contact", path: "/contact" },
   ];
 
@@ -221,12 +221,17 @@ const Header: React.FC = () => {
       cleanList.splice(insertAt, 0, { name: "Gallery", path: "/gallery" });
     }
 
-    // 4. Ensure Review is present
-    const hasReview = cleanList.some((l) => isReviewsNav(l.path));
-    if (!hasReview) {
+    // 4. Remove Review and ensure Blog is present
+    const withoutReview = cleanList.filter((l) => !isReviewsNav(l.path) && l.name.toLowerCase() !== "review");
+    cleanList.length = 0;
+    cleanList.push(...withoutReview);
+    const hasBlog = cleanList.some(
+      (l) => l.path.includes("/blog") || l.name.toLowerCase() === "blog"
+    );
+    if (!hasBlog) {
       const contactIdx = cleanList.findIndex((l) => isContactHref(l.path, l.name));
       const insertAt = contactIdx !== -1 ? contactIdx : cleanList.length;
-      cleanList.splice(insertAt, 0, { name: "Review", path: "/#reviews" });
+      cleanList.splice(insertAt, 0, { name: "Blog", path: "/blog" });
     }
 
     // 5. Ensure Contact is present
