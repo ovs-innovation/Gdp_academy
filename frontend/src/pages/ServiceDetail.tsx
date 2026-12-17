@@ -159,36 +159,98 @@ const ServiceDetail: React.FC = () => {
                       <span className="svcd-badge-text">{service.heroBadge}</span>
                     </div>
                   ) : null}
-                  <h1 className="svcd-title">{service.title}</h1>
+                  <h1 className="svcd-title">
+                    {service.title.toLowerCase().includes('fitness')
+                      ? service.title.split(/(fitness)/i).map((part, i) =>
+                          /^fitness$/i.test(part) ? (
+                            <span key={i} style={{ color: '#7c6cff' }}>
+                              {part}
+                            </span>
+                          ) : (
+                            part
+                          )
+                        )
+                      : service.title}
+                  </h1>
                 </div>
                 <p className="svcd-subtitle">{service.tagline}</p>
                 {service.title.toLowerCase().includes('fitness') && (
                   <div
                     className="svcd-fitness-badges"
                     style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
                       gap: '10px',
-                      marginBottom: '16px',
+                      marginBottom: '18px',
                     }}
                     aria-label="Fitness focus areas"
                   >
-                    {['Weight loss', 'Belly fat', 'Flexibility & PCOS', 'Fun cardio'].map((badge) => (
-                      <span
-                        key={badge}
+                    {[
+                      { label: 'Weight Loss', icon: 'dumbbell' },
+                      { label: 'Flexibility & PCOS', icon: 'lotus' },
+                      { label: 'Belly Fat Reduction', icon: 'heart' },
+                      { label: 'Fun Cardio', icon: 'runner' },
+                    ].map((item) => (
+                      <div
+                        key={item.label}
                         style={{
-                          padding: '8px 16px',
-                          borderRadius: '999px',
-                          background: 'rgba(255, 255, 255, 0.06)',
-                          border: '1px solid rgba(255, 255, 255, 0.14)',
-                          color: '#f8fafc',
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          lineHeight: 1.2,
+                          padding: '14px 10px',
+                          borderRadius: '14px',
+                          background: 'linear-gradient(145deg, rgba(124, 108, 255, 0.12), rgba(15, 18, 32, 0.72))',
+                          border: '1px solid rgba(124, 108, 255, 0.28)',
+                          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+                          backdropFilter: 'blur(8px)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          textAlign: 'center',
+                          gap: '10px',
                         }}
                       >
-                        {badge}
-                      </span>
+                        <div
+                          style={{
+                            width: '38px',
+                            height: '38px',
+                            borderRadius: '10px',
+                            background: 'rgba(124, 108, 255, 0.16)',
+                            border: '1px solid rgba(124, 108, 255, 0.35)',
+                            boxShadow: '0 0 16px rgba(124, 108, 255, 0.22)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a594ff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          {item.icon === 'dumbbell' && (
+                            <>
+                              <path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11" />
+                            </>
+                          )}
+                          {item.icon === 'lotus' && (
+                            <>
+                              <circle cx="12" cy="6" r="2" />
+                              <path d="M12 10v4M8 18c1.5-2 2.5-4 4-4s2.5 2 4 4M5 19h14" />
+                            </>
+                          )}
+                          {item.icon === 'heart' && (
+                            <>
+                              <path d="M12 20s-7-4.5-9-8.5C1.5 8.5 3.5 5 7 5c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z" />
+                              <path d="M7 12h2.5l1.5-2.5 2 5 1.5-2.5H17" />
+                            </>
+                          )}
+                          {item.icon === 'runner' && (
+                            <>
+                              <circle cx="14" cy="5" r="2" />
+                              <path d="M7 13l3-3 3 2 3-2M10 10l-2 7M13 12l2 5 3 1" />
+                            </>
+                          )}
+                        </svg>
+                        </div>
+                        <span style={{ fontSize: '12px', fontWeight: 600, lineHeight: 1.25 }}>
+                          {item.label}
+                        </span>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -233,14 +295,21 @@ const ServiceDetail: React.FC = () => {
                 <div className="svcd-showcase-glow" />
                 <div
                   className={`svcd-showcase-frame${service.youtubeId && isPlayingVideo ? " svcd-showcase-frame--video" : ""
-                    }`}
+                    }${service.title.toLowerCase().includes('fitness') && !(service.youtubeId && isPlayingVideo) ? " svcd-showcase-frame--fitness" : ""}`}
                 >
                   {service.youtubeId && isPlayingVideo ? (
                     <>
                       <iframe
                         width="100%"
                         height="100%"
-                        src={`https://www.youtube.com/embed/${service.youtubeId}?autoplay=1&rel=0`}
+                        src={`https://www.youtube-nocookie.com/embed/${service.youtubeId}?autoplay=1&mute=${
+                          typeof navigator !== 'undefined' &&
+                          (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+                            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+                            /^((?!chrome|android).)*safari/i.test(navigator.userAgent || ''))
+                            ? 1
+                            : 0
+                        }&playsinline=1&rel=0&modestbranding=1`}
                         title={service.title}
                         frameBorder="0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -264,9 +333,9 @@ const ServiceDetail: React.FC = () => {
                       }
                     >
                       <img
-                        src={service.image}
+                        src={service.title.toLowerCase().includes('fitness') ? '/images/fitness-hero-cutout.png' : service.image}
                         alt={service.title}
-                        className="svcd-showcase-img"
+                        className={`svcd-showcase-img${service.title.toLowerCase().includes('fitness') ? ' svcd-showcase-img--fitness' : ''}`}
                         decoding="async"
                         fetchPriority="high"
                       />

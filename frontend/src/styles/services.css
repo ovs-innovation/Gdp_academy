@@ -2927,9 +2927,53 @@
   }
 }
 
+.svcd-showcase-frame--video {
+  width: 100% !important;
+  max-width: 620px !important;
+  aspect-ratio: 16 / 9 !important;
+  height: auto !important;
+}
+
+.svcd-showcase-frame--fitness {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  height: 78dvh;
+  max-height: 760px;
+  overflow: visible !important;
+}
+
+.svcd-showcase-img--fitness {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  transform: scale(1.36);
+  transform-origin: bottom center;
+}
+
 @media (max-width: 900px) {
   .svcd-fitness-badges {
-    justify-content: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     order: 2;
+  }
+
+  .svcd-showcase-frame--video {
+  width: 100% !important;
+  max-width: 620px !important;
+  aspect-ratio: 16 / 9 !important;
+  height: auto !important;
+}
+
+.svcd-showcase-frame--fitness {
+    height: auto !important;
+    max-height: 360px !important;
+    margin: 8px auto 4px !important;
+  }
+
+  .svcd-showcase-img--fitness {
+    transform: none !important;
+    max-height: 340px !important;
+    width: auto !important;
+    margin: 0 auto !important;
   }
 }
