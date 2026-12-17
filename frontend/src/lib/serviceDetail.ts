@@ -160,7 +160,7 @@ export const DEFAULT_SCHEDULES_BY_CATEGORY: Record<ServiceThemeId, ServiceSchedu
 export type ServiceDetailData = {
   title: string;
   tagline: string;
-  description: string;
+  description?: string;
   features: string[];
   image: string;
   gallery?: string[];
@@ -311,7 +311,6 @@ function isNonEmpty<T>(value: T | undefined | null): value is T {
 /** CMS → partial detail (admin-editable fields) */
 export function cmsContentToServiceDetail(cms: CMSContent): ServiceDetailData {
   const title = getLocalizedValue(cms.title, "Service");
-  const description = getLocalizedValue(cms.description, "");
   const features = parseFeatures(cms);
   const image = resolveServiceImage(cms);
   const c = cms.content || {};
@@ -319,7 +318,8 @@ export function cmsContentToServiceDetail(cms: CMSContent): ServiceDetailData {
   return {
     title,
     tagline: c.tagline || c.exploreSubtitle || "",
-    description,
+    description:
+      cms.description === undefined ? undefined : getLocalizedValue(cms.description, ""),
     features,
     image,
     gallery: resolveGallery(cms, image),
@@ -361,8 +361,8 @@ export function buildServiceDetail(
         : hardcoded?.title || slug.replace(/-/g, " "),
     tagline: cmsPartial?.tagline || hardcoded?.tagline || theme.heroBadge,
     description:
-      cmsPartial?.description ||
-      hardcoded?.description ||
+      cmsPartial?.description ??
+      hardcoded?.description ??
       `Discover expert-led ${slug.replace(/-/g, " ")} with Garima Dance Productions.`,
     features:
       (cmsPartial?.features?.length ? cmsPartial.features : hardcoded?.features) || [],

@@ -461,7 +461,16 @@ export interface ApiEnquiry {
   message: string;
   subject?: string;
   whatsappConsent?: boolean;
-  source: "program" | "workshop" | "contact_form" | "general";
+  classMode?: "online" | "offline" | null;
+  source:
+    | "program"
+    | "workshop"
+    | "contact_form"
+    | "general"
+    | "wedding_page"
+    | "fitness_page"
+    | "custom_choreography_page"
+    | "dance_classes_page";
   status: "new" | "in_progress" | "closed";
   programId?: ApiProgram | string | null;
   workshopId?: ApiProgram | string | null;
@@ -491,6 +500,7 @@ export const EnquiriesAPI = {
   list: (params?: {
     status?: string;
     source?: string;
+    classMode?: string;
     search?: string;
     assignedTo?: string;
     unassigned?: boolean;
@@ -501,6 +511,7 @@ export const EnquiriesAPI = {
     const query = new URLSearchParams();
     if (params?.status) query.append("status", params.status);
     if (params?.source) query.append("source", params.source);
+    if (params?.classMode) query.append("classMode", params.classMode);
     if (params?.search) query.append("search", params.search);
     if (params?.assignedTo) query.append("assignedTo", params.assignedTo);
     if (params?.unassigned) query.append("unassigned", "true");

@@ -11,6 +11,8 @@ type Props = {
   shorts: YouTubeShortItem[];
   channel: string;
   channelUrl: string;
+  sectionTitle?: string;
+  sectionHighlight?: string;
   channelId?: string | null;
   logoUrl?: string | null;
   loading?: boolean;
@@ -31,6 +33,8 @@ const YouTubeShortsSection: React.FC<Props> = ({
   shorts,
   channel,
   channelUrl,
+  sectionTitle = 'Join us',
+  sectionHighlight = 'on YouTube',
   loading = false,
   activeVideoId,
   setActiveVideoId,
@@ -48,7 +52,8 @@ const YouTubeShortsSection: React.FC<Props> = ({
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              Join us <br /> <span className="gradient-text youtube-gradient">on YouTube</span>
+              {sectionTitle} <br />{' '}
+              <span className="gradient-text youtube-gradient">{sectionHighlight}</span>
             </motion.h2>
             {!loading && (
               <div className="youtube-header-actions">

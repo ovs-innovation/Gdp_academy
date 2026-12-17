@@ -27,7 +27,6 @@ import {
   Sparkles,
   Star,
   Inbox,
-  Send,
   CreditCard,
 } from "lucide-react";
 
@@ -94,12 +93,6 @@ const adminNavItems: NavItem[] = [
     permission: "analytics.view",
   },
   {
-    to: "/contact-messages",
-    icon: MessageSquare,
-    label: "Contact Messages",
-    permission: "contactMessages.view",
-  },
-  {
     to: "/notifications",
     icon: Bell,
     label: "Notifications",
@@ -125,12 +118,6 @@ const WebsiteManagementItems: NavItem[] = [
     icon: Sparkles,
     label: "Services Cards",
     anyOf: ["cms.view", "pages.edit", "settings.edit"],
-  },
-  {
-    to: "/programs",
-    icon: BookOpen,
-    label: "Programs & Classes",
-    permission: "programs.view",
   },
   {
     to: "/workshops",
@@ -184,10 +171,10 @@ const StudentOperationsItems: NavItem[] = [
     permission: "enquiries.view",
   },
   {
-    to: "/contact-messages",
-    icon: Send,
-    label: "Contact Messages",
-    permission: "contactMessages.view",
+    to: "/workshop-enquiries",
+    icon: Calendar,
+    label: "Workshop Enquiries",
+    permission: "enquiries.view",
   },
   {
     to: "/members",

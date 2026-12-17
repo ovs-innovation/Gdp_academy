@@ -33,7 +33,6 @@ const Footer: React.FC = () => {
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
     { label: 'Services', href: '/services' },
-    { label: 'Programs', href: '/programs' },
     { label: 'Blog', href: '/blog' },
     { label: 'Review', href: '/#reviews' },
     { label: 'Contact', href: '/contact' },

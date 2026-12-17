@@ -44,8 +44,22 @@ const enquirySchema = new mongoose.Schema(
     },
     source: {
       type: String,
-      enum: ["program", "workshop", "contact_form", "general"],
+      enum: [
+        "program",
+        "workshop",
+        "contact_form",
+        "general",
+        "wedding_page",
+        "fitness_page",
+        "custom_choreography_page",
+        "dance_classes_page",
+      ],
       default: "general",
+    },
+    classMode: {
+      type: String,
+      enum: ["online", "offline"],
+      default: null,
     },
     status: {
       type: String,

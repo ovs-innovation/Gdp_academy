@@ -91,19 +91,6 @@ export const WEBSITE_NAV_GROUPS: WebsiteNavGroup[] = [
         hint: "Story, mission, stats, video, CTA",
       },
       {
-        id: "services",
-        label: "Services",
-        path: "/services",
-        hint: "Services page hero text",
-        related: [
-          {
-            label: "Service cards",
-            description: "List of services shown on this page",
-            to: "/services-cms",
-          },
-        ],
-      },
-      {
         id: "programs",
         label: "Programs",
         path: "/programs",

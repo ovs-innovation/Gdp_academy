@@ -1079,6 +1079,10 @@
   overflow-x: clip;
 }
 
+.wshd-page .youtube-shorts-section {
+  background: transparent;
+}
+
 .wshd-hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);

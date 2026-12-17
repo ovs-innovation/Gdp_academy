@@ -45,7 +45,6 @@ import {
 const QUICK_PAGES: { id: WebsiteNavId; label: string; icon: string }[] = [
   { id: "home", label: "Homepage", icon: "🏠" },
   { id: "about", label: "About Us", icon: "ℹ️" },
-  { id: "services", label: "Services", icon: "✨" },
   { id: "programs", label: "Programs", icon: "📚" },
   { id: "workshops", label: "Workshops", icon: "📅" },
   { id: "gallery", label: "Gallery", icon: "📸" },

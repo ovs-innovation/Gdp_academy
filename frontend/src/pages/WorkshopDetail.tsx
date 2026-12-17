@@ -2,15 +2,20 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Layout from '../components/layout/Layout';
+import YouTubeShortsSection from '../components/home/YouTubeShortsSection';
+import InstagramReelsSection from '../components/home/InstagramReelsSection';
 import SEO from '../components/SEO';
 import ShareActions from '../components/common/ShareActions';
 import { useEnquiryPopup } from '../contexts/EnquiryPopupContext';
 import { useSiteData } from '../contexts/SiteDataContext';
 import { fetchWorkshop, type Program } from '../services/programService';
 import { defaultWorkshops, type WorkshopItem } from '../components/workshops/WorkshopCard';
-import { programFromLabel } from '../lib/trialEnquiry';
+import { DEFAULT_ROUTINE_VIDEOS } from '../lib/serviceDetail';
+import { normalizeHomeContent } from '../lib/homeCms';
+import { DEFAULT_YOUTUBE_CHANNEL_URL, resolveYoutubeChannelUrl } from '../utils/socialLinks';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import '../styles/workshops.css';
+import '../styles/home.css';
 
 const IMAGE_FALLBACK =
   'https://images.unsplash.com/photo-1540324155974-7523202daa3f?auto=format&fit=crop&w=1200&q=85';
@@ -36,11 +41,12 @@ function slugifyName(name: string): string {
 const WorkshopDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { openEnquiry } = useEnquiryPopup();
-  const { appSettings } = useSiteData();
+  const { appSettings, homePage } = useSiteData();
 
   const [workshop, setWorkshop] = useState<(Program & WorkshopItem) | null>(null);
   const [loading, setLoading] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!slug) {
@@ -131,6 +137,32 @@ const WorkshopDetail: React.FC = () => {
       : workshop.price || 'Free';
   const venueLabel = workshop.venue || 'Live Zoom & GDP Studio';
   const instructorLabel = workshop.instructorName || 'Garima & GDP Mentors';
+  const rawHomeContent = homePage?.content || {};
+  const homeContent = normalizeHomeContent(rawHomeContent);
+  const youtubeShorts = homeContent.youtubeShorts.length
+    ? homeContent.youtubeShorts
+    : DEFAULT_ROUTINE_VIDEOS.map((video, index) => ({
+        vid: '',
+        ytId: video.ytId,
+        title: video.title,
+        views: video.views || '',
+        likes: '',
+        delay: index * 0.1,
+      }));
+  const youtubeChannel =
+    typeof rawHomeContent.youtubeChannel === 'string'
+      ? rawHomeContent.youtubeChannel
+      : '@garimadanceproductions1146';
+  const youtubeChannelUrl = resolveYoutubeChannelUrl(
+    typeof rawHomeContent.youtubeChannelUrl === 'string'
+      ? rawHomeContent.youtubeChannelUrl
+      : undefined,
+    DEFAULT_YOUTUBE_CHANNEL_URL,
+  );
+  const instagramHandle =
+    typeof rawHomeContent.instagramHandle === 'string'
+      ? rawHomeContent.instagramHandle
+      : '@GarimadanceProductions';
 
   const highlights: string[] = Array.isArray(workshop.highlights) && workshop.highlights.length > 0
     ? workshop.highlights.map((h) => textOf(h as string | { en?: string })).filter(Boolean)
@@ -160,9 +192,11 @@ const WorkshopDetail: React.FC = () => {
 
   const openBookEnquiry = () => {
     openEnquiry({
-      purpose: 'service',
+      purpose: 'workshop',
       topic: title,
-      program: programFromLabel(title, style),
+      workshopId: /^[a-f\d]{24}$/i.test(String(workshop._id))
+        ? String(workshop._id)
+        : undefined,
     });
   };
 
@@ -260,6 +294,27 @@ const WorkshopDetail: React.FC = () => {
               />
             </motion.div>
           </div>
+
+          <YouTubeShortsSection
+            shorts={youtubeShorts}
+            channel={youtubeChannel}
+            channelUrl={youtubeChannelUrl}
+            sectionTitle="Workshop highlights"
+            sectionHighlight="on YouTube Shorts"
+            activeVideoId={activeVideoId}
+            setActiveVideoId={setActiveVideoId}
+          />
+
+          {homeContent.instagramPosts.length > 0 && (
+            <InstagramReelsSection
+              reels={homeContent.instagramPosts}
+              handle={instagramHandle}
+              sectionTitle="Behind the moves"
+              sectionHighlight="on Instagram"
+              activeVideoId={activeVideoId}
+              setActiveVideoId={setActiveVideoId}
+            />
+          )}
 
           {/* Highlights */}
           <section className="wshd-section">

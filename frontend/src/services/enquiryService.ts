@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../lib/apiConfig";
+import type { EnquirySource } from "../lib/trialEnquiry";
 
 // ================= TYPES =================
 export interface Enquiry {
@@ -9,7 +10,8 @@ export interface Enquiry {
   message: string;
   programId?: string;
   workshopId?: string;
-  source: "program" | "workshop" | "contact_form" | "general";
+  classMode?: "online" | "offline" | null;
+  source: EnquirySource;
   status: "new" | "in_progress" | "closed";
   userId?: string;
   notes?: string;
@@ -26,7 +28,8 @@ export interface CreateEnquiryData {
   whatsappConsent?: boolean;
   programId?: string;
   workshopId?: string;
-  source?: string;
+  classMode?: "online" | "offline";
+  source?: EnquirySource;
 }
 
 // ================= CREATE ENQUIRY =================

@@ -38,7 +38,7 @@ const saveCMS = async (req, res, next) => {
     if (cms) {
       cms.section = section;
       if (title) cms.title = title;
-      if (description) cms.description = description;
+      if (description !== undefined) cms.description = description;
       if (content) cms.content = content;
       if (images) cms.images = images;
       if (videos) cms.videos = videos;
@@ -52,7 +52,7 @@ const saveCMS = async (req, res, next) => {
         key,
         section,
         title: title || { en: "" },
-        description: description || { en: "" },
+        description: description !== undefined ? description : { en: "" },
         content: content || {},
         images: images || [],
         videos: videos || [],

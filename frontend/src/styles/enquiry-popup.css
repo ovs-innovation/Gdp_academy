@@ -376,6 +376,38 @@
   color: rgba(255, 255, 255, 0.38);
 }
 
+.enquiry-popup__field select {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+  padding: 0 12px;
+  outline: none;
+  font: inherit;
+}
+
+.enquiry-popup__field select option {
+  color: #fff;
+  background: #100e1a;
+}
+
+.enquiry-popup__workshop-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.enquiry-popup__dialog.is-workshop {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(540px, 100%);
+}
+
+.enquiry-popup__dialog.is-workshop .enquiry-popup__form-wrap {
+  padding: 28px;
+}
+
 .enquiry-popup__picker {
   display: flex;
   align-items: center;
@@ -763,6 +795,10 @@
   .enquiry-popup__courses-grid {
     grid-template-columns: 1fr;
   }
+
+  .enquiry-popup__workshop-fields {
+    grid-template-columns: 1fr;
+  }
 }
 
 .enquiry-popup__field em,
@@ -1078,6 +1114,10 @@
     padding: 12px 14px 16px;
   }
 
+  .enquiry-popup__dialog.is-workshop .enquiry-popup__form-wrap {
+    padding: 18px 14px;
+  }
+
   .enquiry-popup__form-wrap form {
     gap: 9px;
   }
@@ -1127,6 +1167,7 @@
   }
 
   .enquiry-popup__field input,
+  .enquiry-popup__field select,
   .enquiry-popup__phone input,
   .enquiry-popup__picker {
     height: 40px;

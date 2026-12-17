@@ -66,24 +66,6 @@ const ServicesMegaMenu: React.FC<ServicesMegaMenuProps> = ({
           </Link>
         ))}
       </div>
-      <div
-        style={{
-          marginTop: "16px",
-          borderTop: "1px solid rgba(255, 255, 255, 0.05)",
-          paddingTop: "12px",
-          display: "flex",
-          justifyContent: "flex-end",
-        }}
-      >
-        <Link
-          to="/services"
-          className="services-mega-viewall"
-          onClick={onNavigate}
-          style={{ margin: 0 }}
-        >
-          View all programs →
-        </Link>
-      </div>
     </div>
   );
 };

@@ -20,7 +20,6 @@ import PaymentsPage from "./pages/PaymentsPage";
 import CMSPage from "./pages/CMSPage";
 import FAQManagementPage from "./pages/FAQManagementPage";
 import MembershipPlansPage from "./pages/MembershipPlansPage";
-import ContactMessagesPage from "./pages/ContactMessagesPage";
 import WorkshopsManagementPage from "./pages/WorkshopsManagementPage";
 import EnquiriesPage from "./pages/EnquiriesPage";
 import GalleryPage from "./pages/GalleryPage";
@@ -104,6 +103,14 @@ const App = () => (
                   }
                 />
                 <Route
+                  path="/workshop-enquiries"
+                  element={
+                    <ProtectedRoute permission="enquiries.view">
+                      <EnquiriesPage fixedSource="workshop" />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
                   path="/payments"
                   element={
                     <ProtectedRoute permission="payments.view">
@@ -145,11 +152,7 @@ const App = () => (
                 />
                 <Route
                   path="/contact-messages"
-                  element={
-                    <ProtectedRoute permission="contactMessages.view">
-                      <ContactMessagesPage />
-                    </ProtectedRoute>
-                  }
+                  element={<Navigate to="/enquiries" replace />}
                 />
                 <Route
                   path="/gallery"

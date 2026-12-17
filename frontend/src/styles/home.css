@@ -1108,13 +1108,23 @@
 }
 
 @media (max-width: 600px) {
+  .services-v2-track {
+    scroll-snap-type: x mandatory;
+  }
+
   .services-v2-grid {
+    width: 100%;
     gap: 16px;
     padding: 4px 16px 12px;
   }
 
+  .services-v2-grid > .service-card-link {
+    flex: 0 0 100%;
+    justify-content: center;
+  }
+
   .service-card-v2 {
-    width: 240px;
+    width: 100%;
   }
 
   .service-card-img {

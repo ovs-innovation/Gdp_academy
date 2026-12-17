@@ -53,8 +53,18 @@ const assertCanAccessEnquiry = async (req, enquiry) => {
 
 const createEnquiry = async (req, res, next) => {
   try {
-    const { name, email, phone, message, programId, workshopId, source, subject, whatsappConsent } =
-      req.body;
+    const {
+      name,
+      email,
+      phone,
+      message,
+      programId,
+      workshopId,
+      source,
+      subject,
+      whatsappConsent,
+      classMode,
+    } = req.body;
 
     const validation = validateLeadFields({ name, email, phone, message });
     if (!validation.ok) {
@@ -71,10 +81,27 @@ const createEnquiry = async (req, res, next) => {
       message: cleanMessage,
     } = validation.values;
 
-    const validSources = ["program", "workshop", "contact_form", "general"];
+    const validSources = [
+      "program",
+      "workshop",
+      "contact_form",
+      "general",
+      "wedding_page",
+      "fitness_page",
+      "custom_choreography_page",
+      "dance_classes_page",
+    ];
     if (source && !validSources.includes(source)) {
       return res.status(400).json({
         message: "Invalid source",
+      });
+    }
+
+    const normalizedClassMode =
+      classMode == null ? null : String(classMode).trim().toLowerCase() || null;
+    if (normalizedClassMode && !["online", "offline"].includes(normalizedClassMode)) {
+      return res.status(400).json({
+        message: "Class mode must be online or offline",
       });
     }
 
@@ -88,6 +115,7 @@ const createEnquiry = async (req, res, next) => {
       programId: programId || null,
       workshopId: workshopId || null,
       source: source || "general",
+      classMode: normalizedClassMode,
       userId: req.user?.id || null,
     });
 
@@ -123,6 +151,7 @@ const getAllEnquiries = async (req, res, next) => {
       assignedTo,
       unassigned,
       mine,
+      classMode,
     } = req.query;
     const skip = (Number(page) - 1) * Number(limit);
 
@@ -132,6 +161,22 @@ const getAllEnquiries = async (req, res, next) => {
 
     if (status) query.status = status;
     if (source) query.source = source;
+
+    if (classMode) {
+      if (typeof classMode !== "string" || !["online", "offline"].includes(classMode.toLowerCase())) {
+        return res.status(400).json({ message: "Class mode must be online or offline" });
+      }
+      const normalizedClassMode = classMode.toLowerCase();
+      andClauses.push({
+        $or: [
+          { classMode: normalizedClassMode },
+          {
+            classMode: { $in: [null, ""] },
+            message: { $regex: `\\bMode:\\s*${normalizedClassMode}\\b`, $options: "i" },
+          },
+        ],
+      });
+    }
 
     if (!manageAll) {
       // Staff queue: own assignments + unassigned pool they can claim

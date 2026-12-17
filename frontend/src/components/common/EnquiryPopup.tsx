@@ -7,6 +7,7 @@ import {
   DIAL_CODES,
   ENQUIRY_COUNTRIES,
   enquiryCopy,
+  enquirySourceForIntent,
   programLabel,
   type EnquiryIntent,
 } from '../../lib/trialEnquiry';
@@ -241,6 +242,8 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
   const [dial, setDial] = useState('+91');
   const [dialSearch, setDialSearch] = useState('');
   const [phone, setPhone] = useState('');
+  const [age, setAge] = useState('');
+  const [level, setLevel] = useState('');
   const [program, setProgram] = useState('');
   const [courseMode, setCourseMode] = useState<'Online' | 'Offline' | null>(null);
   const [pendingCourse, setPendingCourse] = useState<CourseOption | null>(null);
@@ -268,6 +271,8 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
     setName('');
     setDial('+91');
     setPhone('');
+    setAge('');
+    setLevel('');
     setCountry('');
     setCountryIso('');
     setCountryFilterActive(false);
@@ -280,7 +285,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
     setOpenMenu(null);
     setPendingCourse(null);
 
-    const matched = matchCourseWithIntent(intent);
+    const matched = intent.purpose === 'workshop' ? '' : matchCourseWithIntent(intent);
     if (matched) {
       setProgram(matched);
       const text = `${intent.program || ''} ${intent.topic || ''}`.toLowerCase();
@@ -371,6 +376,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
 
   if (!intent) return null;
 
+  const isWorkshop = intent.purpose === 'workshop';
   const popupCms = cmsSettings?.enquiryPopup;
 
   const coursesList: CourseOption[] =
@@ -393,19 +399,29 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
 
   const copy = enquiryCopy(intent);
 
-  const eyebrowText = popupCms?.eyebrow || copy.eyebrow;
+  const eyebrowText = isWorkshop ? 'Workshop registration' : popupCms?.eyebrow || copy.eyebrow;
   const titleLines: [string, string, string] =
-    popupCms?.titleLines && popupCms.titleLines.length === 3
+    !isWorkshop && popupCms?.titleLines && popupCms.titleLines.length === 3
       ? [popupCms.titleLines[0], popupCms.titleLines[1], popupCms.titleLines[2]]
       : copy.lines;
-  const blurbText = popupCms?.blurb ?? copy.blurb;
-  const welcomeTitle = popupCms?.welcomeTitle || 'Welcome to';
-  const welcomeHighlight = popupCms?.welcomeHighlight || 'Garima Dance Productions';
-  const submitButtonText = popupCms?.buttonText || copy.button;
+  const blurbText = isWorkshop
+    ? copy.blurb
+    : popupCms?.blurb ?? copy.blurb;
+  const welcomeTitle = isWorkshop ? 'Workshop:' : popupCms?.welcomeTitle || 'Welcome to';
+  const welcomeHighlight = isWorkshop
+    ? intent.topic || 'Dance workshop'
+    : popupCms?.welcomeHighlight || 'Garima Dance Productions';
+  const submitButtonText = isWorkshop
+    ? copy.button
+    : popupCms?.buttonText || copy.button;
   const spamNoticeText = popupCms?.spamNotice || 'Dont worry we will not spam you';
   const whatsappButtonText = popupCms?.whatsappButtonText || 'Chat instantly on WhatsApp';
-  const successTitleText = popupCms?.successTitle || copy.successTitle;
-  const successMessageText = popupCms?.successText || copy.successText;
+  const successTitleText = isWorkshop
+    ? copy.successTitle
+    : popupCms?.successTitle || copy.successTitle;
+  const successMessageText = isWorkshop
+    ? copy.successText
+    : popupCms?.successText || copy.successText;
 
   const selectedCourse = coursesList.find((item) => item.id === program);
 
@@ -476,10 +492,19 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
     if (cleanName.length < 2) next.name = 'Enter your full name.';
     const phoneMessage = validatePhoneNumber(dial, phone);
     if (phoneMessage) next.phone = phoneMessage;
-    if (!program || !selectedCourse) {
-      next.program = 'Pick a course.';
-    } else if (!courseMode) {
-      next.program = 'Please choose Online or Offline mode.';
+    const cleanAge = age.trim();
+    if (isWorkshop) {
+      const ageValue = Number(cleanAge);
+      if (!cleanAge || !Number.isInteger(ageValue) || ageValue < 1 || ageValue > 120) {
+        next.age = 'Enter a valid age (1–120).';
+      }
+      if (!level) next.level = 'Select your dance level.';
+    } else {
+      if (!program || !selectedCourse) {
+        next.program = 'Pick a course.';
+      } else if (!courseMode) {
+        next.program = 'Please choose Online or Offline mode.';
+      }
     }
     const cleanCountry = country.trim();
     if (!cleanCountry) {
@@ -496,15 +521,27 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    const chosen = selectedCourse ? `${selectedCourse.label}${courseMode ? ` (${courseMode})` : ''}` : programLabel(program);
+    const chosen = isWorkshop
+      ? intent.topic || 'Dance workshop'
+      : selectedCourse
+        ? `${selectedCourse.label}${courseMode ? ` (${courseMode})` : ''}`
+        : programLabel(program);
     const place = [cleanCity, cleanCountry].filter(Boolean).join(', ');
-    const message = [
-      `${copy.purposeLabel}${intent.topic ? `: ${intent.topic}` : ''}.`,
-      chosen ? `Course: ${chosen}.` : '',
-      courseMode ? `Mode: ${courseMode}.` : '',
-      `WhatsApp: ${dial} ${phone}.`,
-      `Country / state: ${place}.`,
-    ].filter(Boolean).join(' ');
+    const message = isWorkshop
+      ? [
+          `Workshop: ${chosen}.`,
+          `Age: ${cleanAge}.`,
+          `Level: ${level}.`,
+          `WhatsApp: ${dial} ${phone}.`,
+          `Country / state: ${place}.`,
+        ].join(' ')
+      : [
+          `${copy.purposeLabel}${intent.topic ? `: ${intent.topic}` : ''}.`,
+          chosen ? `Course: ${chosen}.` : '',
+          courseMode ? `Mode: ${courseMode}.` : '',
+          `WhatsApp: ${dial} ${phone}.`,
+          `Country / state: ${place}.`,
+        ].filter(Boolean).join(' ');
 
     setSending(true);
     try {
@@ -515,7 +552,15 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
         message,
         subject: `${copy.purposeLabel} · ${chosen || intent.topic || 'General'}`,
         whatsappConsent: true,
-        source: 'contact_form',
+        source: enquirySourceForIntent(intent, selectedCourse?.label),
+        workshopId: isWorkshop ? intent.workshopId : undefined,
+        classMode: isWorkshop
+          ? undefined
+          : courseMode === 'Online'
+            ? 'online'
+            : courseMode === 'Offline'
+              ? 'offline'
+              : undefined,
       });
       setDone(true);
     } catch (error) {
@@ -529,10 +574,16 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
   return (
     <div className="enquiry-popup" role="presentation" onClick={onClose}>
       <div
-        className={`enquiry-popup__dialog${done ? ' is-done' : ''}`}
+        className={`enquiry-popup__dialog${done ? ' is-done' : ''}${isWorkshop ? ' is-workshop' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={done ? 'enquiry-popup-done-title' : 'enquiry-popup-title'}
+        aria-labelledby={
+          done
+            ? 'enquiry-popup-done-title'
+            : isWorkshop
+              ? 'enquiry-popup-workshop-title'
+              : 'enquiry-popup-title'
+        }
         onClick={(event) => event.stopPropagation()}
         onScroll={(event) => {
           const target = event.target as HTMLElement | null;
@@ -544,7 +595,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
         <button type="button" className="enquiry-popup__close" onClick={onClose} aria-label="Close">
           ✕
         </button>
-        {!done && (
+        {!done && !isWorkshop && (
           <aside className="enquiry-popup__aside">
             <p className="enquiry-popup__eyebrow">{eyebrowText}</p>
             <h2 id="enquiry-popup-title">
@@ -589,12 +640,16 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
             <form onSubmit={handleSubmit} noValidate>
               <p className="enquiry-popup__welcome">
                 <span className="enquiry-popup__spark-icon"><Icon name="spark" /></span>
-                <span>
+                <span id={isWorkshop ? 'enquiry-popup-workshop-title' : undefined}>
                   {welcomeTitle}
                   <strong>{welcomeHighlight}</strong>
                 </span>
               </p>
-              {copy.hint ? <p className="enquiry-popup__hint">{copy.hint}</p> : null}
+              {isWorkshop ? (
+                <p className="enquiry-popup__hint">{copy.blurb}</p>
+              ) : copy.hint ? (
+                <p className="enquiry-popup__hint">{copy.hint}</p>
+              ) : null}
 
               <label className="enquiry-popup__field">
                 <span>What's your name?</span>
@@ -621,8 +676,63 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                 {errors.name ? <em>{errors.name}</em> : null}
               </label>
 
+              {isWorkshop ? (
+                <div className="enquiry-popup__workshop-fields">
+                  <label className="enquiry-popup__field">
+                    <span>Age</span>
+                    <span className={`enquiry-popup__control${errors.age ? ' is-invalid' : ''}`}>
+                      <input
+                        type="number"
+                        value={age}
+                        onChange={(event) => {
+                          const value = event.target.value.slice(0, 3);
+                          setAge(value);
+                          if (errors.age && Number(value) >= 1 && Number(value) <= 120) {
+                            setErrors((prev) => {
+                              const updated = { ...prev };
+                              delete updated.age;
+                              return updated;
+                            });
+                          }
+                        }}
+                        min={1}
+                        max={120}
+                        inputMode="numeric"
+                        placeholder="Your age"
+                      />
+                    </span>
+                    {errors.age ? <em>{errors.age}</em> : null}
+                  </label>
+
+                  <label className="enquiry-popup__field">
+                    <span>Dance level</span>
+                    <span className={`enquiry-popup__control${errors.level ? ' is-invalid' : ''}`}>
+                      <select
+                        value={level}
+                        onChange={(event) => {
+                          setLevel(event.target.value);
+                          if (errors.level && event.target.value) {
+                            setErrors((prev) => {
+                              const updated = { ...prev };
+                              delete updated.level;
+                              return updated;
+                            });
+                          }
+                        }}
+                      >
+                        <option value="">Select your level</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                      </select>
+                    </span>
+                    {errors.level ? <em>{errors.level}</em> : null}
+                  </label>
+                </div>
+              ) : null}
+
               <div className="enquiry-popup__field">
-                <span>WhatsApp Number</span>
+                <span>{isWorkshop ? 'Mobile number' : 'WhatsApp Number'}</span>
                 <span className={`enquiry-popup__phone${errors.phone ? ' is-invalid' : ''}`}>
                   <button
                     type="button"
@@ -751,7 +861,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                 {errors.phone ? <em>{errors.phone}</em> : null}
               </div>
 
-              <fieldset className="enquiry-popup__programs">
+              {!isWorkshop ? <fieldset className="enquiry-popup__programs">
                 <legend>Which course are you interested in?</legend>
                 <div className="enquiry-popup__courses-grid">
                   {coursesList.map((item) => {
@@ -785,7 +895,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                   })}
                 </div>
                 {errors.program ? <em>{errors.program}</em> : null}
-              </fieldset>
+              </fieldset> : null}
 
               <div className="enquiry-popup__field">
                 <span>Country</span>

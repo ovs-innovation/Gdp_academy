@@ -9,12 +9,22 @@ export type TrialProgram =
   | 'hiit'
   | 'yoga';
 
-export type EnquiryPurpose = 'trial' | 'contact' | 'service';
+export type EnquiryPurpose = 'trial' | 'contact' | 'service' | 'workshop';
+export type EnquirySource =
+  | 'program'
+  | 'workshop'
+  | 'contact_form'
+  | 'general'
+  | 'wedding_page'
+  | 'fitness_page'
+  | 'custom_choreography_page'
+  | 'dance_classes_page';
 
 export type EnquiryIntent = {
   purpose: EnquiryPurpose;
   program?: TrialProgram | null;
   topic?: string;
+  workshopId?: string;
 };
 
 export const TRIAL_PROGRAMS: Array<{ id: TrialProgram; label: string; short: string }> = [
@@ -134,6 +144,28 @@ export function programFromLabel(key?: string, title?: string): TrialProgram | n
   return null;
 }
 
+export function enquirySourceForIntent(
+  intent: EnquiryIntent,
+  serviceLabel?: string,
+): EnquirySource {
+  if (intent.purpose === 'workshop') return 'workshop';
+
+  const reference = [intent.program, serviceLabel, intent.topic]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  if (/wedding|sangeet/.test(reference)) return 'wedding_page';
+  if (/custom.{0,20}choreo|choreo.{0,20}custom/.test(reference)) {
+    return 'custom_choreography_page';
+  }
+  if (/fitness|zumba|hiit|yoga|wellness|pcod|pcos|thyroid|post[- ]pregnan/.test(reference)) {
+    return 'fitness_page';
+  }
+  if (/dance|class/.test(reference)) return 'dance_classes_page';
+  return intent.purpose === 'trial' || intent.purpose === 'service' ? 'program' : 'contact_form';
+}
+
 export function isContactHref(href: string, label = ''): boolean {
   const name = label.toLowerCase().trim();
   if (name.includes('term') || name.includes('privacy') || name.includes('policy')) return false;
@@ -176,6 +208,20 @@ export function enquiryCopy(intent: EnquiryIntent): EnquiryCopy {
       successText: 'Our team will reach you on WhatsApp shortly.',
       purposeLabel: 'Free trial',
       subject: subject || 'a free trial class',
+    };
+  }
+
+  if (intent.purpose === 'workshop') {
+    return {
+      eyebrow: 'Workshop registration',
+      lines: ['Save your', 'workshop', 'spot'],
+      blurb: `Share your details to enquire about ${subject || 'this workshop'}. Our team will contact you shortly.`,
+      hint: subject ? `Workshop: ${subject}.` : '',
+      button: 'Send workshop enquiry',
+      successTitle: 'Enquiry received.',
+      successText: 'Our team will contact you about this workshop shortly.',
+      purposeLabel: 'Workshop registration',
+      subject: subject || 'GDP workshop',
     };
   }
 

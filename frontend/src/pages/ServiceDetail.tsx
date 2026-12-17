@@ -3,7 +3,6 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import Layout from "../components/layout/Layout";
 import SEO from "../components/SEO";
-import { ServiceDetailIcon } from "../components/services/ServiceDetailIcons";
 import { useSiteData } from "../contexts/SiteDataContext";
 import { useEnquiryPopup } from "../contexts/EnquiryPopupContext";
 import { programFromLabel } from "../lib/trialEnquiry";
@@ -173,7 +172,21 @@ const ServiceDetail: React.FC = () => {
                       : service.title}
                   </h1>
                 </div>
-                <p className="svcd-subtitle">{service.tagline}</p>
+                {service.tagline ? <p className="svcd-subtitle">{service.tagline}</p> : null}
+                {service.description && (
+                  <p
+                    className="svcd-hero-desc"
+                    style={{
+                      color: 'rgba(255, 255, 255, 0.78)',
+                      fontSize: '15px',
+                      lineHeight: 1.6,
+                      margin: '0 0 18px',
+                      maxWidth: '560px',
+                    }}
+                  >
+                    {service.description}
+                  </p>
+                )}
                 {service.title.toLowerCase().includes('fitness') && (
                   <div
                     className="svcd-fitness-badges"
@@ -426,40 +439,6 @@ const ServiceDetail: React.FC = () => {
             </div>
           </section>
         ) : null}
-
-        <section className="svcd-overview-section section-padding">
-          <div className="container">
-            <div className="svcd-overview-grid">
-              <div className="svcd-desc-col">
-                <span className="svcd-section-badge">ABOUT THIS PROGRAM</span>
-                <h2 className="svcd-section-title">
-                  Why Choose <span className="svcd-accent-text">{service.title}</span>
-                </h2>
-                <p className="svcd-desc-text">{service.description}</p>
-              </div>
-
-              <div className="svcd-bento-grid">
-                {(service.whyUs || []).map((feat, i) => (
-                  <motion.div
-                    key={`${feat.title}-${i}`}
-                    className="svcd-bento-card"
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: i * 0.08 }}
-                  >
-                    <div className="svcd-bento-card-glow" />
-                    <div className="svcd-bento-icon">
-                      <ServiceDetailIcon iconKey={feat.iconKey} />
-                    </div>
-                    <h4>{feat.title}</h4>
-                    <p>{feat.description}</p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
 
         {service.processSteps && service.processSteps.length > 0 && (
           <ServiceProcessTimeline

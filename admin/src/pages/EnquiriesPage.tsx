@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock3,
   Inbox,
+  Download,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
@@ -51,11 +52,25 @@ const STATUS_OPTIONS: Array<{ value: string; label: string }> = [
 
 const SOURCE_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'all', label: 'All sources' },
-  { value: 'general', label: 'General' },
-  { value: 'program', label: 'Program' },
-  { value: 'workshop', label: 'Workshop' },
-  { value: 'contact_form', label: 'Contact form' },
+  { value: 'wedding_page', label: 'Wedding Page' },
+  { value: 'fitness_page', label: 'Fitness Page' },
+  { value: 'custom_choreography_page', label: 'Custom Choreography' },
+  { value: 'dance_classes_page', label: 'Dance Classes Page' },
+  { value: 'contact_form', label: 'Contact form (legacy)' },
 ];
+
+const SOURCE_LABELS: Record<ApiEnquiry['source'], string> = {
+  program: 'Program',
+  workshop: 'Workshop',
+  contact_form: 'Contact form',
+  general: 'General',
+  wedding_page: 'Wedding Page',
+  fitness_page: 'Fitness Page',
+  custom_choreography_page: 'Custom Choreography',
+  dance_classes_page: 'Dance Classes Page',
+};
+
+const getSourceLabel = (source: ApiEnquiry['source']) => SOURCE_LABELS[source];
 
 const getProgramLabel = (value: ApiEnquiry['programId']) => {
   if (!value) return null;
@@ -64,6 +79,20 @@ const getProgramLabel = (value: ApiEnquiry['programId']) => {
   if (typeof name === 'string') return name;
   if (name && typeof name === 'object' && 'en' in name) return String(name.en || '');
   return null;
+};
+
+const getClassMode = (enquiry: Pick<ApiEnquiry, 'classMode' | 'message'>) => {
+  if (enquiry.classMode) {
+    return enquiry.classMode === 'online' ? 'Online' : 'Offline';
+  }
+  const legacyMode = enquiry.message.match(/\bMode:\s*(online|offline)\b/i)?.[1];
+  return legacyMode ? `${legacyMode[0].toUpperCase()}${legacyMode.slice(1).toLowerCase()}` : '';
+};
+
+const csvCell = (value: unknown) => {
+  const text = value == null ? '' : String(value);
+  const safeText = /^\s*[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${safeText.replace(/"/g, '""')}"`;
 };
 
 const getUserLabel = (
@@ -117,7 +146,11 @@ const StatCard = ({
   </Card>
 );
 
-const EnquiriesPage = () => {
+const EnquiriesPage = ({
+  fixedSource,
+}: {
+  fixedSource?: ApiEnquiry['source'];
+}) => {
   const { can, currentRole } = useRole();
   const { toast } = useToast();
 
@@ -138,9 +171,11 @@ const EnquiriesPage = () => {
 
   const [statusFilter, setStatusFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
+  const [classModeFilter, setClassModeFilter] = useState('all');
   const [assigneeFilter, setAssigneeFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   const staffOptions = useMemo(
     () =>
@@ -161,7 +196,9 @@ const EnquiriesPage = () => {
       };
 
       if (statusFilter !== 'all') params.status = statusFilter;
-      if (sourceFilter !== 'all') params.source = sourceFilter;
+      if (fixedSource) params.source = fixedSource;
+      else if (sourceFilter !== 'all') params.source = sourceFilter;
+      if (!fixedSource && classModeFilter !== 'all') params.classMode = classModeFilter;
       if (search.trim()) params.search = search.trim();
 
       if (canAssign) {
@@ -192,7 +229,16 @@ const EnquiriesPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [assigneeFilter, canAssign, search, sourceFilter, statusFilter, toast]);
+  }, [
+    assigneeFilter,
+    canAssign,
+    classModeFilter,
+    fixedSource,
+    search,
+    sourceFilter,
+    statusFilter,
+    toast,
+  ]);
 
   const loadStaff = useCallback(async () => {
     if (!canAssign) return;
@@ -217,6 +263,88 @@ const EnquiriesPage = () => {
   }, [selectedEnquiry?._id, selectedEnquiry?.notes]);
 
   const applySearch = () => setSearch(searchInput.trim());
+
+  const exportEnquiries = async () => {
+    setExporting(true);
+    try {
+      const params: Parameters<typeof EnquiriesAPI.list>[0] = { limit: 200 };
+      if (statusFilter !== 'all') params.status = statusFilter;
+      if (fixedSource) params.source = fixedSource;
+      else if (sourceFilter !== 'all') params.source = sourceFilter;
+      if (!fixedSource && classModeFilter !== 'all') params.classMode = classModeFilter;
+      if (search.trim()) params.search = search.trim();
+
+      if (canAssign) {
+        if (assigneeFilter === 'unassigned') params.unassigned = true;
+        else if (assigneeFilter === 'mine') params.mine = true;
+        else if (assigneeFilter !== 'all') params.assignedTo = assigneeFilter;
+      }
+
+      const firstPage = await EnquiriesAPI.list({ ...params, page: 1 });
+      const allEnquiries = [...firstPage.enquiries];
+      for (let page = 2; page <= firstPage.pages; page += 1) {
+        const pageData = await EnquiriesAPI.list({ ...params, page });
+        allEnquiries.push(...pageData.enquiries);
+      }
+
+      const rows = [
+        [
+          'Name',
+          'Email',
+          'Phone',
+          'Subject',
+          'Source',
+          'Class format',
+          'Status',
+          'Message',
+          'Workshop',
+          'Program',
+          'POC (Point of contact)',
+          'Created at',
+          'Notes',
+        ],
+        ...allEnquiries.map((enquiry) => [
+          enquiry.name,
+          enquiry.email,
+          enquiry.phone,
+          enquiry.subject,
+          getSourceLabel(enquiry.source),
+          getClassMode(enquiry),
+          enquiry.status,
+          enquiry.message,
+          getProgramLabel(enquiry.workshopId),
+          getProgramLabel(enquiry.programId),
+          getUserLabel(enquiry.assignedTo),
+          enquiry.createdAt ? new Date(enquiry.createdAt).toLocaleString() : '',
+          enquiry.notes,
+        ]),
+      ];
+      const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}`;
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `${fixedSource === 'workshop' ? 'workshop-' : ''}enquiries-${new Date()
+        .toISOString()
+        .slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      toast({
+        title: 'Enquiries exported',
+        description: `${allEnquiries.length} records downloaded as a spreadsheet-friendly CSV.`,
+      });
+    } catch (err: unknown) {
+      toast({
+        title: 'Export failed',
+        description: err instanceof Error ? err.message : 'Could not export enquiries.',
+        variant: 'destructive',
+      });
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const persistUpdate = async (
     id: string,
@@ -299,9 +427,13 @@ const EnquiriesPage = () => {
       <div className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Enquiries</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">
+              {fixedSource === 'workshop' ? 'Workshop Enquiries' : 'Enquiries'}
+            </h1>
             <p className="text-muted-foreground">
-              {canAssign
+              {fixedSource === 'workshop'
+                ? 'Review and manage enquiries submitted for workshops.'
+                : canAssign
                 ? 'Assign enquiries to team members, track ownership, and close with clear accountability.'
                 : 'Your assigned enquiry queue — update status and notes for enquiries assigned to you.'}
             </p>
@@ -312,7 +444,7 @@ const EnquiriesPage = () => {
           </Button>
         </div>
 
-        {stats ? (
+        {!fixedSource && stats ? (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <StatCard label="Total" value={stats.total} icon={Inbox} />
             <StatCard label="New" value={stats.newEnquiries} icon={MessageSquare} />
@@ -366,21 +498,23 @@ const EnquiriesPage = () => {
               </Select>
             </div>
 
-            <div className="space-y-1.5">
-              <Label>Source</Label>
-              <Select value={sourceFilter} onValueChange={setSourceFilter}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SOURCE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {!fixedSource ? (
+              <div className="space-y-1.5">
+                <Label>POC (Point of contact)</Label>
+                <Select value={sourceFilter} onValueChange={setSourceFilter}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SOURCE_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
 
             {canAssign ? (
               <div className="space-y-1.5 lg:col-span-2">
@@ -402,6 +536,35 @@ const EnquiriesPage = () => {
                 </Select>
               </div>
             ) : null}
+
+            {!fixedSource ? (
+              <div className="space-y-1.5">
+                <Label>Class format</Label>
+                <Select value={classModeFilter} onValueChange={setClassModeFilter}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All class formats</SelectItem>
+                    <SelectItem value="online">Online classes</SelectItem>
+                    <SelectItem value="offline">Offline classes</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
+
+            <div className="flex items-end justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full gap-2"
+                onClick={exportEnquiries}
+                disabled={exporting}
+              >
+                <Download className="h-4 w-4" />
+                {exporting ? 'Preparing export…' : 'Export CSV'}
+              </Button>
+            </div>
           </div>
         </Card>
 
@@ -413,8 +576,9 @@ const EnquiriesPage = () => {
                   <TableRow className="border-border hover:bg-transparent">
                     <TableHead>Visitor</TableHead>
                     <TableHead>Source</TableHead>
+                    <TableHead>Class format</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Assigned to</TableHead>
+                    <TableHead>POC</TableHead>
                     <TableHead>Closed by</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -423,13 +587,13 @@ const EnquiriesPage = () => {
                 <TableBody>
                   {loading ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                      <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
                         Loading enquiries...
                       </TableCell>
                     </TableRow>
                   ) : enquiries.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                      <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
                         No enquiries match these filters.
                       </TableCell>
                     </TableRow>
@@ -456,8 +620,11 @@ const EnquiriesPage = () => {
                           </TableCell>
                           <TableCell>
                             <Badge variant="outline" className="capitalize">
-                              {enquiry.source.replace(/_/g, ' ')}
+                              {getSourceLabel(enquiry.source)}
                             </Badge>
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                            {getClassMode(enquiry) || '-'}
                           </TableCell>
                           <TableCell>
                             <Badge variant="outline" className={`capitalize ${statusBadgeClass(enquiry.status)}`}>
@@ -526,13 +693,14 @@ const EnquiriesPage = () => {
                     </p>
                   </div>
                   <Badge variant="outline" className="capitalize">
-                    {selectedEnquiry.source.replace(/_/g, ' ')}
+                    {getSourceLabel(selectedEnquiry.source)}
                   </Badge>
                 </div>
 
                 <DetailRow label="Email" value={selectedEnquiry.email} />
                 <DetailRow label="Phone" value={selectedEnquiry.phone} />
                 <DetailRow label="Subject" value={selectedEnquiry.subject} />
+                <DetailRow label="Class format" value={getClassMode(selectedEnquiry)} />
                 <DetailRow
                   label="WhatsApp Consent"
                   value={selectedEnquiry.whatsappConsent ? 'Yes' : 'No'}
@@ -550,7 +718,7 @@ const EnquiriesPage = () => {
                 </div>
 
                 <DetailRow
-                  label="Assigned to"
+                  label="Point of contact (POC)"
                   value={
                     getUserLabel(selectedEnquiry.assignedTo) || (
                       <span className="text-amber-600">Unassigned</span>
@@ -579,7 +747,7 @@ const EnquiriesPage = () => {
 
                 <PermissionGate permission="enquiries.assign">
                   <div className="space-y-2">
-                    <Label>Assign to team member</Label>
+                    <Label>Set point of contact</Label>
                     <Select
                       value={selectedAssigneeId}
                       onValueChange={(value) => handleAssign(selectedEnquiry._id, value)}

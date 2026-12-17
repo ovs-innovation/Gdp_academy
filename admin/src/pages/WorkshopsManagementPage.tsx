@@ -4,7 +4,7 @@ import { AdminLayout } from '@/components/layout/AdminLayout';
 import { PermissionGate } from '@/components/PermissionGate';
 import { Button } from '@/components/ui/button';
 import { Plus, Download, Filter } from 'lucide-react';
-import { ProgramsAPI, type ApiProgram, DanceStylesAPI, type ApiDanceStyle, ZoomAPI } from '@/lib/api';
+import { ProgramsAPI, type ApiProgram, ZoomAPI } from '@/lib/api';
 import { getLanguageValue, normalizeLanguageValue } from '@/lib/languageHelper';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -62,9 +62,7 @@ const generateSlugPreview = (text: string): string => {
 
 const WorkshopsManagementPage = () => {
   const [workshops, setWorkshops] = useState<ApiProgram[]>([]);
-  const [categories, setCategories] = useState<ApiDanceStyle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editWorkshop, setEditWorkshop] = useState<ApiProgram | null>(null);
   const { currentRole } = useRole();
@@ -111,21 +109,8 @@ const WorkshopsManagementPage = () => {
     }
   };
 
-  const loadCategories = async () => {
-    setCategoriesLoading(true);
-    try {
-      const data = await DanceStylesAPI.list('active');
-      setCategories(data.categories || []);
-    } catch (err: any) {
-      console.error('Failed to load categories:', err);
-    } finally {
-      setCategoriesLoading(false);
-    }
-  };
-
   useEffect(() => {
     loadWorkshops();
-    loadCategories();
   }, []);
 
   const handleOpenDialog = (workshop?: ApiProgram) => {
@@ -341,7 +326,6 @@ const WorkshopsManagementPage = () => {
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
                 <TableHead className="text-muted-foreground">Workshop</TableHead>
-                <TableHead className="text-muted-foreground">Dance Style</TableHead>
                 <TableHead className="text-muted-foreground">Status</TableHead>
                 <TableHead className="text-muted-foreground">Created</TableHead>
                 <TableHead className="text-muted-foreground text-right">Actions</TableHead>
@@ -361,7 +345,6 @@ const WorkshopsManagementPage = () => {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                       <TableCell><Skeleton className="h-4 w-16" /></TableCell>
                       <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                       <TableCell><Skeleton className="h-4 w-16" /></TableCell>
@@ -371,7 +354,7 @@ const WorkshopsManagementPage = () => {
               )}
               {!loading && workshops.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center text-muted-foreground">
+                  <TableCell colSpan={4} className="text-center text-muted-foreground">
                     No workshops found
                   </TableCell>
                 </TableRow>
@@ -400,13 +383,6 @@ const WorkshopsManagementPage = () => {
                           )}
                         </div>
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      {workshop.category ? (
-                        <Badge variant="outline">{workshop.category}</Badge>
-                      ) : (
-                        <span className="text-muted-foreground">-</span>
-                      )}
                     </TableCell>
                     <TableCell>
                       <Badge
@@ -499,28 +475,6 @@ const WorkshopsManagementPage = () => {
                 placeholder="Workshop details..."
                 rows={3}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="category">Dance Style</Label>
-              <Select
-                value={formData.category}
-                onValueChange={(value) => setFormData({ ...formData, category: value })}
-                disabled={categoriesLoading}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a Dance Style..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map((cat) => {
-                    const catName = getLanguageValue(cat.name);
-                    return (
-                      <SelectItem key={cat._id} value={catName}>
-                        {catName}
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">

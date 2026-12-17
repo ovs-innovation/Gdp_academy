@@ -6,126 +6,134 @@ import { useEnquiryPopup } from '../../../contexts/EnquiryPopupContext';
 import ResponsiveImage from '../../common/ResponsiveImage';
 
 interface HeroProps {
-  settings?: SiteSettings | null;
-  homeContent?: any;
-  /** When false, show skeletons — never flash hardcoded copy then CMS text. */
-  contentReady?: boolean;
+    settings?: SiteSettings | null;
+    homeContent?: any;
+    /** When false, show skeletons — never flash hardcoded copy then CMS text. */
+    contentReady?: boolean;
 }
 
 const FALLBACK_SUBTITLE =
-  'Premium Kathak, Contemporary, and Bollywood dance classes tailored for students worldwide. Discover rhythm, precision, and passion under expert guidance.';
+    'Premium Kathak, Contemporary, and Bollywood dance classes tailored for students worldwide. Discover rhythm, precision, and passion under expert guidance.';
 
 const DEFAULT_HERO_VIDEOS = ['/hero.mp4', '/services.mp4', '/services4.mp4', '/service3.mp4'];
 
 const DEFAULT_GRID_ITEMS: Array<{ type: 'video' | 'image'; src: string }> = [
-  { type: 'video', src: '/hero.mp4' },
-  { type: 'image', src: '/svc-stage.png' },
-  { type: 'video', src: '/services4.mp4' },
-  { type: 'image', src: '/svc-wedding.jpg' },
-  { type: 'video', src: '/service3.mp4' },
-  { type: 'image', src: '/svc-hiphop.png' },
-  { type: 'video', src: '/services.mp4' },
-  { type: 'image', src: '/laptop.png' },
-  { type: 'video', src: '/hero.mp4' },
+    { type: 'video', src: '/hero.mp4' },
+    { type: 'image', src: '/svc-stage.png' },
+    { type: 'video', src: '/services4.mp4' },
+    { type: 'image', src: '/svc-wedding.jpg' },
+    { type: 'video', src: '/service3.mp4' },
+    { type: 'image', src: '/svc-hiphop.png' },
+    { type: 'video', src: '/services.mp4' },
+    { type: 'image', src: '/laptop.png' },
+    { type: 'video', src: '/hero.mp4' },
 ];
 
 const HERO_VIDEO_FILL: React.CSSProperties = { position: 'absolute', inset: 0 };
 
 type HeroVideoProps = {
-  src: string;
-  style?: React.CSSProperties;
+    src: string;
+    style?: React.CSSProperties;
 };
 
 /** One mounted clip. Unmount pauses and drops the media buffer. */
 const HeroVideo = React.memo(function HeroVideo({ src, style }: HeroVideoProps) {
-  const ref = useRef<HTMLVideoElement>(null);
+    const ref = useRef<HTMLVideoElement>(null);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.muted = true;
-    if (el.getAttribute('src') !== src) el.src = src;
-    el.play().catch(() => {});
-    return () => {
-      el.pause();
-    };
-  }, [src]);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        el.muted = true;
+        if (el.getAttribute('src') !== src) el.src = src;
+        el.play().catch(() => { });
+        return () => {
+            el.pause();
+        };
+    }, [src]);
 
-  return (
-    <video
-      ref={ref}
-      src={src}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      style={style}
-    />
-  );
+    return (
+        <video
+            ref={ref}
+            src={src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            style={style}
+        />
+    );
 });
 
 const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, contentReady = true }) => {
-  const { openEnquiry } = useEnquiryPopup();
+    const { openEnquiry } = useEnquiryPopup();
     const uniqueVideos = useMemo(() => {
-      const list = homeContent?.heroVideos;
-      if (contentReady && Array.isArray(list) && list.length > 0) {
-        const resolved = list
-          .map((v: { url?: string } | string) => resolvePublicMediaUrl(typeof v === 'string' ? v : v?.url))
-          .filter(Boolean);
-        if (resolved.length > 0) return resolved;
-      }
-      return DEFAULT_HERO_VIDEOS;
+        const list = homeContent?.heroVideos;
+        if (contentReady && Array.isArray(list) && list.length > 0) {
+            const resolved = list
+                .map((v: { url?: string } | string) => resolvePublicMediaUrl(typeof v === 'string' ? v : v?.url))
+                .filter(Boolean);
+            if (resolved.length > 0) return resolved;
+        }
+        return DEFAULT_HERO_VIDEOS;
     }, [contentReady, homeContent]);
 
     const gridItems = useMemo(() => {
-      if (!contentReady) return DEFAULT_GRID_ITEMS;
-      const cmsGrid = homeContent?.heroGridItems;
-      if (Array.isArray(cmsGrid) && cmsGrid.length > 0) {
-        return cmsGrid
-          .filter((item: { url?: string; src?: string }) => (item.url || item.src || '').trim())
-          .map((item: { type?: string; url?: string; src?: string }) => ({
-            type: item.type === 'image' ? 'image' as const : 'video' as const,
-            src: resolvePublicMediaUrl(item.url || item.src || ''),
-          }));
-      }
-      if (Array.isArray(homeContent?.heroVideos) && homeContent.heroVideos.length > 0) {
-        return [
-          { type: 'video' as const, src: uniqueVideos[0] || '/hero.mp4' },
-          { type: 'image' as const, src: '/svc-stage.png' },
-          { type: 'video' as const, src: uniqueVideos[1] || uniqueVideos[0] || '/services4.mp4' },
-          { type: 'image' as const, src: '/svc-wedding.jpg' },
-          { type: 'video' as const, src: uniqueVideos[2] || uniqueVideos[0] || '/service3.mp4' },
-          { type: 'image' as const, src: '/svc-hiphop.png' },
-          { type: 'video' as const, src: uniqueVideos[3] || uniqueVideos[0] || '/services.mp4' },
-          { type: 'image' as const, src: '/laptop.png' },
-          { type: 'video' as const, src: uniqueVideos[0] || '/hero.mp4' },
-        ];
-      }
-      return DEFAULT_GRID_ITEMS;
+        if (!contentReady) return DEFAULT_GRID_ITEMS;
+        const cmsGrid = homeContent?.heroGridItems;
+        if (Array.isArray(cmsGrid) && cmsGrid.length > 0) {
+            return cmsGrid
+                .filter((item: { url?: string; src?: string }) => (item.url || item.src || '').trim())
+                .map((item: { type?: string; url?: string; src?: string }) => {
+                    const rawUrl = (item.url || item.src || '').trim();
+                    const isVideoUrl = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(rawUrl);
+                    const resolvedType =
+                        item.type === 'image'
+                            ? ('image' as const)
+                            : item.type === 'video'
+                                ? ('video' as const)
+                                : isVideoUrl
+                                    ? ('video' as const)
+                                    : ('image' as const);
+                    return {
+                        type: resolvedType,
+                        src: resolvePublicMediaUrl(rawUrl),
+                    };
+                });
+        }
+        if (Array.isArray(homeContent?.heroVideos) && homeContent.heroVideos.length > 0) {
+            return [
+                { type: 'video' as const, src: uniqueVideos[0] || '/hero.mp4' },
+                { type: 'image' as const, src: '/svc-stage.png' },
+                { type: 'video' as const, src: uniqueVideos[1] || uniqueVideos[0] || '/services4.mp4' },
+                { type: 'image' as const, src: '/svc-wedding.jpg' },
+                { type: 'video' as const, src: uniqueVideos[2] || uniqueVideos[0] || '/service3.mp4' },
+                { type: 'image' as const, src: '/svc-hiphop.png' },
+                { type: 'video' as const, src: uniqueVideos[3] || uniqueVideos[0] || '/services.mp4' },
+                { type: 'image' as const, src: '/laptop.png' },
+                { type: 'video' as const, src: uniqueVideos[0] || '/hero.mp4' },
+            ];
+        }
+        return DEFAULT_GRID_ITEMS;
     }, [contentReady, homeContent, uniqueVideos]);
 
-    const primaryGridVideoIndex = useMemo(
-      () => gridItems.findIndex((item) => item.type === 'video' && item.src),
-      [gridItems],
-    );
     const [state, setState] = useState(1);
 
     const welcomeLine1 = contentReady
-      ? (homeContent?.heroTitleLine1 || 'Welcome to')
-      : '';
+        ? (homeContent?.heroTitleLine1 || 'Welcome to')
+        : '';
     const welcomeLine2 = contentReady
-      ? (homeContent?.heroTitleLine2 || homeContent?.heroTitleHighlight || 'Garima Dance')
-      : '';
+        ? (homeContent?.heroTitleLine2 || homeContent?.heroTitleHighlight || 'Garima Dance')
+        : '';
     const welcomeLine3 = contentReady
-      ? (homeContent?.heroTitleLine3 || 'Productions')
-      : '';
+        ? (homeContent?.heroTitleLine3 || 'Productions')
+        : '';
     const heroSubtitle = contentReady
-      ? (homeContent?.heroSubtitle || propSettings?.heroSubtitle || FALLBACK_SUBTITLE)
-      : '';
+        ? (homeContent?.heroSubtitle || propSettings?.heroSubtitle || FALLBACK_SUBTITLE)
+        : '';
     const heroBadge = contentReady
-      ? (homeContent?.heroBadgeText || homeContent?.heroBadge || 'Your Destination for Dance, Fitness & Celebrations')
-      : 'Your Destination for Dance, Fitness & Celebrations';
+        ? (homeContent?.heroBadgeText || homeContent?.heroBadge || 'Your Destination for Dance, Fitness & Celebrations')
+        : 'Your Destination for Dance, Fitness & Celebrations';
 
     const [singleIndex, setSingleIndex] = useState(0);
     const [leftIndex, setLeftIndex] = useState(1);
@@ -774,21 +782,21 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
 
                 <div className="hero-intro" aria-busy={!contentReady}>
                     {!contentReady ? (
-                      <div className="hero-text-skel" role="status" aria-label="Loading hero">
-                        <div className="home-skel hero-skel-title" />
-                        <div className="home-skel hero-skel-title-sm" />
-                        <div className="home-skel hero-skel-sub" />
-                        <div className="home-skel hero-skel-sub-2" />
-                      </div>
+                        <div className="hero-text-skel" role="status" aria-label="Loading hero">
+                            <div className="home-skel hero-skel-title" />
+                            <div className="home-skel hero-skel-title-sm" />
+                            <div className="home-skel hero-skel-sub" />
+                            <div className="home-skel hero-skel-sub-2" />
+                        </div>
                     ) : (
-                      <>
-                        <h1 className="hero-welcome-title">
-                            {welcomeLine1}<br />
-                            <span className="highlight-line">{welcomeLine2}</span><br />
-                            {welcomeLine3}
-                        </h1>
-                        <p className="hero-welcome-subtext">{heroSubtitle}</p>
-                      </>
+                        <>
+                            <h1 className="hero-welcome-title">
+                                {welcomeLine1}<br />
+                                <span className="highlight-line">{welcomeLine2}</span><br />
+                                {welcomeLine3}
+                            </h1>
+                            <p className="hero-welcome-subtext">{heroSubtitle}</p>
+                        </>
                     )}
                 </div>
 
@@ -805,7 +813,7 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                     </button>
                     <a href="#services" onClick={handleScrollTo('services')} className="hero-btn-secondary">
                         <svg className="btn-icon" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
                         </svg>
                         Explore Services
                     </a>
@@ -816,7 +824,7 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                         <div className="left-video-area">
                             <AnimatePresence initial={false}>
                                 {state === 1 && (
-                                    <motion.div 
+                                    <motion.div
                                         key="state-1"
                                         className="state-container grid-3x3"
                                         initial={{ opacity: 0 }}
@@ -827,10 +835,10 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                                     >
                                         {gridItems.map((item, i) => {
                                             if (item.type === 'video') {
-                                                if (!contentReady || i !== primaryGridVideoIndex || !item.src) {
+                                                if (!contentReady || !item.src) {
                                                     return <div key={`grid-${i}`} />;
                                                 }
-                                                return <HeroVideo key={`grid-${item.src}`} src={item.src} />;
+                                                return <HeroVideo key={`grid-${i}-${item.src}`} src={item.src} />;
                                             }
                                             return (
                                                 <ResponsiveImage key={`grid-${i}`} src={item.src} alt={`collage-${i}`} fill style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -840,7 +848,7 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                                 )}
 
                                 {state === 2 && (
-                                    <motion.div 
+                                    <motion.div
                                         key="state-2"
                                         className="state-container"
                                         initial={{ opacity: 0, scale: 0.5 }}
@@ -860,7 +868,7 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                                 )}
 
                                 {state === 3 && (
-                                    <motion.div 
+                                    <motion.div
                                         key="state-3"
                                         className="state-container split-2x1"
                                         initial={{ opacity: 0 }}
@@ -878,7 +886,7 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                                                 />
                                             )}
                                         </div>
-                                        
+
                                         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
                                             {activeRight && (
                                                 <HeroVideo
@@ -906,25 +914,25 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                             <div className="stat-purple-icon">
                                 {idx === 0 ? (
                                     <svg fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M12 .587l3.668 7.431 8.2 1.192-5.934 5.787 1.4 8.168L12 18.896l-7.334 3.857 1.4-8.168L.132 9.21l8.2-1.192L12 .587z"/>
+                                        <path d="M12 .587l3.668 7.431 8.2 1.192-5.934 5.787 1.4 8.168L12 18.896l-7.334 3.857 1.4-8.168L.132 9.21l8.2-1.192L12 .587z" />
                                     </svg>
                                 ) : idx === 1 ? (
                                     <svg fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <line x1="2" y1="12" x2="22" y2="12"/>
-                                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="2" y1="12" x2="22" y2="12" />
+                                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                                     </svg>
                                 ) : idx === 2 ? (
                                     <svg fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                                        <circle cx="9" cy="7" r="4"/>
-                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                                     </svg>
                                 ) : (
                                     <svg fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
-                                        <circle cx="12" cy="8" r="7"/>
-                                        <polyline points="8.21,13.89 7,23 12,20 17,23 15.79,13.88"/>
+                                        <circle cx="12" cy="8" r="7" />
+                                        <polyline points="8.21,13.89 7,23 12,20 17,23 15.79,13.88" />
                                     </svg>
                                 )}
                             </div>
@@ -974,7 +982,7 @@ const Hero: React.FC<HeroProps> = ({ settings: propSettings, homeContent, conten
                 <div className="demo-video-modal-overlay" onClick={() => setShowDemoModal(false)}>
                     <div className="demo-video-modal-container" onClick={(e) => e.stopPropagation()}>
                         <button className="demo-video-modal-close" onClick={() => setShowDemoModal(false)}>×</button>
-                        <iframe 
+                        <iframe
                             className="demo-iframe"
                             src={`https://www.youtube.com/embed/${heroYoutubeId}?autoplay=1`}
                             title="Demo Class Video"
