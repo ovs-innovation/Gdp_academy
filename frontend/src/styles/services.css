@@ -2952,9 +2952,31 @@
 }
 
 @media (max-width: 900px) {
+  .svcd-hero-showcase {
+    order: 2 !important;
+  }
+
   .svcd-fitness-badges {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    order: 2;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+    order: 3 !important;
+  }
+
+  .svcd-fitness-badges > div {
+    padding: 8px 6px !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
+  }
+
+  .svcd-fitness-badges > div > div {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 8px !important;
+  }
+
+  .svcd-fitness-badges > div > span {
+    font-size: 11px !important;
   }
 
   .svcd-showcase-frame--video {
