@@ -351,7 +351,6 @@ export function cmsContentToServiceDetail(cms: CMSContent): ServiceDetailData {
     gallery: resolveGallery(cms, image),
     youtubeId: extractYoutubeVideoId(c.youtubeId || "") || c.youtubeId,
     heroBadge: c.heroBadge,
-    theme: c.theme as ServiceThemeId | undefined,
     fitnessHeroVideo: c.fitnessHeroVideo
       ? resolvePublicMediaUrl(c.fitnessHeroVideo) || c.fitnessHeroVideo
       : undefined,

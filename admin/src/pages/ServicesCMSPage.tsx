@@ -58,10 +58,8 @@ const ServicesCMSPage = () => {
   const [tagline, setTagline] = useState("");
   const [features, setFeatures] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [galleryUrl, setGalleryUrl] = useState("");
   const [youtubeId, setYoutubeId] = useState("");
   const [heroBadge, setHeroBadge] = useState("");
-  const [theme, setTheme] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [fitnessHeroVideo, setFitnessHeroVideo] = useState("");
   const [fitnessHeroPoster, setFitnessHeroPoster] = useState("");
@@ -142,10 +140,8 @@ const ServicesCMSPage = () => {
     setTagline("");
     setFeatures("");
     setImageUrl("");
-    setGalleryUrl("");
     setYoutubeId("");
     setHeroBadge("");
-    setTheme("");
     setIsActive(true);
     setFitnessHeroVideo("");
     setFitnessHeroPoster("");
@@ -210,10 +206,8 @@ const ServicesCMSPage = () => {
     setTagline(c.tagline || "");
     setFeatures(Array.isArray(c.features) ? c.features.join("\n") : "");
     setImageUrl(svc.images?.[0]?.url || "");
-    setGalleryUrl(svc.images?.[1]?.url || "");
     setYoutubeId(toYoutubeWatchUrl(c.youtubeId || "") || c.youtubeId || "");
     setHeroBadge(c.heroBadge || "");
-    setTheme(c.theme || "");
     setIsActive(svc.isActive);
     setFitnessHeroVideo(c.fitnessHeroVideo || "");
     setFitnessHeroPoster(c.fitnessHeroPoster || "");
@@ -343,7 +337,6 @@ const ServicesCMSPage = () => {
       content: {
         tagline: tagline.trim(),
         heroBadge: heroBadge.trim() || undefined,
-        theme: theme || undefined,
         features: features
           .split(/[\n,]/)
           .map((f) => f.trim())
@@ -411,10 +404,7 @@ const ServicesCMSPage = () => {
         finalCtaTitle: finalCtaTitle.trim(),
         finalCtaButton: finalCtaButton.trim(),
       },
-      images: [
-        ...(imageUrl ? [{ url: imageUrl.trim(), alt: title, order: 0 }] : []),
-        ...(galleryUrl ? [{ url: galleryUrl.trim(), alt: `${title} gallery`, order: 1 }] : []),
-      ],
+      images: imageUrl ? [{ url: imageUrl.trim(), alt: title, order: 0 }] : [],
       isActive,
     };
 
@@ -750,26 +740,16 @@ const ServicesCMSPage = () => {
                     </p>
                   </div>
 
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <MediaUrlField
-                        label="Hero / Main Service Image"
-                        hint="Displayed on the service detail hero and homepage service cards"
-                        value={imageUrl}
-                        onChange={setImageUrl}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <MediaUrlField
-                        label="Gallery Strip Image (Optional)"
-                        hint="Second highlight image shown on the service page"
-                        value={galleryUrl}
-                        onChange={setGalleryUrl}
-                      />
-                    </div>
+                  <div className="max-w-2xl">
+                    <MediaUrlField
+                      label="Hero / Main Service Image"
+                      hint="Displayed on the service detail hero and homepage service cards"
+                      value={imageUrl}
+                      onChange={setImageUrl}
+                    />
                   </div>
 
-                  <div className="grid gap-4 md:grid-cols-2">
+                  <div className="max-w-2xl">
                     <YoutubeUrlField
                       label="Hero YouTube Video (Optional)"
                       hint="Paste full YouTube watch link (e.g. https://youtube.com/watch?v=...)"
@@ -777,24 +757,6 @@ const ServicesCMSPage = () => {
                       value={youtubeId}
                       onChange={setYoutubeId}
                     />
-
-                    <div className="space-y-2">
-                      <Label htmlFor="theme">Accent Theme Color</Label>
-                      <select
-                        id="theme"
-                        value={theme}
-                        onChange={(e) => setTheme(e.target.value)}
-                        className="w-full rounded-md border border-input bg-muted/50 p-2.5 text-foreground text-sm"
-                      >
-                        <option value="">Auto (derived from category)</option>
-                        <option value="wedding">Wedding (Warm Orange #FF6A00)</option>
-                        <option value="online">Online Dance (Purple #634BFA)</option>
-                        <option value="recorded">Pre-Recorded (Cyan #1EFFE4)</option>
-                        <option value="wellness">Wellness (Green #10B981)</option>
-                        <option value="fitness">Fitness (Red #EF4444)</option>
-                        <option value="dance">Dance Studio (Default)</option>
-                      </select>
-                    </div>
                   </div>
 
                   <div className="space-y-2 max-w-xs">

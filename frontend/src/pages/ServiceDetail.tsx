@@ -129,11 +129,6 @@ const ServiceDetail: React.FC = () => {
       ? service.fitnessHeroTitleLines.filter((line) => line.trim())
       : ["MOVE.", "SWEAT.", "TRANSFORM."];
 
-  const gallery =
-    service.gallery && service.gallery.length > 1
-      ? service.gallery.filter((url) => url !== service.image)
-      : [];
-
   const openServiceEnquiry = (purpose: "trial" | "service" = "service") => {
     openEnquiry({
       purpose,
@@ -568,20 +563,6 @@ const ServiceDetail: React.FC = () => {
           whatsappNumber={settings?.whatsappNumber || "7838416907"}
           items={service.classSchedule || []}
         />
-
-        {gallery.length > 0 ? (
-          <section className="svcd-gallery-strip">
-            <div className="container">
-              <div className="svcd-gallery-grid">
-                {gallery.map((url) => (
-                  <div key={url} className="svcd-gallery-item">
-                    <img src={url} alt="" loading="lazy" decoding="async" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        ) : null}
 
         {service.processSteps && service.processSteps.length > 0 && (
           <ServiceProcessTimeline
