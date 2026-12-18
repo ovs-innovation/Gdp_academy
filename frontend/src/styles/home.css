@@ -372,7 +372,7 @@
   align-items: flex-start;
   gap: 28px;
   width: max-content;
-  padding: 4px 4px 12px;
+  padding: 4px 4px 48px;
 }
 
 .service-card-link {
@@ -458,7 +458,11 @@
   height: 56px;
   min-height: 56px;
   max-height: 56px;
-  margin-top: 18px;
+  position: absolute;
+  left: 50%;
+  bottom: -28px;
+  transform: translateX(-50%);
+  z-index: 3;
   padding: 0 14px;
   text-align: left;
   background: #3f31bf;
@@ -1114,8 +1118,8 @@
 
   .services-v2-grid {
     width: 100%;
-    gap: 16px;
-    padding: 4px 16px 12px;
+    gap: 0;
+    padding: 4px 0 16px;
   }
 
   .services-v2-grid > .service-card-link {
@@ -1125,6 +1129,9 @@
 
   .service-card-v2 {
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   .service-card-img {
@@ -1133,13 +1140,20 @@
   }
 
   .service-card-footer {
-    width: fit-content;
-    max-width: 232px;
+    position: static;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    margin-top: 14px;
+    width: max-content;
+    max-width: 250px;
     height: auto;
-    min-height: 52px;
+    min-height: 48px;
     max-height: none;
-    padding: 6px 14px;
+    padding: 8px 16px;
     gap: 8px;
+    justify-content: center;
+    overflow: hidden;
   }
 
   .service-card-icon {
