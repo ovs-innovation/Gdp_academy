@@ -172,7 +172,6 @@ const ServiceDetail: React.FC = () => {
                 loop
                 playsInline
                 preload="metadata"
-                poster={service.fitnessHeroPoster || "/svc-stage.webp"}
                 aria-hidden="true"
                 tabIndex={-1}
               >

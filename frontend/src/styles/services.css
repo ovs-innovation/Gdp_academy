@@ -3012,7 +3012,7 @@
   min-height: 100svh;
   padding: 112px 24px 80px !important;
   border-bottom: 0;
-  background: #08070c url("/svc-stage.webp") center / cover no-repeat;
+  background: #08070c;
 }
 
 .svcd-fitness-hero-video {
