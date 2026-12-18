@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { submitEnquiry } from '../../services/enquiryService';
 import { useSiteData } from '../../contexts/SiteDataContext';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
-import { sanitizeEnquiryField } from '../../utils/enquiryValidation';
+import { sanitizeEnquiryField, validateEnquiryField } from '../../utils/enquiryValidation';
 import {
   DIAL_CODES,
   ENQUIRY_COUNTRIES,
@@ -239,6 +239,7 @@ function validatePhoneNumber(dial: string, rawPhone: string): string | undefined
 const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
   const { appSettings, cmsSettings } = useSiteData();
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [dial, setDial] = useState('+91');
   const [dialSearch, setDialSearch] = useState('');
   const [phone, setPhone] = useState('');
@@ -269,6 +270,7 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
   useEffect(() => {
     if (!intent) return;
     setName('');
+    setEmail('');
     setDial('+91');
     setPhone('');
     setAge('');
@@ -490,6 +492,11 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
     const next: Record<string, string> = {};
     const cleanName = name.trim();
     if (cleanName.length < 2) next.name = 'Enter your full name.';
+    const cleanEmail = email.trim();
+    if (isWorkshop) {
+      const emailError = validateEnquiryField('email', cleanEmail);
+      if (emailError) next.email = emailError;
+    }
     const phoneMessage = validatePhoneNumber(dial, phone);
     if (phoneMessage) next.phone = phoneMessage;
     const cleanAge = age.trim();
@@ -526,33 +533,27 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
       : selectedCourse
         ? `${selectedCourse.label}${courseMode ? ` (${courseMode})` : ''}`
         : programLabel(program);
-    const place = [cleanCity, cleanCountry].filter(Boolean).join(', ');
     const message = isWorkshop
-      ? [
-          `Workshop: ${chosen}.`,
-          `Age: ${cleanAge}.`,
-          `Level: ${level}.`,
-          `WhatsApp: ${dial} ${phone}.`,
-          `Country / state: ${place}.`,
-        ].join(' ')
+      ? `Workshop: ${chosen}.`
       : [
           `${copy.purposeLabel}${intent.topic ? `: ${intent.topic}` : ''}.`,
           chosen ? `Course: ${chosen}.` : '',
           courseMode ? `Mode: ${courseMode}.` : '',
-          `WhatsApp: ${dial} ${phone}.`,
-          `Country / state: ${place}.`,
         ].filter(Boolean).join(' ');
 
     setSending(true);
     try {
       await submitEnquiry({
         name: cleanName,
-        email: '',
+        email: isWorkshop ? cleanEmail : '',
         phone,
         message,
         subject: `${copy.purposeLabel} · ${chosen || intent.topic || 'General'}`,
         whatsappConsent: true,
-        source: enquirySourceForIntent(intent, selectedCourse?.label),
+        source: enquirySourceForIntent(
+          intent,
+          [selectedCourse?.label, chosen].filter(Boolean).join(' '),
+        ),
         workshopId: isWorkshop ? intent.workshopId : undefined,
         classMode: isWorkshop
           ? undefined
@@ -561,6 +562,10 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
             : courseMode === 'Offline'
               ? 'offline'
               : undefined,
+        age: isWorkshop ? Number(cleanAge) : undefined,
+        level: isWorkshop ? level : undefined,
+        country: cleanCountry,
+        state: cleanCity,
       });
       setDone(true);
     } catch (error) {
@@ -675,6 +680,33 @@ const EnquiryPopup: React.FC<Props> = ({ intent, onClose }) => {
                 </span>
                 {errors.name ? <em>{errors.name}</em> : null}
               </label>
+
+              {isWorkshop ? (
+                <label className="enquiry-popup__field">
+                  <span>Email address</span>
+                  <span className={`enquiry-popup__control${errors.email ? ' is-invalid' : ''}`}>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(event) => {
+                        const value = sanitizeEnquiryField('email', event.target.value);
+                        setEmail(value);
+                        if (errors.email && !validateEnquiryField('email', value)) {
+                          setErrors((prev) => {
+                            const updated = { ...prev };
+                            delete updated.email;
+                            return updated;
+                          });
+                        }
+                      }}
+                      placeholder="Enter your email address"
+                      autoComplete="email"
+                      maxLength={100}
+                    />
+                  </span>
+                  {errors.email ? <em>{errors.email}</em> : null}
+                </label>
+              ) : null}
 
               {isWorkshop ? (
                 <div className="enquiry-popup__workshop-fields">

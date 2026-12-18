@@ -21,6 +21,7 @@ import {
   type ApiUser,
 } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -60,7 +61,7 @@ const SOURCE_OPTIONS: Array<{ value: string; label: string }> = [
 ];
 
 const SOURCE_LABELS: Record<ApiEnquiry['source'], string> = {
-  program: 'Program',
+  program: 'Service Page',
   workshop: 'Workshop',
   contact_form: 'Contact form',
   general: 'General',
@@ -71,6 +72,21 @@ const SOURCE_LABELS: Record<ApiEnquiry['source'], string> = {
 };
 
 const getSourceLabel = (source: ApiEnquiry['source']) => SOURCE_LABELS[source];
+
+const getEnquirySourceLabel = (enquiry: ApiEnquiry) => {
+  if (enquiry.source !== 'program') return getSourceLabel(enquiry.source);
+
+  const details = `${enquiry.subject || ''} ${enquiry.message}`.toLowerCase();
+  if (/wedding|sangeet/.test(details)) return SOURCE_LABELS.wedding_page;
+  if (/custom.{0,20}choreo|choreo.{0,20}custom/.test(details)) {
+    return SOURCE_LABELS.custom_choreography_page;
+  }
+  if (/fitness|zumba|hiit|yoga|wellness|pcod|pcos|thyroid|post[- ]pregnan/.test(details)) {
+    return SOURCE_LABELS.fitness_page;
+  }
+  if (/dance|class/.test(details)) return SOURCE_LABELS.dance_classes_page;
+  return getSourceLabel(enquiry.source);
+};
 
 const getProgramLabel = (value: ApiEnquiry['programId']) => {
   if (!value) return null;
@@ -88,6 +104,52 @@ const getClassMode = (enquiry: Pick<ApiEnquiry, 'classMode' | 'message'>) => {
   const legacyMode = enquiry.message.match(/\bMode:\s*(online|offline)\b/i)?.[1];
   return legacyMode ? `${legacyMode[0].toUpperCase()}${legacyMode.slice(1).toLowerCase()}` : '';
 };
+
+const getLegacyMessageField = (message: string, label: 'Age' | 'Level' | 'Country / state') => {
+  const match = message.match(new RegExp(`${label}:\\s*([^.]*)`, 'i'));
+  return match?.[1]?.trim() || '';
+};
+
+const getEnquiryAge = (enquiry: ApiEnquiry) =>
+  enquiry.age ?? getLegacyMessageField(enquiry.message, 'Age') ?? '';
+
+const getEnquiryLevel = (enquiry: ApiEnquiry) =>
+  enquiry.level || getLegacyMessageField(enquiry.message, 'Level') || '';
+
+const getEnquiryCountry = (enquiry: ApiEnquiry) => {
+  if (enquiry.country) return enquiry.country;
+  const place = getLegacyMessageField(enquiry.message, 'Country / state');
+  const commaIndex = place.lastIndexOf(',');
+  return commaIndex >= 0 ? place.slice(commaIndex + 1).trim() : place;
+};
+
+const getEnquiryState = (enquiry: ApiEnquiry) => {
+  if (enquiry.state) return enquiry.state;
+  const place = getLegacyMessageField(enquiry.message, 'Country / state');
+  const commaIndex = place.lastIndexOf(',');
+  return commaIndex >= 0 ? place.slice(0, commaIndex).trim() : '';
+};
+
+const getCleanEnquiryMessage = (enquiry: ApiEnquiry) => {
+  return enquiry.message
+    .replace(
+      /\b(?:Workshop|Age|Level|WhatsApp|Country \/ state|Course|Mode|Program|Service enquiry|Trial enquiry|Contact enquiry):\s*[^.]*\.\s*/gi,
+      '',
+    )
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+};
+
+const getStatsFilter = (
+  fixedSource: ApiEnquiry['source'] | undefined,
+  sourceFilter: string,
+) =>
+  fixedSource
+    ? { source: fixedSource }
+    : {
+        source: sourceFilter === 'all' ? undefined : sourceFilter,
+        excludeWorkshop: true,
+      };
 
 const csvCell = (value: unknown) => {
   const text = value == null ? '' : String(value);
@@ -153,6 +215,7 @@ const EnquiriesPage = ({
 }) => {
   const { can, currentRole } = useRole();
   const { toast } = useToast();
+  const { confirm, ConfirmDialog } = useConfirmDialog();
 
   const currentUserId =
     localStorage.getItem('user-id') || sessionStorage.getItem('user-id') || '';
@@ -197,7 +260,10 @@ const EnquiriesPage = ({
 
       if (statusFilter !== 'all') params.status = statusFilter;
       if (fixedSource) params.source = fixedSource;
-      else if (sourceFilter !== 'all') params.source = sourceFilter;
+      else {
+        params.excludeWorkshop = true;
+        if (sourceFilter !== 'all') params.source = sourceFilter;
+      }
       if (!fixedSource && classModeFilter !== 'all') params.classMode = classModeFilter;
       if (search.trim()) params.search = search.trim();
 
@@ -209,7 +275,7 @@ const EnquiriesPage = ({
 
       const [listData, statsData] = await Promise.all([
         EnquiriesAPI.list(params),
-        EnquiriesAPI.stats().catch(() => null),
+        EnquiriesAPI.stats(getStatsFilter(fixedSource, sourceFilter)).catch(() => null),
       ]);
 
       setEnquiries(listData.enquiries || []);
@@ -270,7 +336,10 @@ const EnquiriesPage = ({
       const params: Parameters<typeof EnquiriesAPI.list>[0] = { limit: 200 };
       if (statusFilter !== 'all') params.status = statusFilter;
       if (fixedSource) params.source = fixedSource;
-      else if (sourceFilter !== 'all') params.source = sourceFilter;
+      else {
+        params.excludeWorkshop = true;
+        if (sourceFilter !== 'all') params.source = sourceFilter;
+      }
       if (!fixedSource && classModeFilter !== 'all') params.classMode = classModeFilter;
       if (search.trim()) params.search = search.trim();
 
@@ -287,44 +356,94 @@ const EnquiriesPage = ({
         allEnquiries.push(...pageData.enquiries);
       }
 
-      const rows = [
-        [
-          'Name',
-          'Email',
-          'Phone',
-          'Subject',
-          'Source',
-          'Class format',
-          'Status',
-          'Message',
-          'Workshop',
-          'Program',
-          'POC (Point of contact)',
-          'Created at',
-          'Notes',
-        ],
-        ...allEnquiries.map((enquiry) => [
-          enquiry.name,
-          enquiry.email,
-          enquiry.phone,
-          enquiry.subject,
-          getSourceLabel(enquiry.source),
-          getClassMode(enquiry),
-          enquiry.status,
-          enquiry.message,
-          getProgramLabel(enquiry.workshopId),
-          getProgramLabel(enquiry.programId),
-          getUserLabel(enquiry.assignedTo),
-          enquiry.createdAt ? new Date(enquiry.createdAt).toLocaleString() : '',
-          enquiry.notes,
-        ]),
-      ];
+      const rows =
+        fixedSource === 'workshop'
+          ? [
+              [
+                'Name',
+                'Email',
+                'Phone',
+                'Subject',
+                'Source',
+                'Class format',
+                'Age',
+                'Level',
+                'Country',
+                'State',
+                'Status',
+                'Message',
+                'Workshop',
+                'Service page',
+                'Assigned to',
+                'Created at',
+                'Notes',
+              ],
+              ...allEnquiries.map((enquiry) => [
+                enquiry.name,
+                enquiry.email,
+                enquiry.phone,
+                enquiry.subject,
+                getEnquirySourceLabel(enquiry),
+                getClassMode(enquiry),
+                getEnquiryAge(enquiry),
+                getEnquiryLevel(enquiry),
+                getEnquiryCountry(enquiry),
+                getEnquiryState(enquiry),
+                enquiry.status,
+                getCleanEnquiryMessage(enquiry),
+                getProgramLabel(enquiry.workshopId),
+                getProgramLabel(enquiry.programId),
+                getUserLabel(enquiry.assignedTo),
+                enquiry.createdAt ? new Date(enquiry.createdAt).toLocaleString() : '',
+                enquiry.notes,
+              ]),
+            ]
+          : [
+              [
+                'Name',
+                'Age',
+                'Sex',
+                'Profession',
+                'Activity Enquired',
+                'Date of Enquiry',
+                'Phone numbers',
+                'Location',
+                'Assigned to',
+                'Status',
+                'Calling frequency',
+                'Number of times reached out',
+                'Last Called Date',
+                'Reason for call back',
+                'Reason for not joining',
+                'Priority (H/M/L)',
+                'Notes',
+              ],
+              ...allEnquiries.map((enquiry) => [
+                enquiry.name,
+                getEnquiryAge(enquiry),
+                '',
+                '',
+                enquiry.subject || getProgramLabel(enquiry.programId) || getEnquirySourceLabel(enquiry),
+                enquiry.createdAt ? new Date(enquiry.createdAt).toLocaleString() : '',
+                enquiry.phone,
+                [getEnquiryState(enquiry), getEnquiryCountry(enquiry)].filter(Boolean).join(', '),
+                getUserLabel(enquiry.assignedTo),
+                enquiry.status.replace(/_/g, ' '),
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                enquiry.notes || '',
+              ]),
+            ];
       const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}`;
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const downloadUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = downloadUrl;
-      link.download = `${fixedSource === 'workshop' ? 'workshop-' : ''}enquiries-${new Date()
+      link.download = `${fixedSource === 'workshop' ? 'workshop-' : 'student-'}enquiries-${new Date()
         .toISOString()
         .slice(0, 10)}.csv`;
       document.body.appendChild(link);
@@ -358,7 +477,7 @@ const EnquiriesPage = ({
       setEnquiries((items) => items.map((item) => (item._id === id ? updated : item)));
       setSelectedEnquiry((prev) => (prev?._id === id ? updated : prev));
       toast({ title: successMessage });
-      EnquiriesAPI.stats()
+      EnquiriesAPI.stats(getStatsFilter(fixedSource, sourceFilter))
         .then(setStats)
         .catch(() => undefined);
       return updated;
@@ -401,14 +520,21 @@ const EnquiriesPage = ({
 
   const handleDelete = async (id: string) => {
     if (!canDelete) return;
-    if (!window.confirm('Are you sure you want to delete this enquiry?')) return;
+    const confirmed = await confirm({
+      title: 'Delete enquiry?',
+      description: 'This action cannot be undone. The enquiry will be permanently deleted.',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
 
     try {
       await EnquiriesAPI.delete(id);
       setEnquiries((items) => items.filter((item) => item._id !== id));
       if (selectedEnquiry?._id === id) setSelectedEnquiry(null);
       toast({ title: 'Enquiry deleted successfully' });
-      EnquiriesAPI.stats()
+      EnquiriesAPI.stats(getStatsFilter(fixedSource, sourceFilter))
         .then(setStats)
         .catch(() => undefined);
     } catch (err: any) {
@@ -500,7 +626,7 @@ const EnquiriesPage = ({
 
             {!fixedSource ? (
               <div className="space-y-1.5">
-                <Label>POC (Point of contact)</Label>
+                <Label>POC</Label>
                 <Select value={sourceFilter} onValueChange={setSourceFilter}>
                   <SelectTrigger>
                     <SelectValue />
@@ -575,10 +701,10 @@ const EnquiriesPage = ({
                 <TableHeader>
                   <TableRow className="border-border hover:bg-transparent">
                     <TableHead>Visitor</TableHead>
-                    <TableHead>Source</TableHead>
+                    <TableHead>POC</TableHead>
                     <TableHead>Class format</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>POC</TableHead>
+                    <TableHead>Assigned to</TableHead>
                     <TableHead>Closed by</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -620,7 +746,7 @@ const EnquiriesPage = ({
                           </TableCell>
                           <TableCell>
                             <Badge variant="outline" className="capitalize">
-                              {getSourceLabel(enquiry.source)}
+                              {getEnquirySourceLabel(enquiry)}
                             </Badge>
                           </TableCell>
                           <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
@@ -693,7 +819,7 @@ const EnquiriesPage = ({
                     </p>
                   </div>
                   <Badge variant="outline" className="capitalize">
-                    {getSourceLabel(selectedEnquiry.source)}
+                    {getEnquirySourceLabel(selectedEnquiry)}
                   </Badge>
                 </div>
 
@@ -701,11 +827,24 @@ const EnquiriesPage = ({
                 <DetailRow label="Phone" value={selectedEnquiry.phone} />
                 <DetailRow label="Subject" value={selectedEnquiry.subject} />
                 <DetailRow label="Class format" value={getClassMode(selectedEnquiry)} />
+                {selectedEnquiry.source === 'workshop' ? (
+                  <>
+                    <DetailRow label="Age" value={getEnquiryAge(selectedEnquiry)} />
+                    <DetailRow label="Level" value={getEnquiryLevel(selectedEnquiry)} />
+                    <DetailRow label="Country" value={getEnquiryCountry(selectedEnquiry)} />
+                    <DetailRow label="State" value={getEnquiryState(selectedEnquiry)} />
+                  </>
+                ) : (
+                  <>
+                    <DetailRow label="Country" value={getEnquiryCountry(selectedEnquiry)} />
+                    <DetailRow label="State" value={getEnquiryState(selectedEnquiry)} />
+                  </>
+                )}
                 <DetailRow
                   label="WhatsApp Consent"
                   value={selectedEnquiry.whatsappConsent ? 'Yes' : 'No'}
                 />
-                <DetailRow label="Program" value={getProgramLabel(selectedEnquiry.programId)} />
+                <DetailRow label="Service page" value={getProgramLabel(selectedEnquiry.programId)} />
                 <DetailRow label="Workshop" value={getProgramLabel(selectedEnquiry.workshopId)} />
 
                 <div className="space-y-1">
@@ -713,12 +852,12 @@ const EnquiriesPage = ({
                     Message
                   </p>
                   <div className="min-h-[100px] rounded-md bg-muted/40 p-4 text-sm text-foreground whitespace-pre-wrap">
-                    {selectedEnquiry.message}
+                    {getCleanEnquiryMessage(selectedEnquiry) || '-'}
                   </div>
                 </div>
 
                 <DetailRow
-                  label="Point of contact (POC)"
+                  label="Assigned to"
                   value={
                     getUserLabel(selectedEnquiry.assignedTo) || (
                       <span className="text-amber-600">Unassigned</span>
@@ -747,7 +886,7 @@ const EnquiriesPage = ({
 
                 <PermissionGate permission="enquiries.assign">
                   <div className="space-y-2">
-                    <Label>Set point of contact</Label>
+                    <Label>Assign to</Label>
                     <Select
                       value={selectedAssigneeId}
                       onValueChange={(value) => handleAssign(selectedEnquiry._id, value)}
@@ -839,6 +978,7 @@ const EnquiriesPage = ({
           </div>
         </div>
       </div>
+      <ConfirmDialog />
     </AdminLayout>
   );
 };

@@ -167,6 +167,14 @@ export type ServiceDetailData = {
   youtubeId?: string;
   heroBadge?: string;
   theme?: ServiceThemeId;
+  fitnessHeroVideo?: string;
+  fitnessHeroPoster?: string;
+  fitnessHeroEyebrow?: string;
+  fitnessHeroTitleLines?: string[];
+  fitnessHeroDescription?: string;
+  fitnessHeroPrimaryCta?: string;
+  fitnessHeroSecondaryCta?: string;
+  fitnessHeroScrollText?: string;
   stats?: { value: string; label: string }[];
   whyUs?: { title: string; description: string; iconKey: string }[];
   processTitle?: string;
@@ -180,10 +188,28 @@ export type ServiceDetailData = {
   routineVideos?: ServiceVideoItem[];
   studentVideos?: ServiceVideoItem[];
   testimonialVideos?: ServiceVideoItem[];
+  routineSectionBadge?: string;
+  routineSectionTitle?: string;
+  routineSectionSubtitle?: string;
+  studentSectionBadge?: string;
+  studentSectionTitle?: string;
+  studentSectionSubtitle?: string;
+  testimonialSectionBadge?: string;
+  testimonialSectionTitle?: string;
+  testimonialSectionSubtitle?: string;
   scheduleTitle?: string;
   scheduleSubtitle?: string;
   showSchedule?: boolean;
   classSchedule?: ServiceScheduleItem[];
+  processBadge?: string;
+  bookingBadge?: string;
+  bookingWhatsappText?: string;
+  bookingFormTitle?: string;
+  bookingFormDescription?: string;
+  bookingFormButton?: string;
+  faqBadge?: string;
+  faqTitlePrefix?: string;
+  finalCtaButton?: string;
 };
 
 const DEFAULT_SERVICE_IMAGE =
@@ -326,6 +352,20 @@ export function cmsContentToServiceDetail(cms: CMSContent): ServiceDetailData {
     youtubeId: extractYoutubeVideoId(c.youtubeId || "") || c.youtubeId,
     heroBadge: c.heroBadge,
     theme: c.theme as ServiceThemeId | undefined,
+    fitnessHeroVideo: c.fitnessHeroVideo
+      ? resolvePublicMediaUrl(c.fitnessHeroVideo) || c.fitnessHeroVideo
+      : undefined,
+    fitnessHeroPoster: c.fitnessHeroPoster
+      ? resolvePublicMediaUrl(c.fitnessHeroPoster) || c.fitnessHeroPoster
+      : undefined,
+    fitnessHeroEyebrow: c.fitnessHeroEyebrow,
+    fitnessHeroTitleLines: Array.isArray(c.fitnessHeroTitleLines)
+      ? c.fitnessHeroTitleLines
+      : undefined,
+    fitnessHeroDescription: c.fitnessHeroDescription,
+    fitnessHeroPrimaryCta: c.fitnessHeroPrimaryCta,
+    fitnessHeroSecondaryCta: c.fitnessHeroSecondaryCta,
+    fitnessHeroScrollText: c.fitnessHeroScrollText,
     stats: Array.isArray(c.stats) ? c.stats : undefined,
     whyUs: Array.isArray(c.whyUs) ? c.whyUs : undefined,
     processTitle: c.processTitle,
@@ -338,10 +378,29 @@ export function cmsContentToServiceDetail(cms: CMSContent): ServiceDetailData {
     routineVideos: Array.isArray(c.routineVideos) ? c.routineVideos : undefined,
     studentVideos: Array.isArray(c.studentVideos) ? c.studentVideos : undefined,
     testimonialVideos: Array.isArray(c.testimonialVideos) ? c.testimonialVideos : undefined,
+    routineSectionBadge: c.routineSectionBadge,
+    routineSectionTitle: c.routineSectionTitle,
+    routineSectionSubtitle: c.routineSectionSubtitle,
+    studentSectionBadge: c.studentSectionBadge,
+    studentSectionTitle: c.studentSectionTitle,
+    studentSectionSubtitle: c.studentSectionSubtitle,
+    testimonialSectionBadge: c.testimonialSectionBadge,
+    testimonialSectionTitle: c.testimonialSectionTitle,
+    testimonialSectionSubtitle: c.testimonialSectionSubtitle,
     scheduleTitle: c.scheduleTitle,
     scheduleSubtitle: c.scheduleSubtitle,
     showSchedule: typeof c.showSchedule === "boolean" ? c.showSchedule : undefined,
     classSchedule: Array.isArray(c.classSchedule) ? c.classSchedule : undefined,
+    processBadge: c.processBadge,
+    bookingBadge: c.bookingBadge,
+    bookingWhatsappText: c.bookingWhatsappText,
+    bookingFormTitle: c.bookingFormTitle,
+    bookingFormDescription: c.bookingFormDescription,
+    bookingFormButton: c.bookingFormButton,
+    faqBadge: c.faqBadge,
+    faqTitlePrefix: c.faqTitlePrefix,
+    finalCtaTitle: c.finalCtaTitle,
+    finalCtaButton: c.finalCtaButton,
   };
 }
 
@@ -372,6 +431,19 @@ export function buildServiceDetail(
       hardcoded?.gallery ||
       [cmsPartial?.image || hardcoded?.image || DEFAULT_SERVICE_IMAGE],
     youtubeId: cmsPartial?.youtubeId ?? hardcoded?.youtubeId,
+    fitnessHeroVideo: cmsPartial?.fitnessHeroVideo ?? hardcoded?.fitnessHeroVideo,
+    fitnessHeroPoster: cmsPartial?.fitnessHeroPoster ?? hardcoded?.fitnessHeroPoster,
+    fitnessHeroEyebrow: cmsPartial?.fitnessHeroEyebrow ?? hardcoded?.fitnessHeroEyebrow,
+    fitnessHeroTitleLines:
+      cmsPartial?.fitnessHeroTitleLines ?? hardcoded?.fitnessHeroTitleLines,
+    fitnessHeroDescription:
+      cmsPartial?.fitnessHeroDescription ?? hardcoded?.fitnessHeroDescription,
+    fitnessHeroPrimaryCta:
+      cmsPartial?.fitnessHeroPrimaryCta ?? hardcoded?.fitnessHeroPrimaryCta,
+    fitnessHeroSecondaryCta:
+      cmsPartial?.fitnessHeroSecondaryCta ?? hardcoded?.fitnessHeroSecondaryCta,
+    fitnessHeroScrollText:
+      cmsPartial?.fitnessHeroScrollText ?? hardcoded?.fitnessHeroScrollText,
     heroBadge: cmsPartial?.heroBadge || hardcoded?.heroBadge || theme.heroBadge,
     theme: cmsPartial?.theme || hardcoded?.theme || category,
     stats: isNonEmpty(cmsPartial?.stats)
@@ -397,7 +469,8 @@ export function buildServiceDetail(
       cmsPartial?.bookingTitle || hardcoded?.bookingTitle || theme.bookingTitle,
     bookingDesc: cmsPartial?.bookingDesc || hardcoded?.bookingDesc || theme.bookingDesc,
     finalCtaTitle:
-      hardcoded?.finalCtaTitle || theme.finalCtaTitle,
+      cmsPartial?.finalCtaTitle || hardcoded?.finalCtaTitle || theme.finalCtaTitle,
+    finalCtaButton: cmsPartial?.finalCtaButton || "VIEW ALL SERVICES",
     routineVideos: isNonEmpty(cmsPartial?.routineVideos)
       ? cmsPartial!.routineVideos
       : hardcoded?.routineVideos || DEFAULT_ROUTINE_VIDEOS,
@@ -407,6 +480,20 @@ export function buildServiceDetail(
     testimonialVideos: isNonEmpty(cmsPartial?.testimonialVideos)
       ? cmsPartial!.testimonialVideos
       : hardcoded?.testimonialVideos || DEFAULT_TESTIMONIAL_VIDEOS,
+    routineSectionBadge: cmsPartial?.routineSectionBadge ?? hardcoded?.routineSectionBadge,
+    routineSectionTitle: cmsPartial?.routineSectionTitle ?? hardcoded?.routineSectionTitle,
+    routineSectionSubtitle:
+      cmsPartial?.routineSectionSubtitle ?? hardcoded?.routineSectionSubtitle,
+    studentSectionBadge: cmsPartial?.studentSectionBadge ?? hardcoded?.studentSectionBadge,
+    studentSectionTitle: cmsPartial?.studentSectionTitle ?? hardcoded?.studentSectionTitle,
+    studentSectionSubtitle:
+      cmsPartial?.studentSectionSubtitle ?? hardcoded?.studentSectionSubtitle,
+    testimonialSectionBadge:
+      cmsPartial?.testimonialSectionBadge ?? hardcoded?.testimonialSectionBadge,
+    testimonialSectionTitle:
+      cmsPartial?.testimonialSectionTitle ?? hardcoded?.testimonialSectionTitle,
+    testimonialSectionSubtitle:
+      cmsPartial?.testimonialSectionSubtitle ?? hardcoded?.testimonialSectionSubtitle,
     scheduleTitle:
       cmsPartial?.scheduleTitle || hardcoded?.scheduleTitle || "AVAILABLE BATCH TIMINGS (IST)",
     scheduleSubtitle:
@@ -421,6 +508,16 @@ export function buildServiceDetail(
         : Array.isArray(cmsPartial?.classSchedule)
           ? cmsPartial.classSchedule
           : hardcoded?.classSchedule || DEFAULT_SCHEDULES_BY_CATEGORY[theme.id] || DEFAULT_SCHEDULES_BY_CATEGORY.dance,
+    processBadge: cmsPartial?.processBadge ?? hardcoded?.processBadge,
+    bookingBadge: cmsPartial?.bookingBadge ?? hardcoded?.bookingBadge,
+    bookingWhatsappText:
+      cmsPartial?.bookingWhatsappText ?? hardcoded?.bookingWhatsappText,
+    bookingFormTitle: cmsPartial?.bookingFormTitle ?? hardcoded?.bookingFormTitle,
+    bookingFormDescription:
+      cmsPartial?.bookingFormDescription ?? hardcoded?.bookingFormDescription,
+    bookingFormButton: cmsPartial?.bookingFormButton ?? hardcoded?.bookingFormButton,
+    faqBadge: cmsPartial?.faqBadge ?? hardcoded?.faqBadge,
+    faqTitlePrefix: cmsPartial?.faqTitlePrefix ?? hardcoded?.faqTitlePrefix,
   };
 
   if (!base.features.length) {

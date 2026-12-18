@@ -462,6 +462,10 @@ export interface ApiEnquiry {
   subject?: string;
   whatsappConsent?: boolean;
   classMode?: "online" | "offline" | null;
+  age?: number | null;
+  level?: string;
+  country?: string;
+  state?: string;
   source:
     | "program"
     | "workshop"
@@ -500,6 +504,7 @@ export const EnquiriesAPI = {
   list: (params?: {
     status?: string;
     source?: string;
+    excludeWorkshop?: boolean;
     classMode?: string;
     search?: string;
     assignedTo?: string;
@@ -511,6 +516,7 @@ export const EnquiriesAPI = {
     const query = new URLSearchParams();
     if (params?.status) query.append("status", params.status);
     if (params?.source) query.append("source", params.source);
+    if (params?.excludeWorkshop) query.append("excludeWorkshop", "true");
     if (params?.classMode) query.append("classMode", params.classMode);
     if (params?.search) query.append("search", params.search);
     if (params?.assignedTo) query.append("assignedTo", params.assignedTo);
@@ -523,7 +529,13 @@ export const EnquiriesAPI = {
       `/enquiries${suffix}`,
     );
   },
-  stats: () => apiFetch<ApiEnquiryStats>("/enquiries/stats"),
+  stats: (params?: { source?: string; excludeWorkshop?: boolean }) => {
+    const query = new URLSearchParams();
+    if (params?.source) query.append("source", params.source);
+    if (params?.excludeWorkshop) query.append("excludeWorkshop", "true");
+    const suffix = query.toString();
+    return apiFetch<ApiEnquiryStats>(`/enquiries/stats${suffix ? `?${suffix}` : ""}`);
+  },
   update: (
     id: string,
     payload: {

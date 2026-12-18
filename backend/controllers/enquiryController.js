@@ -20,6 +20,31 @@ const POPULATE = [
   { path: "closedBy", select: "name email" },
 ];
 
+const LEGACY_SOURCE_PATTERNS = {
+  wedding_page: "wedding|sangeet",
+  fitness_page: "fitness|zumba|hiit|yoga|wellness|pcod|pcos|thyroid|post[- ]pregnan",
+  custom_choreography_page: "custom.{0,20}choreo|choreo.{0,20}custom",
+  dance_classes_page: "dance|class",
+};
+
+const getSourceFilter = (source) => {
+  const legacyPattern = LEGACY_SOURCE_PATTERNS[source];
+  if (!legacyPattern) return { source };
+
+  return {
+    $or: [
+      { source },
+      {
+        source: "program",
+        $or: [
+          { subject: { $regex: legacyPattern, $options: "i" } },
+          { message: { $regex: legacyPattern, $options: "i" } },
+        ],
+      },
+    ],
+  };
+};
+
 const resolveUserPermissions = async (roleKey) => {
   if (!roleKey) return [];
   if (roleKey === "admin" || roleKey === "super_admin") {
@@ -64,6 +89,10 @@ const createEnquiry = async (req, res, next) => {
       subject,
       whatsappConsent,
       classMode,
+      age,
+      level,
+      country,
+      state,
     } = req.body;
 
     const validation = validateLeadFields({ name, email, phone, message });
@@ -105,6 +134,14 @@ const createEnquiry = async (req, res, next) => {
       });
     }
 
+    const normalizedAge =
+      age == null || age === "" ? null : Number(age);
+    if (normalizedAge != null && (!Number.isInteger(normalizedAge) || normalizedAge < 1 || normalizedAge > 120)) {
+      return res.status(400).json({
+        message: "Age must be a whole number between 1 and 120",
+      });
+    }
+
     const enquiry = await Enquiry.create({
       name: cleanName,
       email: cleanEmail,
@@ -116,6 +153,10 @@ const createEnquiry = async (req, res, next) => {
       workshopId: workshopId || null,
       source: source || "general",
       classMode: normalizedClassMode,
+      age: normalizedAge,
+      level: level ? String(level).trim() : "",
+      country: country ? String(country).trim() : "",
+      state: state ? String(state).trim() : "",
       userId: req.user?.id || null,
     });
 
@@ -152,6 +193,7 @@ const getAllEnquiries = async (req, res, next) => {
       unassigned,
       mine,
       classMode,
+      excludeWorkshop,
     } = req.query;
     const skip = (Number(page) - 1) * Number(limit);
 
@@ -160,7 +202,11 @@ const getAllEnquiries = async (req, res, next) => {
     const andClauses = [];
 
     if (status) query.status = status;
-    if (source) query.source = source;
+    if (source) {
+      andClauses.push(getSourceFilter(source));
+    } else if (excludeWorkshop === "true") {
+      query.source = { $ne: "workshop" };
+    }
 
     if (classMode) {
       if (typeof classMode !== "string" || !["online", "offline"].includes(classMode.toLowerCase())) {
@@ -390,16 +436,28 @@ const deleteEnquiry = async (req, res, next) => {
 const getEnquiryStats = async (req, res, next) => {
   try {
     const manageAll = await canManageAllEnquiries(req);
-    const base = manageAll ? {} : { assignedTo: req.user.id };
+    const { source, excludeWorkshop } = req.query;
+    const sourceFilter = source
+      ? getSourceFilter(source)
+      : excludeWorkshop === "true"
+        ? { source: { $ne: "workshop" } }
+        : {};
+    const base = {
+      ...(manageAll ? {} : { assignedTo: req.user.id }),
+      ...sourceFilter,
+    };
 
     const total = await Enquiry.countDocuments(base);
     const newEnquiries = await Enquiry.countDocuments({ ...base, status: "new" });
     const inProgress = await Enquiry.countDocuments({ ...base, status: "in_progress" });
     const closed = await Enquiry.countDocuments({ ...base, status: "closed" });
     const unassigned = manageAll
-      ? await Enquiry.countDocuments({ assignedTo: null })
+      ? await Enquiry.countDocuments({ ...base, assignedTo: null })
       : 0;
-    const mine = await Enquiry.countDocuments({ assignedTo: req.user.id });
+    const mine = await Enquiry.countDocuments({
+      ...base,
+      assignedTo: req.user.id,
+    });
 
     const bySource = await Enquiry.aggregate([
       { $match: base },
@@ -413,7 +471,7 @@ const getEnquiryStats = async (req, res, next) => {
 
     const byAssignee = manageAll
       ? await Enquiry.aggregate([
-          { $match: { assignedTo: { $ne: null } } },
+          { $match: { ...base, assignedTo: { $ne: null } } },
           {
             $group: {
               _id: "$assignedTo",

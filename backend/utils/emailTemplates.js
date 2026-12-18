@@ -65,7 +65,17 @@ const fieldRow = (label, value, { link } = {}) => {
     </tr>`;
 };
 
-const buildAdminLeadEmail = ({ name, email, phone, message, whatsappConsent }) => {
+const buildAdminLeadEmail = ({
+  name,
+  email,
+  phone,
+  message,
+  whatsappConsent,
+  age,
+  level,
+  country,
+  state,
+}) => {
   const hasLogo = Boolean(getLogoAttachment());
   const displayMessage = normalizeLeadMessage(message);
 
@@ -74,6 +84,11 @@ const buildAdminLeadEmail = ({ name, email, phone, message, whatsappConsent }) =
     fieldRow("Email", email, { link: "email" }),
     fieldRow("Phone", phone),
   ];
+
+  if (age != null && age !== "") rows.push(fieldRow("Age", String(age)));
+  if (level) rows.push(fieldRow("Level", level));
+  if (country) rows.push(fieldRow("Country", country));
+  if (state) rows.push(fieldRow("State", state));
 
   if (whatsappConsent === true) {
     rows.push(

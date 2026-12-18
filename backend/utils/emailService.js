@@ -245,6 +245,10 @@ const sendEnquiryNotificationToAdmin = async ({ enquiry }) => {
         phone: enquiry.phone,
         message: enquiry.message,
         whatsappConsent: enquiry.whatsappConsent,
+        age: enquiry.age,
+        level: enquiry.level,
+        country: enquiry.country,
+        state: enquiry.state,
       }),
     }),
   );

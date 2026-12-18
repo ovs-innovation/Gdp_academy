@@ -63,6 +63,14 @@ const ServicesCMSPage = () => {
   const [heroBadge, setHeroBadge] = useState("");
   const [theme, setTheme] = useState("");
   const [isActive, setIsActive] = useState(true);
+  const [fitnessHeroVideo, setFitnessHeroVideo] = useState("");
+  const [fitnessHeroPoster, setFitnessHeroPoster] = useState("");
+  const [fitnessHeroEyebrow, setFitnessHeroEyebrow] = useState("");
+  const [fitnessHeroTitleLines, setFitnessHeroTitleLines] = useState(["", "", ""]);
+  const [fitnessHeroDescription, setFitnessHeroDescription] = useState("");
+  const [fitnessHeroPrimaryCta, setFitnessHeroPrimaryCta] = useState("");
+  const [fitnessHeroSecondaryCta, setFitnessHeroSecondaryCta] = useState("");
+  const [fitnessHeroScrollText, setFitnessHeroScrollText] = useState("");
 
   // 2. Numbers & Stats
   const [stats, setStats] = useState<ServiceStatItem[]>([]);
@@ -71,6 +79,17 @@ const ServicesCMSPage = () => {
   const [routineVideos, setRoutineVideos] = useState<ServiceVideoItem[]>([]);
   const [studentVideos, setStudentVideos] = useState<ServiceVideoItem[]>([]);
   const [testimonialVideos, setTestimonialVideos] = useState<ServiceVideoItem[]>([]);
+  const [videoSectionCopy, setVideoSectionCopy] = useState({
+    routineBadge: "",
+    routineTitle: "",
+    routineSubtitle: "",
+    studentBadge: "",
+    studentTitle: "",
+    studentSubtitle: "",
+    testimonialBadge: "",
+    testimonialTitle: "",
+    testimonialSubtitle: "",
+  });
 
   // 4. Classes & Schedule
   const [scheduleTitle, setScheduleTitle] = useState(DEFAULT_SCHEDULE_TITLE);
@@ -79,6 +98,7 @@ const ServicesCMSPage = () => {
   const [classSchedule, setClassSchedule] = useState<ServiceScheduleItem[]>([]);
 
   // 5. Timeline / How It Works
+  const [processBadge, setProcessBadge] = useState("");
   const [processTitle, setProcessTitle] = useState("");
   const [processSubtitle, setProcessSubtitle] = useState("");
   const [processSteps, setProcessSteps] = useState<ServiceProcessStep[]>([]);
@@ -88,6 +108,15 @@ const ServicesCMSPage = () => {
   const [bookingDesc, setBookingDesc] = useState("");
   const [ctaLabel, setCtaLabel] = useState("");
   const [faq, setFaq] = useState<ServiceFaqItem[]>([]);
+  const [bookingBadge, setBookingBadge] = useState("");
+  const [bookingWhatsappText, setBookingWhatsappText] = useState("");
+  const [bookingFormTitle, setBookingFormTitle] = useState("");
+  const [bookingFormDescription, setBookingFormDescription] = useState("");
+  const [bookingFormButton, setBookingFormButton] = useState("");
+  const [faqBadge, setFaqBadge] = useState("");
+  const [faqTitlePrefix, setFaqTitlePrefix] = useState("");
+  const [finalCtaTitle, setFinalCtaTitle] = useState("");
+  const [finalCtaButton, setFinalCtaButton] = useState("");
 
   const { toast } = useToast();
 
@@ -118,11 +147,30 @@ const ServicesCMSPage = () => {
     setHeroBadge("");
     setTheme("");
     setIsActive(true);
+    setFitnessHeroVideo("");
+    setFitnessHeroPoster("");
+    setFitnessHeroEyebrow("");
+    setFitnessHeroTitleLines(["", "", ""]);
+    setFitnessHeroDescription("");
+    setFitnessHeroPrimaryCta("");
+    setFitnessHeroSecondaryCta("");
+    setFitnessHeroScrollText("");
 
     setStats([]);
     setRoutineVideos([]);
     setStudentVideos([]);
     setTestimonialVideos([]);
+    setVideoSectionCopy({
+      routineBadge: "",
+      routineTitle: "",
+      routineSubtitle: "",
+      studentBadge: "",
+      studentTitle: "",
+      studentSubtitle: "",
+      testimonialBadge: "",
+      testimonialTitle: "",
+      testimonialSubtitle: "",
+    });
 
     setScheduleTitle(DEFAULT_SCHEDULE_TITLE);
     setScheduleSubtitle(DEFAULT_SCHEDULE_SUBTITLE);
@@ -130,6 +178,7 @@ const ServicesCMSPage = () => {
     setClassSchedule([]);
 
     setProcessTitle("");
+    setProcessBadge("");
     setProcessSubtitle("");
     setProcessSteps([]);
 
@@ -137,6 +186,15 @@ const ServicesCMSPage = () => {
     setBookingDesc("");
     setCtaLabel("");
     setFaq([]);
+    setBookingBadge("");
+    setBookingWhatsappText("");
+    setBookingFormTitle("");
+    setBookingFormDescription("");
+    setBookingFormButton("");
+    setFaqBadge("");
+    setFaqTitlePrefix("");
+    setFinalCtaTitle("");
+    setFinalCtaButton("");
     setActiveTab("hero");
   };
 
@@ -157,6 +215,38 @@ const ServicesCMSPage = () => {
     setHeroBadge(c.heroBadge || "");
     setTheme(c.theme || "");
     setIsActive(svc.isActive);
+    setFitnessHeroVideo(c.fitnessHeroVideo || "");
+    setFitnessHeroPoster(c.fitnessHeroPoster || "");
+    setFitnessHeroEyebrow(c.fitnessHeroEyebrow || "GARIMA DANCE PRODUCTIONS · FITNESS PROGRAMS");
+    setFitnessHeroTitleLines(
+      Array.isArray(c.fitnessHeroTitleLines) && c.fitnessHeroTitleLines.length
+        ? [c.fitnessHeroTitleLines[0] || "", c.fitnessHeroTitleLines[1] || "", c.fitnessHeroTitleLines[2] || ""]
+        : ["MOVE.", "SWEAT.", "TRANSFORM."],
+    );
+    setFitnessHeroDescription(
+      c.fitnessHeroDescription ||
+        "Discover a new way to stay active with energetic fitness sessions, expert guidance, and programs designed to help you feel stronger, healthier, and more confident.",
+    );
+    setFitnessHeroPrimaryCta(c.fitnessHeroPrimaryCta || "START YOUR FITNESS JOURNEY");
+    setFitnessHeroSecondaryCta(c.fitnessHeroSecondaryCta || "Check Timing");
+    setFitnessHeroScrollText(c.fitnessHeroScrollText || "SCROLL TO EXPLORE");
+    setVideoSectionCopy({
+      routineBadge: c.routineSectionBadge || "CHOREOGRAPHY",
+      routineTitle: c.routineSectionTitle || "Routine Choreographies With Us",
+      routineSubtitle:
+        c.routineSectionSubtitle ||
+        "Explore signature routine breakdowns and energetic choreography sessions taught at GDP.",
+      studentBadge: c.studentSectionBadge || "STUDENT SHOWCASES",
+      studentTitle: c.studentSectionTitle || "Performed by Students",
+      studentSubtitle:
+        c.studentSectionSubtitle ||
+        "Watch our talented students shine in live performances, annual recitals, and studio showcases.",
+      testimonialBadge: c.testimonialSectionBadge || "STUDENT STORIES & REVIEWS",
+      testimonialTitle: c.testimonialSectionTitle || "Why Students Love GDP",
+      testimonialSubtitle:
+        c.testimonialSectionSubtitle ||
+        "Real experiences, transformations, and heartfelt reviews from students across the globe.",
+    });
 
     // Stats
     if (Array.isArray(c.stats) && c.stats.length > 0) {
@@ -195,6 +285,7 @@ const ServicesCMSPage = () => {
     }
 
     // Process Timeline
+    setProcessBadge(c.processBadge || "HOW IT WORKS");
     setProcessTitle(c.processTitle || defaults.processTitle);
     setProcessSubtitle(c.processSubtitle || defaults.processSubtitle);
     if (Array.isArray(c.processSteps) && c.processSteps.length > 0) {
@@ -207,6 +298,18 @@ const ServicesCMSPage = () => {
     setBookingTitle(c.bookingTitle || defaults.bookingTitle);
     setBookingDesc(c.bookingDesc || defaults.bookingDesc);
     setCtaLabel(c.ctaLabel || defaults.ctaLabel);
+    setBookingBadge(c.bookingBadge || "GET STARTED");
+    setBookingWhatsappText(c.bookingWhatsappText || "Chat on WhatsApp");
+    setBookingFormTitle(c.bookingFormTitle || `Enquire about ${getText(svc.title)}`);
+    setBookingFormDescription(
+      c.bookingFormDescription ||
+        `Opens the same trial form, with ${getText(svc.title)} already selected.`,
+    );
+    setBookingFormButton(c.bookingFormButton || "Book a free trial");
+    setFaqBadge(c.faqBadge || "FAQ");
+    setFaqTitlePrefix(c.faqTitlePrefix || "Questions About");
+    setFinalCtaTitle(c.finalCtaTitle || defaults.finalCtaTitle);
+    setFinalCtaButton(c.finalCtaButton || "VIEW ALL SERVICES");
     if (Array.isArray(c.faq) && c.faq.length > 0) {
       setFaq(c.faq);
     } else {
@@ -246,6 +349,16 @@ const ServicesCMSPage = () => {
           .map((f) => f.trim())
           .filter(Boolean),
         youtubeId: extractYoutubeVideoId(youtubeId) || youtubeId.trim() || undefined,
+        fitnessHeroVideo: fitnessHeroVideo.trim(),
+        fitnessHeroPoster: fitnessHeroPoster.trim(),
+        fitnessHeroEyebrow: fitnessHeroEyebrow.trim(),
+        fitnessHeroTitleLines: fitnessHeroTitleLines
+          .map((line) => line.trim())
+          .filter(Boolean),
+        fitnessHeroDescription: fitnessHeroDescription.trim(),
+        fitnessHeroPrimaryCta: fitnessHeroPrimaryCta.trim(),
+        fitnessHeroSecondaryCta: fitnessHeroSecondaryCta.trim(),
+        fitnessHeroScrollText: fitnessHeroScrollText.trim(),
 
         // Numbers / Stats
         stats: stats.filter((s) => s.value || s.label),
@@ -254,6 +367,15 @@ const ServicesCMSPage = () => {
         routineVideos: cleanVideos(routineVideos),
         studentVideos: cleanVideos(studentVideos),
         testimonialVideos: cleanVideos(testimonialVideos),
+        routineSectionBadge: videoSectionCopy.routineBadge.trim(),
+        routineSectionTitle: videoSectionCopy.routineTitle.trim(),
+        routineSectionSubtitle: videoSectionCopy.routineSubtitle.trim(),
+        studentSectionBadge: videoSectionCopy.studentBadge.trim(),
+        studentSectionTitle: videoSectionCopy.studentTitle.trim(),
+        studentSectionSubtitle: videoSectionCopy.studentSubtitle.trim(),
+        testimonialSectionBadge: videoSectionCopy.testimonialBadge.trim(),
+        testimonialSectionTitle: videoSectionCopy.testimonialTitle.trim(),
+        testimonialSectionSubtitle: videoSectionCopy.testimonialSubtitle.trim(),
 
         // Classes & Weekly Schedule
         scheduleTitle: scheduleTitle.trim() || DEFAULT_SCHEDULE_TITLE,
@@ -269,6 +391,7 @@ const ServicesCMSPage = () => {
           })),
 
         // Timeline Process
+        processBadge: processBadge.trim(),
         processTitle: processTitle.trim(),
         processSubtitle: processSubtitle.trim(),
         processSteps: processSteps.filter((step) => step.title || step.description),
@@ -277,7 +400,16 @@ const ServicesCMSPage = () => {
         bookingTitle: bookingTitle.trim(),
         bookingDesc: bookingDesc.trim(),
         ctaLabel: ctaLabel.trim(),
+        bookingBadge: bookingBadge.trim(),
+        bookingWhatsappText: bookingWhatsappText.trim(),
+        bookingFormTitle: bookingFormTitle.trim(),
+        bookingFormDescription: bookingFormDescription.trim(),
+        bookingFormButton: bookingFormButton.trim(),
         faq: faq.filter((item) => item.q || item.a),
+        faqBadge: faqBadge.trim(),
+        faqTitlePrefix: faqTitlePrefix.trim(),
+        finalCtaTitle: finalCtaTitle.trim(),
+        finalCtaButton: finalCtaButton.trim(),
       },
       images: [
         ...(imageUrl ? [{ url: imageUrl.trim(), alt: title, order: 0 }] : []),
@@ -677,6 +809,92 @@ const ServicesCMSPage = () => {
                       <option value="false">Hidden / Draft</option>
                     </select>
                   </div>
+
+                  <div className="space-y-4 rounded-xl border border-primary/30 bg-primary/5 p-4">
+                    <div>
+                      <h4 className="font-semibold text-foreground">Fitness Background Hero</h4>
+                      <p className="text-xs text-muted-foreground">
+                        Used on fitness-themed service pages. Leave media blank to keep the current site defaults.
+                      </p>
+                    </div>
+                    <div className="max-w-2xl">
+                      <MediaUrlField
+                        label="Background Video"
+                        hint="Upload or paste an MP4/WebM URL."
+                        value={fitnessHeroVideo}
+                        onChange={setFitnessHeroVideo}
+                        mediaType="video"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="fitnessHeroEyebrow">Eyebrow Text</Label>
+                      <Input
+                        id="fitnessHeroEyebrow"
+                        value={fitnessHeroEyebrow}
+                        onChange={(e) => setFitnessHeroEyebrow(e.target.value)}
+                        placeholder="GARIMA DANCE PRODUCTIONS · FITNESS PROGRAMS"
+                        className="bg-card"
+                      />
+                    </div>
+                    <div className="grid gap-3 md:grid-cols-3">
+                      {fitnessHeroTitleLines.map((line, index) => (
+                        <div key={index} className="space-y-2">
+                          <Label htmlFor={`fitnessHeroTitle${index + 1}`}>Title line {index + 1}</Label>
+                          <Input
+                            id={`fitnessHeroTitle${index + 1}`}
+                            value={line}
+                            onChange={(e) =>
+                              setFitnessHeroTitleLines((current) =>
+                                current.map((item, lineIndex) =>
+                                  lineIndex === index ? e.target.value : item,
+                                ),
+                              )
+                            }
+                            placeholder={["MOVE.", "SWEAT.", "TRANSFORM."][index]}
+                            className="bg-card"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="fitnessHeroDescription">Hero Description</Label>
+                      <Textarea
+                        id="fitnessHeroDescription"
+                        value={fitnessHeroDescription}
+                        onChange={(e) => setFitnessHeroDescription(e.target.value)}
+                        className="min-h-[75px] bg-card"
+                      />
+                    </div>
+                    <div className="grid gap-3 md:grid-cols-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="fitnessHeroPrimaryCta">Primary Button</Label>
+                        <Input
+                          id="fitnessHeroPrimaryCta"
+                          value={fitnessHeroPrimaryCta}
+                          onChange={(e) => setFitnessHeroPrimaryCta(e.target.value)}
+                          className="bg-card"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="fitnessHeroSecondaryCta">Secondary Button</Label>
+                        <Input
+                          id="fitnessHeroSecondaryCta"
+                          value={fitnessHeroSecondaryCta}
+                          onChange={(e) => setFitnessHeroSecondaryCta(e.target.value)}
+                          className="bg-card"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="fitnessHeroScrollText">Scroll Indicator</Label>
+                        <Input
+                          id="fitnessHeroScrollText"
+                          value={fitnessHeroScrollText}
+                          onChange={(e) => setFitnessHeroScrollText(e.target.value)}
+                          className="bg-card"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </TabsContent>
 
                 {/* ─── TAB 2: NUMBERS & STATS ─── */}
@@ -733,6 +951,62 @@ const ServicesCMSPage = () => {
 
                 {/* ─── TAB 3: VIDEOS (3 SECTIONS) ─── */}
                 <TabsContent value="videos" className="space-y-8">
+                  <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4">
+                    <div>
+                      <h4 className="font-semibold text-foreground">Video Section Headings & Copy</h4>
+                      <p className="text-xs text-muted-foreground">
+                        Customize the badge, title, and description shown above each video row.
+                      </p>
+                    </div>
+                    {([
+                      ["routine", "Routine Choreographies"],
+                      ["student", "Student Showcases"],
+                      ["testimonial", "Student Stories & Reviews"],
+                    ] as const).map(([section, label]) => (
+                      <div key={section} className="grid gap-3 rounded-lg border border-border/60 bg-card p-3 md:grid-cols-3">
+                        <div className="space-y-2">
+                          <Label>{label} Badge</Label>
+                          <Input
+                            value={videoSectionCopy[`${section}Badge` as keyof typeof videoSectionCopy]}
+                            onChange={(e) =>
+                              setVideoSectionCopy((current) => ({
+                                ...current,
+                                [`${section}Badge`]: e.target.value,
+                              }))
+                            }
+                            className="bg-muted/50"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>{label} Title</Label>
+                          <Input
+                            value={videoSectionCopy[`${section}Title` as keyof typeof videoSectionCopy]}
+                            onChange={(e) =>
+                              setVideoSectionCopy((current) => ({
+                                ...current,
+                                [`${section}Title`]: e.target.value,
+                              }))
+                            }
+                            className="bg-muted/50"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>{label} Description</Label>
+                          <Textarea
+                            value={videoSectionCopy[`${section}Subtitle` as keyof typeof videoSectionCopy]}
+                            onChange={(e) =>
+                              setVideoSectionCopy((current) => ({
+                                ...current,
+                                [`${section}Subtitle`]: e.target.value,
+                              }))
+                            }
+                            className="min-h-[40px] bg-muted/50"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
                   {/* Section A: Routine Choreographies */}
                   <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4">
                     <div className="flex items-center justify-between border-b border-border pb-2">
@@ -1139,7 +1413,17 @@ const ServicesCMSPage = () => {
 
                 {/* ─── TAB 5: TIMELINE / HOW IT WORKS ─── */}
                 <TabsContent value="process" className="space-y-5">
-                  <div className="grid gap-4 md:grid-cols-2 p-4 rounded-xl border border-border bg-muted/20">
+                  <div className="grid gap-4 md:grid-cols-3 p-4 rounded-xl border border-border bg-muted/20">
+                    <div className="space-y-2">
+                      <Label htmlFor="processBadge">Timeline Badge</Label>
+                      <Input
+                        id="processBadge"
+                        value={processBadge}
+                        onChange={(e) => setProcessBadge(e.target.value)}
+                        placeholder="HOW IT WORKS"
+                        className="bg-card"
+                      />
+                    </div>
                     <div className="space-y-2">
                       <Label htmlFor="processTitle">Timeline Section Heading</Label>
                       <Input
@@ -1305,6 +1589,90 @@ const ServicesCMSPage = () => {
                     </div>
                   </div>
 
+                  <div className="grid gap-4 rounded-xl border border-border bg-muted/20 p-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="bookingBadge">Booking Section Badge</Label>
+                      <Input
+                        id="bookingBadge"
+                        value={bookingBadge}
+                        onChange={(e) => setBookingBadge(e.target.value)}
+                        className="bg-card"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="bookingWhatsappText">WhatsApp Button Text</Label>
+                      <Input
+                        id="bookingWhatsappText"
+                        value={bookingWhatsappText}
+                        onChange={(e) => setBookingWhatsappText(e.target.value)}
+                        className="bg-card"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="bookingFormTitle">Enquiry Form Heading</Label>
+                      <Input
+                        id="bookingFormTitle"
+                        value={bookingFormTitle}
+                        onChange={(e) => setBookingFormTitle(e.target.value)}
+                        className="bg-card"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="bookingFormButton">Enquiry Form Button</Label>
+                      <Input
+                        id="bookingFormButton"
+                        value={bookingFormButton}
+                        onChange={(e) => setBookingFormButton(e.target.value)}
+                        className="bg-card"
+                      />
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
+                      <Label htmlFor="bookingFormDescription">Enquiry Form Description</Label>
+                      <Textarea
+                        id="bookingFormDescription"
+                        value={bookingFormDescription}
+                        onChange={(e) => setBookingFormDescription(e.target.value)}
+                        className="min-h-[60px] bg-card"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="faqBadge">FAQ Section Badge</Label>
+                      <Input
+                        id="faqBadge"
+                        value={faqBadge}
+                        onChange={(e) => setFaqBadge(e.target.value)}
+                        className="bg-card"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="faqTitlePrefix">FAQ Heading Prefix</Label>
+                      <Input
+                        id="faqTitlePrefix"
+                        value={faqTitlePrefix}
+                        onChange={(e) => setFaqTitlePrefix(e.target.value)}
+                        className="bg-card"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="finalCtaTitle">Bottom CTA Heading</Label>
+                      <Input
+                        id="finalCtaTitle"
+                        value={finalCtaTitle}
+                        onChange={(e) => setFinalCtaTitle(e.target.value)}
+                        className="bg-card"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="finalCtaButton">Bottom CTA Button</Label>
+                      <Input
+                        id="finalCtaButton"
+                        value={finalCtaButton}
+                        onChange={(e) => setFinalCtaButton(e.target.value)}
+                        className="bg-card"
+                      />
+                    </div>
+                  </div>
+
                   {/* Frequently Asked Questions */}
                   <div className="space-y-4">
                     <div className="flex items-center justify-between border-b border-border pb-2">
@@ -1383,7 +1751,7 @@ const ServicesCMSPage = () => {
           </Card>
         ) : (
           <div className="space-y-4 animate-slide-up">
-            {services.map((svc) => (
+            {services.filter((svc) => svc._id !== editingId).map((svc) => (
               <Card
                 key={svc._id}
                 className="border-border bg-card p-6 flex flex-col md:flex-row justify-between gap-4 items-start md:items-center hover:border-primary/40 transition-colors"

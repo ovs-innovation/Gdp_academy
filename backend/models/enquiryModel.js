@@ -61,6 +61,27 @@ const enquirySchema = new mongoose.Schema(
       enum: ["online", "offline"],
       default: null,
     },
+    age: {
+      type: Number,
+      min: 1,
+      max: 120,
+      default: null,
+    },
+    level: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    country: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    state: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     status: {
       type: String,
       enum: ["new", "in_progress", "closed"],

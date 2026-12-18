@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Layout from "../components/layout/Layout";
 import SEO from "../components/SEO";
 import { useSiteData } from "../contexts/SiteDataContext";
@@ -83,6 +83,7 @@ const ServiceDetail: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const prefersReducedMotion = useReducedMotion();
   const heroShowcaseRef = useRef<HTMLDivElement>(null);
 
   const stopHeroVideo = useCallback(() => {
@@ -121,6 +122,13 @@ const ServiceDetail: React.FC = () => {
     return <Navigate to="/services" replace />;
   }
 
+  const isFitnessHero =
+    theme.id === "fitness" || service.title.toLowerCase().includes("fitness");
+  const fitnessTitleLines =
+    service.fitnessHeroTitleLines?.filter((line) => line.trim()).length
+      ? service.fitnessHeroTitleLines.filter((line) => line.trim())
+      : ["MOVE.", "SWEAT.", "TRANSFORM."];
+
   const gallery =
     service.gallery && service.gallery.length > 1
       ? service.gallery.filter((url) => url !== service.image)
@@ -134,6 +142,16 @@ const ServiceDetail: React.FC = () => {
     });
   };
 
+  const scrollToFitnessPrograms = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const target =
+      document.getElementById("classes-schedule") || document.getElementById("enquire");
+    target?.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  };
+
   return (
     <Layout>
       <SEO pageTitle={service.title} description={service.description} path={`/services/${slug}`} />
@@ -141,7 +159,122 @@ const ServiceDetail: React.FC = () => {
         className={`services-page-wrapper svcd-container svcd-theme-${theme.id}`}
         style={themeStyle}
       >
-        <section className="svcd-hero-section">
+        <section
+          className={`svcd-hero-section${isFitnessHero ? " svcd-hero-section--fitness" : ""}`}
+          aria-labelledby={isFitnessHero ? "fitness-hero-title" : undefined}
+        >
+          {isFitnessHero ? (
+            <>
+              <video
+                className="svcd-fitness-hero-video"
+                autoPlay={!prefersReducedMotion}
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                poster={service.fitnessHeroPoster || "/svc-stage.webp"}
+                aria-hidden="true"
+                tabIndex={-1}
+              >
+                <source
+                  src={service.fitnessHeroVideo || "/services.mp4"}
+                  type={
+                    service.fitnessHeroVideo?.toLowerCase().includes(".webm")
+                      ? "video/webm"
+                      : "video/mp4"
+                  }
+                />
+              </video>
+              <div className="svcd-fitness-hero-overlay" aria-hidden="true" />
+              <div className="container svcd-fitness-hero-container">
+                <div className="svcd-fitness-hero-content">
+                  <motion.p
+                    className="svcd-fitness-eyebrow"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.5,
+                      delay: prefersReducedMotion ? 0 : 0.05,
+                    }}
+                  >
+                    {service.fitnessHeroEyebrow || "GARIMA DANCE PRODUCTIONS · FITNESS PROGRAMS"}
+                  </motion.p>
+                  <h1 id="fitness-hero-title" className="svcd-fitness-title">
+                    {fitnessTitleLines.map((line, index) => (
+                      <motion.span
+                        key={`${line}-${index}`}
+                        className={index === fitnessTitleLines.length - 1 ? "svcd-fitness-title-gradient" : undefined}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: prefersReducedMotion ? 0 : 0.65,
+                          delay: prefersReducedMotion ? 0 : 0.1 + index * 0.12,
+                          ease: "easeOut",
+                        }}
+                      >
+                        {line}
+                      </motion.span>
+                    ))}
+                  </h1>
+                  <motion.p
+                    className="svcd-fitness-description"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.55,
+                      delay: prefersReducedMotion ? 0 : 0.48,
+                    }}
+                  >
+                    {service.fitnessHeroDescription ||
+                      "Discover a new way to stay active with energetic fitness sessions, expert guidance, and programs designed to help you feel stronger, healthier, and more confident."}
+                  </motion.p>
+                  <motion.div
+                    className="svcd-fitness-actions"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.55,
+                      delay: prefersReducedMotion ? 0 : 0.62,
+                    }}
+                  >
+                    <motion.button
+                      type="button"
+                      className="svcd-fitness-button svcd-fitness-button--primary"
+                      onClick={() => openServiceEnquiry("trial")}
+                      whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                    >
+                      {service.fitnessHeroPrimaryCta || "START YOUR FITNESS JOURNEY"}
+                      <span className="svcd-fitness-button-arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </motion.button>
+                    <motion.a
+                      href="#classes-schedule"
+                      className="svcd-fitness-button svcd-fitness-button--secondary"
+                      onClick={scrollToFitnessPrograms}
+                      whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                    >
+                      {service.fitnessHeroSecondaryCta || "Check Timing"}
+                    </motion.a>
+                  </motion.div>
+                </div>
+              </div>
+              <a
+                href="#classes-schedule"
+                className="svcd-fitness-scroll-indicator"
+                onClick={scrollToFitnessPrograms}
+                aria-label="Scroll to explore fitness programs"
+              >
+                <span>{service.fitnessHeroScrollText || "SCROLL TO EXPLORE"}</span>
+                <svg viewBox="0 0 16 24" fill="none" aria-hidden="true">
+                  <path d="M8 1v20m0 0 6-6m-6 6-6-6" />
+                </svg>
+              </a>
+            </>
+          ) : (
+            <>
           <div className="svcd-hero-theme-bg" style={{ background: theme.heroGradient }} />
           <div className="svcd-hero-overlay-grid" />
           <div className="container">
@@ -367,6 +500,8 @@ const ServiceDetail: React.FC = () => {
               </motion.div>
             </div>
           </div>
+            </>
+          )}
         </section>
 
         {service.stats && service.stats.length > 0 ? (
@@ -386,9 +521,12 @@ const ServiceDetail: React.FC = () => {
 
         {/* 1. Routine Choreographies With Us */}
         <ServiceVideoSection
-          badge="CHOREOGRAPHY"
-          title="Routine Choreographies With Us"
-          subtitle="Explore signature routine breakdowns and energetic choreography sessions taught at GDP."
+          badge={service.routineSectionBadge || "CHOREOGRAPHY"}
+          title={service.routineSectionTitle || "Routine Choreographies With Us"}
+          subtitle={
+            service.routineSectionSubtitle ||
+            "Explore signature routine breakdowns and energetic choreography sessions taught at GDP."
+          }
           videos={service.routineVideos || []}
           activeVideoId={activeVideoId}
           onPlayVideo={setActiveVideoId}
@@ -397,9 +535,12 @@ const ServiceDetail: React.FC = () => {
 
         {/* 2. Performed by Students */}
         <ServiceVideoSection
-          badge="STUDENT SHOWCASES"
-          title="Performed by Students"
-          subtitle="Watch our talented students shine in live performances, annual recitals, and studio showcases."
+          badge={service.studentSectionBadge || "STUDENT SHOWCASES"}
+          title={service.studentSectionTitle || "Performed by Students"}
+          subtitle={
+            service.studentSectionSubtitle ||
+            "Watch our talented students shine in live performances, annual recitals, and studio showcases."
+          }
           videos={service.studentVideos || []}
           activeVideoId={activeVideoId}
           onPlayVideo={setActiveVideoId}
@@ -408,9 +549,12 @@ const ServiceDetail: React.FC = () => {
 
         {/* 3. Why Students Love GDP */}
         <ServiceVideoSection
-          badge="STUDENT STORIES & REVIEWS"
-          title="Why Students Love GDP"
-          subtitle="Real experiences, transformations, and heartfelt reviews from students across the globe."
+          badge={service.testimonialSectionBadge || "STUDENT STORIES & REVIEWS"}
+          title={service.testimonialSectionTitle || "Why Students Love GDP"}
+          subtitle={
+            service.testimonialSectionSubtitle ||
+            "Real experiences, transformations, and heartfelt reviews from students across the globe."
+          }
           videos={service.testimonialVideos || []}
           activeVideoId={activeVideoId}
           onPlayVideo={setActiveVideoId}
@@ -445,7 +589,7 @@ const ServiceDetail: React.FC = () => {
             steps={service.processSteps}
             title={service.processTitle}
             subtitle={service.processSubtitle}
-            badge="HOW IT WORKS"
+            badge={service.processBadge || "HOW IT WORKS"}
             accentColor={theme.accent}
             accentRgb={theme.accentRgb}
           />
@@ -455,7 +599,7 @@ const ServiceDetail: React.FC = () => {
           <div className="container">
             <div className="svcd-booking-grid">
               <div className="svcd-booking-info">
-                <span className="svcd-section-badge">GET STARTED</span>
+                <span className="svcd-section-badge">{service.bookingBadge || "GET STARTED"}</span>
                 <h2 className="svcd-section-title svcd-booking-title">{service.bookingTitle}</h2>
                 <p className="svcd-booking-desc">{service.bookingDesc}</p>
                 <a
@@ -464,7 +608,7 @@ const ServiceDetail: React.FC = () => {
                   rel="noopener noreferrer"
                   className="svcd-whatsapp-btn"
                 >
-                  Chat on WhatsApp
+                  {service.bookingWhatsappText || "Chat on WhatsApp"}
                 </a>
               </div>
 
@@ -476,10 +620,13 @@ const ServiceDetail: React.FC = () => {
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               >
                 <div className="svcd-form-glow" />
-                <h3>Enquire about {service.title}</h3>
-                <p>Opens the same trial form, with {service.title} already selected.</p>
+                <h3>{service.bookingFormTitle || `Enquire about ${service.title}`}</h3>
+                <p>
+                  {service.bookingFormDescription ||
+                    `Opens the same trial form, with ${service.title} already selected.`}
+                </p>
                 <button type="button" className="svcd-submit-btn" onClick={() => openServiceEnquiry("trial")}>
-                  Book a free trial
+                  {service.bookingFormButton || "Book a free trial"}
                 </button>
               </motion.div>
             </div>
@@ -490,9 +637,10 @@ const ServiceDetail: React.FC = () => {
           <section className="svcd-faq-section section-padding">
             <div className="container">
               <div className="svcd-center-header">
-                <span className="svcd-section-badge">FAQ</span>
+                <span className="svcd-section-badge">{service.faqBadge || "FAQ"}</span>
                 <h2 className="svcd-section-title">
-                  Questions About <span className="svcd-accent-text">{service.title}</span>
+                  {service.faqTitlePrefix || "Questions About"}{" "}
+                  <span className="svcd-accent-text">{service.title}</span>
                 </h2>
               </div>
               <div className="faq-v3-list svcd-faq-list">
@@ -529,7 +677,7 @@ const ServiceDetail: React.FC = () => {
             >
               <h2 className="svc-final-cta-title">{service.finalCtaTitle}</h2>
               <Link to="/services" className="svc-btn-glow svcd-final-cta-btn">
-                VIEW ALL SERVICES
+                {service.finalCtaButton || "VIEW ALL SERVICES"}
               </Link>
             </motion.div>
           </div>

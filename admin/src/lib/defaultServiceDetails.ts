@@ -249,6 +249,7 @@ export function getDefaultServiceDetails(key: string) {
       bookingTitle: "Plan Your Dream Performance",
       bookingDesc: "Share your wedding dates, events, and vision. We'll craft choreography that matches your comfort level and celebration style.",
       ctaLabel: "BOOK WEDDING CONSULTATION",
+      finalCtaTitle: "EXPLORE MORE SERVICES",
       faq: [
         { q: "How far in advance should I book?", a: "We recommend booking at least 2–3 months before your wedding date for the best experience." },
         { q: "Can I do this online?", a: "Absolutely! Our virtual packages are delivered via Zoom with full-HD session recording for review." },
@@ -302,6 +303,7 @@ export function getDefaultServiceDetails(key: string) {
       bookingTitle: "Book Your Live Class Trial",
       bookingDesc: "Experience the energy of Garima Dance Productions live. Reserve your free trial slot in seconds.",
       ctaLabel: "BOOK A FREE TRIAL",
+      finalCtaTitle: "VIEW ALL PROGRAMS",
       faq: [
         { q: "What device do I need?", a: "Any laptop, tablet, or smartphone with Zoom installed and a stable internet connection." },
         { q: "What if I miss a live class?", a: "HD recordings of every session are uploaded to your dashboard within 2 hours." },
@@ -354,6 +356,7 @@ export function getDefaultServiceDetails(key: string) {
     bookingTitle: "Start Your Journey",
     bookingDesc: "Connect with our instructors and take your first step toward artistic excellence.",
     ctaLabel: "BOOK A CONSULTATION",
+    finalCtaTitle: isFitness ? "SEE ALL FITNESS OPTIONS" : "VIEW ALL SERVICES",
     faq: [
       { q: "Do I need previous dance experience?", a: "Not at all. We welcome dancers of every experience level." },
       { q: "How do I register?", a: "Fill in the consultation form or chat directly on WhatsApp with our team." },

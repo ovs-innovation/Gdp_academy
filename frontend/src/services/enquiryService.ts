@@ -17,6 +17,10 @@ export interface Enquiry {
   notes?: string;
   createdAt: string;
   updatedAt: string;
+  age?: number | null;
+  level?: string;
+  country?: string;
+  state?: string;
 }
 
 export interface CreateEnquiryData {
@@ -30,6 +34,10 @@ export interface CreateEnquiryData {
   workshopId?: string;
   classMode?: "online" | "offline";
   source?: EnquirySource;
+  age?: number;
+  level?: string;
+  country?: string;
+  state?: string;
 }
 
 // ================= CREATE ENQUIRY =================
