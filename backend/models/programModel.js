@@ -111,6 +111,10 @@ const courseSchema = new mongoose.Schema(
     workshopEndTime: String,
     zoomLink: String,
     workshopBanner: String,
+    youtubeSectionTitle: String,
+    youtubeSectionHighlight: String,
+    instagramSectionTitle: String,
+    instagramSectionHighlight: String,
 
     status: {
       type: String,

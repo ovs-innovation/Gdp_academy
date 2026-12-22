@@ -1357,6 +1357,25 @@
   margin-bottom: 18px;
 }
 
+.wsh2-review-stage__media {
+  width: min(100%, 640px);
+  aspect-ratio: 16 / 9;
+  margin: 0 auto 24px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: #050509;
+}
+
+.wsh2-review-stage__media iframe,
+.wsh2-review-stage__media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+}
+
 .wsh2-review-stage__quote p {
   font-size: clamp(17px, 2.2vw, 22px);
   line-height: 1.65;
@@ -1564,39 +1583,6 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.56);
-}
-
-/* ── 6. MOBILE STICKY CTA ── */
-.wsh2-sticky-cta {
-  display: none;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
-  background: rgba(6, 6, 10, 0.94);
-  backdrop-filter: blur(14px);
-  border-top: 1px solid rgba(99, 75, 250, 0.28);
-}
-
-.wsh2-sticky-cta__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.wsh2-sticky-cta__price strong {
-  font-size: 22px;
-  color: #ffffff;
-}
-
-.wsh2-sticky-cta__price span {
-  margin-left: 8px;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.45);
-  text-decoration: line-through;
 }
 
 @media (max-width: 959px) {
@@ -1881,9 +1867,6 @@
     padding: 22px 14px;
   }
 
-  .wsh2-sticky-cta {
-    display: block;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1907,37 +1890,26 @@
   }
 }
 
-/* ==========================================================================
-   Arched Scroll-Driven Card Conveyor ("WHY JOIN GDP WORKSHOPS")
-   ========================================================================== */
-
+/* Simple workshop benefits card slider */
 .wsh-arc-section {
-  padding: 0 0 64px;
+  position: relative;
+  overflow: hidden;
+  padding: 72px 0 80px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
-  background: #06060a;
+  background:
+    radial-gradient(ellipse 74% 55% at 20% 45%, rgba(99, 75, 250, 0.1), transparent 72%),
+    #06060a;
 }
 
-.wsh-arc-pin {
+.wsh-arc-shell {
   position: relative;
-  width: 100%;
-  height: 100dvh;
-  height: 100svh;
-  min-height: 620px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(92px, 11.5vh, 112px) 0 20px;
-  background:
-    radial-gradient(ellipse 74% 55% at 50% 52%, rgba(99, 75, 250, 0.12), transparent 72%),
-    #06060a;
 }
 
 .wsh-arc-ambient {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
-  z-index: 0;
 }
 
 .wsh-arc-ambient__orb {
@@ -1947,141 +1919,144 @@
 }
 
 .wsh-arc-ambient__orb--a {
-  width: 42vw;
-  height: 42vw;
-  max-width: 520px;
-  max-height: 520px;
   top: -10%;
   left: -8%;
-  background: radial-gradient(circle, rgba(99, 75, 250, 0.22) 0%, transparent 72%);
+  width: min(42vw, 520px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(99, 75, 250, 0.2) 0%, transparent 72%);
 }
 
 .wsh-arc-ambient__orb--b {
-  width: 38vw;
-  height: 38vw;
-  max-width: 460px;
-  max-height: 460px;
-  bottom: -12%;
   right: -6%;
-  background: radial-gradient(circle, rgba(30, 255, 228, 0.12) 0%, transparent 72%);
+  bottom: -12%;
+  width: min(38vw, 460px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(30, 255, 228, 0.1) 0%, transparent 72%);
 }
 
 .wsh-arc-head {
   position: relative;
-  z-index: 25;
+  z-index: 1;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 18px;
+  gap: 24px;
+  margin-bottom: 28px;
 }
 
 .wsh-arc-head__copy {
-  max-width: 560px;
+  max-width: 620px;
 }
 
 .wsh-arc-head__sub {
+  max-width: 560px;
   margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.68);
   font-size: 13.5px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.68);
 }
 
-.wsh-arc-head__right {
+.wsh-arc-controls {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
+  gap: 10px;
 }
 
-.wsh-arc-steps {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.wsh-arc-controls__count {
+  margin-right: 4px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.wsh-arc-step {
-  min-width: 34px;
-  height: 32px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.56);
-  font-family: var(--font-krona, 'Krona One', sans-serif);
-  font-size: 10.5px;
+.wsh-arc-controls__count span {
+  color: rgba(255, 255, 255, 0.48);
+  font-weight: 500;
+}
+
+.wsh-arc-control {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 160ms ease, border-color 160ms ease;
 }
 
-.wsh-arc-step:hover {
-  color: #ffffff;
+.wsh-arc-control:hover:not(:disabled) {
+  border-color: rgba(30, 255, 228, 0.55);
+  background: rgba(30, 255, 228, 0.1);
 }
 
-.wsh-arc-step.is-active {
-  background: linear-gradient(135deg, #634bfa 0%, #1effe4 100%);
-  color: #06060a;
-  font-weight: 800;
+.wsh-arc-control:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
-.wsh-arc-btn-tag {
-  font-style: normal;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: rgba(6, 6, 12, 0.35);
-  color: #1effe4;
-  font-size: 10px;
-  font-weight: 800;
-}
-
-/* Curved Track Stage */
 .wsh-arc-stage {
   position: relative;
-  flex: 1;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
   width: 100%;
-  min-height: 350px;
-  z-index: 10;
+  overflow-x: auto;
+  padding: 4px 2px 18px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wsh-arc-stage::-webkit-scrollbar {
+  display: none;
 }
 
 .wsh-arc-card {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: clamp(290px, 28.5vw, 410px);
-  height: clamp(340px, 52vh, 435px);
-  border-radius: 22px;
+  position: relative;
+  flex: 0 0 clamp(300px, 31vw, 390px);
+  height: clamp(360px, 46vh, 430px);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
   background: #121024;
-  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.65);
-  will-change: transform, opacity;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+  scroll-snap-align: start;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.wsh-arc-card.is-focused {
+.wsh-arc-card.is-focused,
+.wsh-arc-card:hover {
   border-color: rgba(30, 255, 228, 0.45);
-  box-shadow:
-    0 32px 74px rgba(0, 0, 0, 0.72),
-    0 0 42px rgba(99, 75, 250, 0.24);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.58);
+}
+
+.wsh-arc-card:focus-visible,
+.wsh-arc-control:focus-visible {
+  outline: 2px solid #1effe4;
+  outline-offset: 3px;
 }
 
 .wsh-arc-card__bg {
   position: absolute;
   inset: 0;
-  z-index: 0;
 }
 
 .wsh-arc-card__bg img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
-  display: block;
 }
 
 .wsh-arc-card__tint {
@@ -2095,21 +2070,23 @@
 .wsh-arc-card__scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top,
-      rgba(6, 6, 12, 0.94) 0%,
-      rgba(6, 6, 12, 0.45) 42%,
-      rgba(6, 6, 12, 0.14) 100%);
+  background: linear-gradient(
+    to top,
+    rgba(6, 6, 12, 0.94) 0%,
+    rgba(6, 6, 12, 0.45) 42%,
+    rgba(6, 6, 12, 0.14) 100%
+  );
   pointer-events: none;
 }
 
 .wsh-arc-card__content {
   position: relative;
   z-index: 2;
-  height: 100%;
-  padding: 22px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  height: 100%;
+  padding: 22px 24px;
 }
 
 .wsh-arc-card__top {
@@ -2120,22 +2097,22 @@
 }
 
 .wsh-arc-card__num {
+  color: rgba(255, 255, 255, 0.72);
   font-family: var(--font-krona, 'Krona One', sans-serif);
   font-size: 11px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.72);
 }
 
 .wsh-arc-card__pill {
   padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 999px;
   background: rgba(6, 6, 12, 0.56);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  color: #fff;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.4px;
+  backdrop-filter: blur(8px);
 }
 
 .wsh-arc-card__bottom {
@@ -2144,93 +2121,72 @@
 }
 
 .wsh-arc-card__eye {
+  margin-bottom: 5px;
+  color: #1effe4;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #1effe4;
-  margin-bottom: 5px;
 }
 
 .wsh-arc-card__bottom h3 {
+  margin: 0 0 8px;
+  color: #fff;
   font-family: var(--font-body);
   font-size: clamp(22px, 2.2vw, 28px);
   font-weight: 800;
   line-height: 1.15;
-  color: #ffffff;
-  margin: 0 0 8px;
 }
 
 .wsh-arc-card__summary {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
   font-size: 13.5px;
   line-height: 1.48;
-  color: rgba(255, 255, 255, 0.85);
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Bottom Progress Bar */
-.wsh-arc-progress {
-  position: relative;
-  z-index: 25;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-}
-
-.wsh-arc-progress__label {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.52);
-}
-
-.wsh-arc-progress__bar {
-  width: min(260px, 64vw);
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  overflow: hidden;
-}
-
-.wsh-arc-progress__fill {
-  width: 100%;
-  height: 100%;
-  transform-origin: left center;
-  transform: scaleX(0.04);
-  background: linear-gradient(90deg, #634bfa 0%, #1effe4 100%);
-  will-change: transform;
+  -webkit-line-clamp: 2;
 }
 
 @media (max-width: 959px) {
-  .wsh-arc-pin {
-    min-height: 560px;
-    padding: 76px 0 18px;
-  }
-
-  .wsh-arc-head__right {
-    width: 100%;
-    justify-content: space-between;
+  .wsh-arc-section {
+    padding: 58px 0 64px;
   }
 
   .wsh-arc-card {
-    width: clamp(275px, 66vw, 350px);
+    flex-basis: clamp(275px, 66vw, 350px);
     height: clamp(335px, 53vh, 410px);
   }
 }
 
 @media (max-width: 639px) {
+  .wsh-arc-section {
+    padding: 48px 0 54px;
+  }
+
+  .wsh-arc-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
   .wsh-arc-head__sub {
-    display: none;
+    display: block;
+    font-size: 12.5px;
+  }
+
+  .wsh-arc-controls {
+    align-self: flex-end;
+  }
+
+  .wsh-arc-stage {
+    gap: 14px;
   }
 
   .wsh-arc-card {
-    width: min(80vw, 315px);
+    flex-basis: min(84vw, 340px);
     height: clamp(340px, 56vh, 405px);
     border-radius: 18px;
   }
@@ -2248,32 +2204,9 @@
   }
 }
 
-/* Reduced-Motion Static Fallback for Arched Scroll Conveyor */
 @media (prefers-reduced-motion: reduce) {
-  .wsh-arc-pin {
-    height: auto;
-    min-height: 0;
-    padding: 64px 0 32px;
-  }
-
-  .wsh-arc-stage {
-    min-height: 0;
-    margin-top: 28px;
-    padding-inline: clamp(16px, 3vw, 40px);
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 18px;
-  }
-
+  .wsh-arc-control,
   .wsh-arc-card {
-    position: static;
-    width: 100%;
-    height: auto;
-    min-height: 360px;
-    opacity: 1 !important;
-  }
-
-  .wsh-arc-progress {
-    display: none;
+    transition: none;
   }
 }

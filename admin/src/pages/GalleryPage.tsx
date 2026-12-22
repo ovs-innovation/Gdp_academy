@@ -20,6 +20,9 @@ const GalleryPage = () => {
   const [caption, setCaption] = useState("");
   const [status, setStatus] = useState<"published" | "draft" | "archived">("published");
   const [isAdding, setIsAdding] = useState(false);
+  const [albumMode, setAlbumMode] = useState<"single" | "create" | "existing">("single");
+  const [albumTitle, setAlbumTitle] = useState("");
+  const [selectedAlbumId, setSelectedAlbumId] = useState("");
 
   const { toast } = useToast();
 
@@ -46,14 +49,35 @@ const GalleryPage = () => {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!url) return;
+    if (albumMode === "create" && !albumTitle.trim()) {
+      toast({ title: "Album name is required", variant: "destructive" });
+      return;
+    }
+    if (albumMode === "existing" && !selectedAlbumId) {
+      toast({ title: "Select an album", variant: "destructive" });
+      return;
+    }
 
     try {
+      const selectedAlbum = albumMode === "existing"
+        ? items.find((item) => item.albumId === selectedAlbumId)
+        : undefined;
       await GalleryItemAPI.create({
-        type,
+        type: albumMode === "single" ? type : "image",
         url,
         caption,
         status,
         order: items.length + 1,
+        ...(albumMode === "create" && {
+          albumId: crypto.randomUUID(),
+          albumTitle: albumTitle.trim(),
+          isAlbumCover: true,
+        }),
+        ...(albumMode === "existing" && {
+          albumId: selectedAlbumId,
+          albumTitle: selectedAlbum?.albumTitle || "Event Album",
+          isAlbumCover: false,
+        }),
       });
 
       toast({ title: "Gallery item added successfully" });
@@ -138,6 +162,7 @@ const GalleryPage = () => {
 
   const startEdit = (item: ApiGalleryItem) => {
     setEditingId(item._id);
+    setAlbumMode("single");
     setType(item.type);
     setUrl(item.url);
     setCaption(typeof item.caption === "string" ? item.caption : item.caption?.en || "");
@@ -150,7 +175,23 @@ const GalleryPage = () => {
     setUrl("");
     setCaption("");
     setStatus("published");
+    setAlbumMode("single");
+    setAlbumTitle("");
+    setSelectedAlbumId("");
   };
+
+  const albums = Array.from(
+    items.reduce((result, item) => {
+      if (item.albumId && !result.has(item.albumId)) {
+        result.set(item.albumId, {
+          id: item.albumId,
+          title: item.albumTitle || "Event Album",
+        });
+      }
+      return result;
+    }, new Map<string, { id: string; title: string }>()),
+    ([, album]) => album,
+  );
 
   return (
     <AdminLayout>
@@ -158,7 +199,7 @@ const GalleryPage = () => {
         <div className="flex items-center justify-between animate-fade-in">
           <div>
             <h1 className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">Photos & Videos Gallery</h1>
-            <p className="mt-1 text-muted-foreground">The photos and videos shown on the website /gallery page — add them here by pasting a link.</p>
+            <p className="mt-1 text-muted-foreground">Manage photos and videos shown on the website /gallery page. Create an event album with a cover image, then add its photos.</p>
           </div>
           {!isAdding && !editingId && (
             <Button onClick={() => { setIsAdding(true); resetForm(); }} className="gap-2 gradient-primary text-primary-foreground hover:opacity-90">
@@ -174,13 +215,59 @@ const GalleryPage = () => {
               {editingId ? "Edit Gallery Item" : "Add Gallery Media Item"}
             </h3>
             <form onSubmit={editingId ? (e) => { e.preventDefault(); handleUpdate(editingId); } : handleCreate} className="space-y-4">
+              {!editingId && (
+                <div className="space-y-2">
+                  <Label htmlFor="album-mode">Gallery item</Label>
+                  <select
+                    id="album-mode"
+                    value={albumMode}
+                    onChange={(e) => setAlbumMode(e.target.value as typeof albumMode)}
+                    className="w-full rounded-md border border-input bg-muted/50 p-2.5 text-foreground text-sm"
+                  >
+                    <option value="single">Single image or video</option>
+                    <option value="create">Create event album (cover image)</option>
+                    <option value="existing" disabled={albums.length === 0}>Add image to an album</option>
+                  </select>
+                </div>
+              )}
+              {albumMode === "create" && !editingId && (
+                <div className="space-y-2">
+                  <Label htmlFor="album-title">Event / album name</Label>
+                  <Input
+                    id="album-title"
+                    value={albumTitle}
+                    onChange={(e) => setAlbumTitle(e.target.value)}
+                    placeholder="e.g. Kathak Classical Recital 2026"
+                    className="bg-muted/50"
+                    required
+                  />
+                </div>
+              )}
+              {albumMode === "existing" && !editingId && (
+                <div className="space-y-2">
+                  <Label htmlFor="existing-album">Choose album</Label>
+                  <select
+                    id="existing-album"
+                    value={selectedAlbumId}
+                    onChange={(e) => setSelectedAlbumId(e.target.value)}
+                    className="w-full rounded-md border border-input bg-muted/50 p-2.5 text-foreground text-sm"
+                    required
+                  >
+                    <option value="">Select an album</option>
+                    {albums.map((album) => (
+                      <option key={album.id} value={album.id}>{album.title}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="type">Media Type</Label>
                   <select
                     id="type"
-                    value={type}
+                    value={albumMode === "single" ? type : "image"}
                     onChange={(e: any) => setType(e.target.value)}
+                    disabled={albumMode !== "single"}
                     className="w-full rounded-md border border-input bg-muted/50 p-2.5 text-foreground text-sm"
                   >
                     <option value="image">Image</option>
@@ -207,6 +294,8 @@ const GalleryPage = () => {
                 hint="Direct URL — paste an image (.jpg, .png) or video (.mp4) link"
                 value={url}
                 onChange={setUrl}
+                mediaType={albumMode === "single" ? type : "image"}
+                uploadFolder="gdp-gallery"
               />
 
               <div className="space-y-2">
@@ -293,8 +382,9 @@ const GalleryPage = () => {
                 <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
                   <div>
                     <p className="text-sm font-semibold text-foreground line-clamp-2">
-                      {typeof item.caption === "string" ? item.caption : item.caption?.en || "(No Caption)"}
+                      {item.albumTitle || (typeof item.caption === "string" ? item.caption : item.caption?.en) || "(No Caption)"}
                     </p>
+                    {item.albumId && <p className="text-xs text-primary mt-1">Album photo{item.isAlbumCover ? " · Cover" : ""}</p>}
                     <p className="text-xs text-muted-foreground mt-1">Order: {item.order}</p>
                   </div>
 

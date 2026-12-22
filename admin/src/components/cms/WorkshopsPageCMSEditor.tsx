@@ -74,7 +74,7 @@ export function WorkshopsPageCMSEditor({ content, onChange }: Props) {
   const addTestimonial = () => {
     onChange("testimonials", [
       ...c.testimonials,
-      { name: "Student name", role: "GDP Student", quote: "Write their review here." },
+      { name: "Student name", role: "GDP Student", quote: "Write their review here.", videoUrl: "" },
     ]);
   };
 
@@ -124,6 +124,58 @@ export function WorkshopsPageCMSEditor({ content, onChange }: Props) {
           </div>
         </div>
       </div>
+
+      <CMSSection
+        title="Workshop Detail Video Headings"
+        description="Edit the headings shown above YouTube Shorts and Instagram videos on each workshop detail page."
+        websiteLocation="/workshops/[workshop] → video sections"
+        defaultOpen
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-3.5">
+            <p className="text-sm font-semibold text-foreground">YouTube Shorts</p>
+            <div className="space-y-2">
+              <Label>Heading</Label>
+              <Input
+                value={c.youtubeSectionTitle}
+                onChange={(e) => onChange("youtubeSectionTitle", e.target.value)}
+                className="bg-muted/50"
+                placeholder={d.youtubeSectionTitle}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Highlighted text</Label>
+              <Input
+                value={c.youtubeSectionHighlight}
+                onChange={(e) => onChange("youtubeSectionHighlight", e.target.value)}
+                className="bg-muted/50"
+                placeholder={d.youtubeSectionHighlight}
+              />
+            </div>
+          </div>
+          <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-3.5">
+            <p className="text-sm font-semibold text-foreground">Instagram Reels</p>
+            <div className="space-y-2">
+              <Label>Heading</Label>
+              <Input
+                value={c.instagramSectionTitle}
+                onChange={(e) => onChange("instagramSectionTitle", e.target.value)}
+                className="bg-muted/50"
+                placeholder={d.instagramSectionTitle}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Highlighted text</Label>
+              <Input
+                value={c.instagramSectionHighlight}
+                onChange={(e) => onChange("instagramSectionHighlight", e.target.value)}
+                className="bg-muted/50"
+                placeholder={d.instagramSectionHighlight}
+              />
+            </div>
+          </div>
+        </div>
+      </CMSSection>
 
       <CMSSection
         title="Top Offer & Announcement Banner"
@@ -507,6 +559,14 @@ export function WorkshopsPageCMSEditor({ content, onChange }: Props) {
                 onChange={(e) => patchTestimonial(i, { quote: e.target.value })}
                 className="bg-muted/50 min-h-[70px]"
                 placeholder="Quote"
+              />
+              <MediaUrlField
+                label="Review video (optional)"
+                hint="Upload a video or paste a YouTube link. The quote, name, and role will appear with it."
+                value={t.videoUrl || ""}
+                onChange={(videoUrl) => patchTestimonial(i, { videoUrl })}
+                mediaType="video"
+                uploadFolder="workshops/reviews"
               />
               <div className="grid gap-2 md:grid-cols-2">
                 <Input

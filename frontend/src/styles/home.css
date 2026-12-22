@@ -370,7 +370,7 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: flex-start;
-  gap: 28px;
+  gap: 42px;
   width: max-content;
   padding: 4px 4px 48px;
 }
@@ -453,16 +453,18 @@
 }
 
 .service-card-footer {
-  width: fit-content;
-  max-width: 258px;
+  box-sizing: border-box;
+  width: 258px;
+  max-width: calc(100% - 12px);
   height: 56px;
   min-height: 56px;
   max-height: 56px;
-  position: absolute;
-  left: 50%;
-  bottom: -28px;
-  transform: translateX(-50%);
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
   z-index: 3;
+  margin-top: 18px;
   padding: 0 14px;
   text-align: left;
   background: #3f31bf;
@@ -488,9 +490,16 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-width: 0;
   width: auto;
   max-width: 200px;
+}
+
+#services .service-card-footer h3 {
+  background-image: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
 }
 
 /* Below-fold sections — skip layout work until near viewport */
@@ -1145,7 +1154,7 @@
     bottom: auto;
     transform: none;
     margin-top: 14px;
-    width: max-content;
+    width: 250px;
     max-width: 250px;
     height: auto;
     min-height: 48px;
@@ -1171,6 +1180,7 @@
   .service-card-footer h3 {
     font-size: 13px;
     max-width: 172px;
+    min-width: 0;
     white-space: normal;
     word-break: break-word;
   }

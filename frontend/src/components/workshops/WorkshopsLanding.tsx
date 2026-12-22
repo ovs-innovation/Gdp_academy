@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEnquiryPopup } from '../../contexts/EnquiryPopupContext';
 import { intentFromContactUrl } from '../../lib/trialEnquiry';
 import type { WorkshopsPageContent } from '../../lib/workshopsPageCms';
+import { extractYoutubeVideoId, normalizeVideoSource } from '../../utils/mediaUrl';
 import WorkshopScrollShowcase from './WorkshopScrollShowcase';
 
 type Props = {
@@ -98,8 +98,6 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
   const featuredIntent = intentFromContactUrl(content.ctaLink, content.featuredTitle);
   const [activeReviewIdx, setActiveReviewIdx] = useState(0);
   const [reviewPaused, setReviewPaused] = useState(false);
-  const [showStickyMobile, setShowStickyMobile] = useState(false);
-  const heroRef = useRef<HTMLElement>(null);
 
   const stars = useMemo(
     () =>
@@ -108,18 +106,6 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
       ),
     [content.socialProofStars],
   );
-
-  // Only reveal sticky mobile bottom bar after scrolling past the hero CTA
-  useEffect(() => {
-    const heroEl = heroRef.current;
-    if (!heroEl || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setShowStickyMobile(!entry.isIntersecting),
-      { threshold: 0.1 },
-    );
-    observer.observe(heroEl);
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     if (reviewPaused || content.testimonials.length <= 1) return;
@@ -145,6 +131,12 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
   }, [content.featuredBadges, content.instituteTags, content.trustedByText, content.socialProofReviews]);
 
   const activeReview = content.testimonials[activeReviewIdx] || content.testimonials[0];
+  const activeReviewVideo = activeReview?.videoUrl
+    ? normalizeVideoSource(activeReview.videoUrl)
+    : '';
+  const activeReviewYoutubeId = activeReviewVideo
+    ? extractYoutubeVideoId(activeReviewVideo)
+    : null;
 
   const briefDescription = (() => {
     const text = content.featuredDescription.trim();
@@ -160,7 +152,7 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
   return (
     <div className="wsh2-root">
       {/* ── 1. EDITORIAL "DANCE STUDIO" LAYERED POSTER HERO ── */}
-      <section className="wsh2-poster-hero" id="featured" ref={heroRef}>
+      <section className="wsh2-poster-hero" id="featured">
         {/* Atmospheric Purple Spotlight Clouds */}
         <div className="wsh2-poster-hero__sky" aria-hidden="true">
           <div className="wsh2-poster-hero__cloud wsh2-poster-hero__cloud--1" />
@@ -272,7 +264,7 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
       {/* ── 2. UPCOMING LIVE SESSIONS (VIP EVENT PASSES) ── */}
       {children}
 
-      {/* ── 3. ARCHED SCROLL-DRIVEN CONVEYOR ("WHY JOIN GDP WORKSHOPS") ── */}
+      {/* ── 3. WORKSHOP BENEFITS CARD SLIDER ── */}
       <WorkshopScrollShowcase
         content={content}
         featuredIntent={featuredIntent}
@@ -310,6 +302,20 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
                     transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                   >
                     <span className="wsh2-review-stage__stars" aria-hidden="true">{stars}</span>
+                    {activeReviewVideo && (
+                      <div className="wsh2-review-stage__media">
+                        {activeReviewYoutubeId ? (
+                          <iframe
+                            src={`https://www.youtube-nocookie.com/embed/${activeReviewYoutubeId}`}
+                            title={`Review video by ${activeReview.name}`}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        ) : (
+                          <video src={activeReviewVideo} controls playsInline preload="metadata" />
+                        )}
+                      </div>
+                    )}
                     <p>&ldquo;{activeReview.quote}&rdquo;</p>
                     <footer>
                       <span className="wsh2-review-avatar">{getInitials(activeReview.name)}</span>
@@ -407,30 +413,6 @@ const WorkshopsLanding: React.FC<Props> = ({ content, children }) => {
         </div>
       </section>
 
-      {/* Mobile Sticky Bottom CTA — only visible after scrolling past Hero */}
-      {showStickyMobile && (
-        <div className="wsh2-sticky-cta">
-          <div className="container wsh2-sticky-cta__inner">
-            <div className="wsh2-sticky-cta__price">
-              <strong>{content.featuredPrice}</strong>
-              {content.featuredOriginalPrice && <span>{content.featuredOriginalPrice}</span>}
-            </div>
-            {featuredIntent ? (
-              <button
-                type="button"
-                className="wsh2-primary-btn wsh2-primary-btn--sm"
-                onClick={() => openEnquiry(featuredIntent)}
-              >
-                {content.ctaText}
-              </button>
-            ) : (
-              <Link to={content.ctaLink} className="wsh2-primary-btn wsh2-primary-btn--sm">
-                {content.ctaText}
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

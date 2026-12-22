@@ -5,6 +5,7 @@
   --primary-color: #634BFA;
   --accent-color: #1EFFE4;
   --highlight-gradient: linear-gradient(90deg, #ffffff 0%, #ffffff 22%, #bfe6f7 55%, #0077b6 100%);
+  --heading-gradient: linear-gradient(100deg, #078fc7 0%, #36b8e4 52%, #f7fdff 100%);
   --gradient-primary: linear-gradient(135deg, #634BFA 0%, #1EFFE4 100%);
   --theme-purple: #634bfa;
   --svc-purple: #634bfa;
@@ -46,6 +47,17 @@ h1, h2, h3 {
 h4, h5, h6 {
   font-family: var(--font-body);
   font-weight: 700;
+}
+
+/* Apply the site heading gradient without changing the hero or video-section titles. */
+:is(h1, h2, h3, h4, h5, h6):not(.hero-welcome-title):not(.insta-title),
+:is(h1, h2, h3, h4, h5, h6):not(.hero-welcome-title):not(.insta-title)
+  :is(span, a, strong, em, b, small) {
+  background-image: var(--heading-gradient) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: #168fc4 !important;
 }
 
 a {

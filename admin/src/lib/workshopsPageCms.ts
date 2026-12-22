@@ -14,6 +14,7 @@ export type WorkshopTestimonial = {
   name: string;
   role: string;
   quote: string;
+  videoUrl?: string;
 };
 
 export type WorkshopStat = {
@@ -44,6 +45,10 @@ export type WorkshopsPageContent = {
   valuesSectionTitle: string;
   valuesSectionHighlight: string;
   valuesSectionSubtitle: string;
+  youtubeSectionTitle: string;
+  youtubeSectionHighlight: string;
+  instagramSectionTitle: string;
+  instagramSectionHighlight: string;
   valueBlocks: WorkshopValueBlock[];
   testimonialsHeading: string;
   testimonialsSubheading: string;
@@ -92,7 +97,11 @@ export const DEFAULT_WORKSHOPS_PAGE: WorkshopsPageContent = {
   valuesSectionTitle: "Why join",
   valuesSectionHighlight: "GDP workshops",
   valuesSectionSubtitle:
-    "Scroll to glide through what students learn, build, and walk away with inside every Garima Dance Productions workshop.",
+    "Explore what students learn, build, and take away from every Garima Dance Productions workshop.",
+  youtubeSectionTitle: "Workshop highlights",
+  youtubeSectionHighlight: "on YouTube Shorts",
+  instagramSectionTitle: "Behind the moves",
+  instagramSectionHighlight: "on Instagram",
   valueBlocks: [
     {
       eyebrow: "Become Stage Ready",
@@ -276,6 +285,7 @@ export function mergeWorkshopsPageContent(
             name,
             role: asString((item as WorkshopTestimonial).role, "GDP Student"),
             quote,
+            videoUrl: asString((item as WorkshopTestimonial).videoUrl, ""),
           };
         })
         .filter(Boolean) as WorkshopTestimonial[]
@@ -316,6 +326,10 @@ export function mergeWorkshopsPageContent(
     valuesSectionTitle: asString(raw.valuesSectionTitle, d.valuesSectionTitle),
     valuesSectionHighlight: asString(raw.valuesSectionHighlight, d.valuesSectionHighlight),
     valuesSectionSubtitle: asString(raw.valuesSectionSubtitle, d.valuesSectionSubtitle),
+    youtubeSectionTitle: asString(raw.youtubeSectionTitle, d.youtubeSectionTitle),
+    youtubeSectionHighlight: asString(raw.youtubeSectionHighlight, d.youtubeSectionHighlight),
+    instagramSectionTitle: asString(raw.instagramSectionTitle, d.instagramSectionTitle),
+    instagramSectionHighlight: asString(raw.instagramSectionHighlight, d.instagramSectionHighlight),
     valueBlocks: valueBlocks.length ? valueBlocks : d.valueBlocks,
     testimonialsHeading: asString(raw.testimonialsHeading, d.testimonialsHeading),
     testimonialsSubheading: asString(raw.testimonialsSubheading, d.testimonialsSubheading),

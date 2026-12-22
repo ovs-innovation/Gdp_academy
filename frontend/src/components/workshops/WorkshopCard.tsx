@@ -18,6 +18,10 @@ export interface WorkshopItem {
   workshopDate?: string;
   workshopTime?: string;
   workshopEndTime?: string;
+  youtubeSectionTitle?: string;
+  youtubeSectionHighlight?: string;
+  instagramSectionTitle?: string;
+  instagramSectionHighlight?: string;
   price?: number | string;
   description?: string | { en?: string;[key: string]: string };
   workshopBanner?: string;

@@ -14,6 +14,8 @@ import { DEFAULT_ROUTINE_VIDEOS } from '../lib/serviceDetail';
 import { normalizeHomeContent } from '../lib/homeCms';
 import { DEFAULT_YOUTUBE_CHANNEL_URL, resolveYoutubeChannelUrl } from '../utils/socialLinks';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { usePageContent } from '../hooks/usePageContent';
+import { normalizeWorkshopsPageContent } from '../lib/workshopsPageCms';
 import '../styles/workshops.css';
 import '../styles/home.css';
 
@@ -42,6 +44,8 @@ const WorkshopDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { openEnquiry } = useEnquiryPopup();
   const { appSettings, homePage } = useSiteData();
+  const { content: workshopsContent } = usePageContent('workshops');
+  const workshopsPage = normalizeWorkshopsPageContent(workshopsContent as Record<string, unknown>);
 
   const [workshop, setWorkshop] = useState<(Program & WorkshopItem) | null>(null);
   const [loading, setLoading] = useState(true);
@@ -299,8 +303,8 @@ const WorkshopDetail: React.FC = () => {
             shorts={youtubeShorts}
             channel={youtubeChannel}
             channelUrl={youtubeChannelUrl}
-            sectionTitle="Workshop highlights"
-            sectionHighlight="on YouTube Shorts"
+            sectionTitle={workshop.youtubeSectionTitle || workshopsPage.youtubeSectionTitle}
+            sectionHighlight={workshop.youtubeSectionHighlight || workshopsPage.youtubeSectionHighlight}
             activeVideoId={activeVideoId}
             setActiveVideoId={setActiveVideoId}
           />
@@ -309,8 +313,8 @@ const WorkshopDetail: React.FC = () => {
             <InstagramReelsSection
               reels={homeContent.instagramPosts}
               handle={instagramHandle}
-              sectionTitle="Behind the moves"
-              sectionHighlight="on Instagram"
+              sectionTitle={workshop.instagramSectionTitle || workshopsPage.instagramSectionTitle}
+              sectionHighlight={workshop.instagramSectionHighlight || workshopsPage.instagramSectionHighlight}
               activeVideoId={activeVideoId}
               setActiveVideoId={setActiveVideoId}
             />

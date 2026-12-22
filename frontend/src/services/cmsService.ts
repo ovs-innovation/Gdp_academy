@@ -138,6 +138,9 @@ export interface GalleryItem {
   type: "image" | "video";
   url: string;
   caption?: string;
+  albumId?: string;
+  albumTitle?: string;
+  isAlbumCover?: boolean;
   order: number;
   status: "published" | "draft" | "archived";
 }

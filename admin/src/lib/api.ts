@@ -346,6 +346,10 @@ export interface ApiProgram {
   workshopEndTime?: string;
   zoomLink?: string;
   workshopBanner?: string;
+  youtubeSectionTitle?: string;
+  youtubeSectionHighlight?: string;
+  instagramSectionTitle?: string;
+  instagramSectionHighlight?: string;
   recordedClasses?: RecordedClassItem[];
   previewVideo?: string;
   createdBy: ApiUser | string;
@@ -373,6 +377,10 @@ export const ProgramsAPI = {
     workshopEndTime?: string;
     zoomLink?: string;
     workshopBanner?: string;
+    youtubeSectionTitle?: string;
+    youtubeSectionHighlight?: string;
+    instagramSectionTitle?: string;
+    instagramSectionHighlight?: string;
     recordedClasses?: RecordedClassItem[];
     previewVideo?: string;
   }) =>
@@ -394,6 +402,10 @@ export const ProgramsAPI = {
     workshopEndTime?: string;
     zoomLink?: string;
     workshopBanner?: string;
+    youtubeSectionTitle?: string;
+    youtubeSectionHighlight?: string;
+    instagramSectionTitle?: string;
+    instagramSectionHighlight?: string;
     recordedClasses?: RecordedClassItem[];
     previewVideo?: string;
   }) =>
@@ -1121,6 +1133,9 @@ export interface ApiGalleryItem {
   type: "image" | "video";
   url: string;
   caption?: string | Record<string, string>;
+  albumId?: string;
+  albumTitle?: string;
+  isAlbumCover?: boolean;
   order: number;
   status: "published" | "draft" | "archived";
   createdAt?: string;

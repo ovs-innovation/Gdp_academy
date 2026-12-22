@@ -85,6 +85,10 @@ const WorkshopsManagementPage = () => {
     instructorName: '',
     venue: '',
     level: '',
+    youtubeSectionTitle: '',
+    youtubeSectionHighlight: '',
+    instagramSectionTitle: '',
+    instagramSectionHighlight: '',
     highlights: '',
     curriculum: [] as Array<{ title: string; description: string }>,
     faqs: [] as Array<{ question: string; answer: string }>,
@@ -131,6 +135,10 @@ const WorkshopsManagementPage = () => {
         instructorName: (workshop as any).instructorName || '',
         venue: (workshop as any).venue || '',
         level: (workshop as any).level || '',
+        youtubeSectionTitle: workshop.youtubeSectionTitle || '',
+        youtubeSectionHighlight: workshop.youtubeSectionHighlight || '',
+        instagramSectionTitle: workshop.instagramSectionTitle || '',
+        instagramSectionHighlight: workshop.instagramSectionHighlight || '',
         highlights: Array.isArray((workshop as any).highlights)
           ? (workshop as any).highlights
               .map((h: any) => (typeof h === 'string' ? h : getLanguageValue(h)))
@@ -167,6 +175,10 @@ const WorkshopsManagementPage = () => {
         instructorName: '',
         venue: '',
         level: '',
+        youtubeSectionTitle: '',
+        youtubeSectionHighlight: '',
+        instagramSectionTitle: '',
+        instagramSectionHighlight: '',
         highlights: '',
         curriculum: [],
         faqs: [],
@@ -193,6 +205,10 @@ const WorkshopsManagementPage = () => {
       instructorName: '',
       venue: '',
       level: '',
+      youtubeSectionTitle: '',
+      youtubeSectionHighlight: '',
+      instagramSectionTitle: '',
+      instagramSectionHighlight: '',
       highlights: '',
       curriculum: [],
       faqs: [],
@@ -216,6 +232,10 @@ const WorkshopsManagementPage = () => {
         price: formData.price ? Number(formData.price) : undefined,
         instructorName: formData.instructorName.trim() || undefined,
         venue: formData.venue.trim() || undefined,
+        youtubeSectionTitle: formData.youtubeSectionTitle.trim(),
+        youtubeSectionHighlight: formData.youtubeSectionHighlight.trim(),
+        instagramSectionTitle: formData.instagramSectionTitle.trim(),
+        instagramSectionHighlight: formData.instagramSectionHighlight.trim(),
         level: formData.level
           ? formData.level.trim().toLowerCase().replace(/\s+/g, '_')
           : undefined,
@@ -569,6 +589,53 @@ const WorkshopsManagementPage = () => {
                       <SelectItem value="advanced">Advanced</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+              </div>
+
+              <div className="space-y-3 border-t border-border pt-4">
+                <div>
+                  <p className="text-sm font-semibold">YouTube &amp; Instagram Headings</p>
+                  <p className="text-xs text-muted-foreground">
+                    Customize the two heading lines for this workshop. Leave a field blank to use the Workshops page default.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="youtubeSectionTitle">YouTube heading - line 1</Label>
+                    <Input
+                      id="youtubeSectionTitle"
+                      value={formData.youtubeSectionTitle}
+                      onChange={(e) => setFormData({ ...formData, youtubeSectionTitle: e.target.value })}
+                      placeholder="Workshop highlights"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="youtubeSectionHighlight">YouTube heading - line 2</Label>
+                    <Input
+                      id="youtubeSectionHighlight"
+                      value={formData.youtubeSectionHighlight}
+                      onChange={(e) => setFormData({ ...formData, youtubeSectionHighlight: e.target.value })}
+                      placeholder="on YouTube Shorts"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="instagramSectionTitle">Instagram heading - line 1</Label>
+                    <Input
+                      id="instagramSectionTitle"
+                      value={formData.instagramSectionTitle}
+                      onChange={(e) => setFormData({ ...formData, instagramSectionTitle: e.target.value })}
+                      placeholder="Behind the moves"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="instagramSectionHighlight">Instagram heading - line 2</Label>
+                    <Input
+                      id="instagramSectionHighlight"
+                      value={formData.instagramSectionHighlight}
+                      onChange={(e) => setFormData({ ...formData, instagramSectionHighlight: e.target.value })}
+                      placeholder="on Instagram"
+                    />
+                  </div>
                 </div>
               </div>
 

@@ -12,6 +12,7 @@ export type WorkshopTestimonial = {
   name: string;
   role: string;
   quote: string;
+  videoUrl?: string;
 };
 
 export type WorkshopStat = {
@@ -56,6 +57,10 @@ export type WorkshopsPageContent = {
   valuesSectionTitle: string;
   valuesSectionHighlight: string;
   valuesSectionSubtitle: string;
+  youtubeSectionTitle: string;
+  youtubeSectionHighlight: string;
+  instagramSectionTitle: string;
+  instagramSectionHighlight: string;
 };
 
 export const DEFAULT_WORKSHOPS_PAGE: WorkshopsPageContent = {
@@ -211,7 +216,11 @@ export const DEFAULT_WORKSHOPS_PAGE: WorkshopsPageContent = {
   valuesSectionTitle: 'Why join',
   valuesSectionHighlight: 'GDP workshops',
   valuesSectionSubtitle:
-    'Scroll to glide through what students learn, build, and walk away with inside every Garima Dance Productions workshop.',
+    'Explore what students learn, build, and take away from every Garima Dance Productions workshop.',
+  youtubeSectionTitle: 'Workshop highlights',
+  youtubeSectionHighlight: 'on YouTube Shorts',
+  instagramSectionTitle: 'Behind the moves',
+  instagramSectionHighlight: 'on Instagram',
 };
 
 const asString = (v: unknown, fallback: string) =>
@@ -279,6 +288,7 @@ const asTestimonials = (
         name,
         role: asString(o.role, 'GDP Student'),
         quote,
+        videoUrl: asString(o.videoUrl, ''),
       };
     })
     .filter(Boolean) as WorkshopTestimonial[];
@@ -351,5 +361,9 @@ export function normalizeWorkshopsPageContent(
     valuesSectionTitle: asString(raw.valuesSectionTitle, d.valuesSectionTitle),
     valuesSectionHighlight: asString(raw.valuesSectionHighlight, d.valuesSectionHighlight),
     valuesSectionSubtitle: asString(raw.valuesSectionSubtitle, d.valuesSectionSubtitle),
+    youtubeSectionTitle: asString(raw.youtubeSectionTitle, d.youtubeSectionTitle),
+    youtubeSectionHighlight: asString(raw.youtubeSectionHighlight, d.youtubeSectionHighlight),
+    instagramSectionTitle: asString(raw.instagramSectionTitle, d.instagramSectionTitle),
+    instagramSectionHighlight: asString(raw.instagramSectionHighlight, d.instagramSectionHighlight),
   };
 }
