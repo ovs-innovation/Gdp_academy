@@ -28,7 +28,10 @@ jobs:
             git reset --hard origin/main
 
             echo "Rebuilding and restarting Docker containers..."
-            docker compose up -d --build
+            docker compose build backend
+            docker compose build frontend
+            docker compose build admin
+            docker compose up -d
 
             echo "Cleaning dangling images..."
             docker image prune -f
