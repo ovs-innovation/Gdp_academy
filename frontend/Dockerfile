@@ -7,7 +7,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install dependencies
-RUN npm install
+RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
 # Copy the rest of the application
 COPY . .
