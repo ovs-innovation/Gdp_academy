@@ -289,6 +289,8 @@ const Header: React.FC = () => {
           </div>
         </Link>
 
+        <div className="mobile-header-spacer" aria-hidden="true" />
+
         <nav className="desktop-nav">
           <ul className="nav-list">
             {navLinks.map((link) => {

@@ -1,527 +1,573 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { ArrowDownRight, ArrowUpRight, Play, X } from 'lucide-react';
 import Layout from '../components/layout/Layout';
-import { useEnquiryPopup } from '../contexts/EnquiryPopupContext';
 import SEO from '../components/SEO';
-import { getPageContentBySlug } from '../services/cmsService';
+import { useEnquiryPopup } from '../contexts/EnquiryPopupContext';
+import { usePageContent } from '../hooks/usePageContent';
 import '../styles/about.css';
 
-type StatItem = { number: string; label: string };
-type PillarItem = { num: string; title: string; text: string };
-type EcosystemItem = { title: string; text: string };
+const ease = [0.22, 1, 0.36, 1] as const;
 
-interface AboutContent {
-  storyTitle: string;
-  storyText: string;
-  missionTitle: string;
-  missionText: string;
-  heroText: string;
-  heroHighlights: Array<{ text: string }>;
-  stats: StatItem[];
-  pillars: PillarItem[];
-  ecosystem: EcosystemItem[];
-  ctaTitle: string;
-  ctaText: string;
-  ctaButtonText: string;
-  heroVideoUrl: string;
+const DEFAULT_MANIFESTO =
+  'We make space for every kind of dancer. A place to find your rhythm, honour where movement comes from, and bring something of your own to the stage.';
+
+const DEFAULT_STATS = [
+  { number: '5,000+', label: 'Students' },
+  { number: '15+', label: 'Production shows' },
+  { number: 'All age groups', label: 'A place to begin' },
+  { number: 'Classical to commercial', label: 'Every style, every story' },
+];
+
+const DEFAULT_CHAPTERS = [
+  {
+    number: '01',
+    title: 'The Origin',
+    text: 'GDP began with a simple belief: dance belongs to everyone. What started as a way to share movement has grown into a welcoming studio where people of all ages can learn, create, and find their confidence.',
+  },
+  {
+    number: '02',
+    title: 'Honouring roots, making room for what’s next',
+    text: 'We hold space for the forms and traditions that came before us, while staying curious about the sounds and styles shaping dance today. The best of both worlds can share the same floor.',
+  },
+  {
+    number: '03',
+    title: 'The production vision',
+    text: 'A class can become a performance, a rehearsal can become a film, and a group of dancers can become a cast. We bring the work to life on stage and on camera, together.',
+  },
+];
+
+const DEFAULT_CRAFT_ITEMS = [
+  {
+    title: 'Choreography & Style',
+    description: 'From the first count to the final formation, build a style that feels like yours. Rooted in technique, alive with personality.',
+    image: 'photo-1508700115892-45ecd05ae2ad',
+    alt: 'Dancer moving across a dark stage',
+  },
+  {
+    title: 'Stage Presence',
+    description: 'Learn to hold a room with intention, expression, and the confidence to take your place in the spotlight.',
+    image: 'photo-1504609813442-a8924e83f76e',
+    alt: 'Performers dancing together under stage lights',
+  },
+  {
+    title: 'Dynamic Groove',
+    description: 'Find the beat beneath the beat. Explore musicality, control, and the joy of moving with the whole track.',
+    image: 'photo-1547153760-18fc86324498',
+    alt: 'Dancer caught mid-movement',
+  },
+  {
+    title: 'Live Productions',
+    description: 'Take your practice beyond the studio with rehearsals, productions, and real moments in front of an audience.',
+    image: 'photo-1501386761578-eac5c94b800a',
+    alt: 'Live performance with a crowd and stage lighting',
+  },
+];
+
+const DEFAULT_MENTORS = [
+  {
+    name: 'Garima',
+    specialty: 'Founder & Artistic Director',
+    image: 'photo-1534528741775-53994a69daeb',
+    alt: 'Portrait placeholder for Garima, founder of GDP',
+    className: 'about-mentor--founder',
+  },
+  {
+    name: 'GDP Faculty',
+    specialty: 'Bollywood & Contemporary',
+    image: 'photo-1500648767791-00dcc994a43e',
+    alt: 'Portrait placeholder for a GDP dance mentor',
+    className: 'about-mentor--middle',
+  },
+  {
+    name: 'Guest Choreographers',
+    specialty: 'Hip-Hop & Commercial',
+    image: 'photo-1531123897727-8f129e1688ce',
+    alt: 'Portrait placeholder for a guest dance mentor',
+    className: 'about-mentor--last',
+  },
+];
+
+const DEFAULT_STUDIO_IMAGES = [
+  {
+    image: 'photo-1508700115892-45ecd05ae2ad',
+    alt: 'Dancers rehearsing together in the studio',
+    caption: 'Sprung wooden floors, made for the long run.',
+  },
+  {
+    image: 'photo-1518611012118-696072aa579a',
+    alt: 'A dancer practising a movement sequence',
+    caption: 'Acoustic sound, tuned for every count.',
+  },
+  {
+    image: 'photo-1492684223066-81342ee5ff30',
+    alt: 'A camera and lights set up for a dance shoot',
+    caption: 'In-house reel production, from rehearsal to final cut.',
+  },
+];
+
+function imageUrl(id: string, width: number, height: number) {
+  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&h=${height}&q=85`;
 }
 
-const DEFAULT_STATS: StatItem[] = [
-  { number: '5000+', label: 'Students Trained' },
-  { number: 'icon-mentors', label: 'Professional Mentors' },
-  { number: 'icon-stage', label: 'Stage Performances' },
-  { number: 'icon-groups', label: 'All Age Groups' },
-];
+function contentText(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value.trim() ? value : fallback;
+}
 
-const DEFAULT_PILLARS: PillarItem[] = [
-  {
-    num: 'PILLAR 01',
-    title: 'Choreography & Style',
-    text: 'Master unique textures, dynamic timing, and rhythmic pacing. Our training bridges stylistic street vibes with technical contemporary performance to build your individual dance signature.',
-  },
-  {
-    num: 'PILLAR 02',
-    title: 'Stage Presence',
-    text: 'We build camera presence, spatial intelligence, and battle-ready confidence. Performers learn the psychology of movement projection to command spotlights and capture live audiences.',
-  },
-  {
-    num: 'PILLAR 03',
-    title: 'Dynamic Groove',
-    text: 'Elevate your musicality and physical syncopation. We teach precision beat-isolation and body control designed strictly for modern choreography paces and commercial speed dynamics.',
-  },
-];
+function contentRecord(value: unknown): Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+}
 
-const DEFAULT_ECOSYSTEM: EcosystemItem[] = [
-  {
-    title: 'Shock-Absorbing Dance Floors',
-    text: 'Custom engineered floating wooden dance floors lined with multi-layer high-density shock absorbers to prevent joint injury and optimize footwork impact dynamics.',
-  },
-  {
-    title: 'Visual Production Suite',
-    text: 'In-house professional multi-cam setup, motorized stabilizer rigs, and premium lighting systems designed to film and compile high-definition student choreo reels.',
-  },
-  {
-    title: 'High-Fidelity Bass Acoustics',
-    text: 'Flagship-level audio distribution and acoustic panelling tuned strictly to capture low-frequency rhythmic beats, helping students feel and track micro-grooves.',
-  },
-  {
-    title: 'RGB Dynamic Neon Grid',
-    text: 'State-of-the-art smart LED arrays that synchronize ambient light presets to choreo tempos and styles, amplifying dance video loops visually.',
-  },
-];
+function contentItemText(
+  content: Record<string, unknown>,
+  field: string,
+  index: number,
+  key: string,
+  fallback: string,
+): string {
+  const items = content[field];
+  const item = Array.isArray(items) ? contentRecord(items[index]) : {};
+  return contentText(item[key], fallback);
+}
 
-const HERO_HIGHLIGHTS = [
-  { text: 'Classical · Contemporary · Fusion' },
-  { text: 'Studio · Workshops · Stage' },
-] as const;
+function contentImage(value: unknown, fallbackId: string, width: number, height: number): string {
+  const source = contentText(value, '');
+  if (!source) return imageUrl(fallbackId, width, height);
+  if (/^(https?:)?\/\//i.test(source) || source.startsWith('/')) return source;
+  return imageUrl(source, width, height);
+}
 
-const DEFAULT_CONTENT: AboutContent = {
-  storyTitle: "Our Movement Story",
-  storyText: "Founded with the dream of making cultural and modern dance forms accessible worldwide, Garima Dance Production brings a fusion of discipline, grace, and storytelling. We focus on physical mastery alongside deep expressive performance elements.",
-  missionTitle: "Our Mission",
-  missionText: "To empower individuals to express themselves freely through dance, while honoring deep cultural roots and embracing contemporary innovation.",
-  heroText: "GDP Dance Studio is a creative space where passion, performance, and personality come together. We train dancers with confidence, discipline, and real stage experience.",
-  heroHighlights: [...HERO_HIGHLIGHTS],
-  stats: DEFAULT_STATS,
-  pillars: DEFAULT_PILLARS,
-  ecosystem: DEFAULT_ECOSYSTEM,
-  ctaTitle: 'READY TO CHOOSE YOUR GROOVE?',
-  ctaText: 'Join the next generation of performers. Experience premium training, cinematic ciphers, and a raw support family.',
-  ctaButtonText: 'START YOUR EXPERIENCE',
-  heroVideoUrl: '/hero.mp4',
-};
+function externalHref(value: unknown, fallback: string): string {
+  const source = contentText(value, fallback);
+  try {
+    const url = new URL(source);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
-const About: React.FC = () => {
+function showreelLabelLines(label: string): string[] {
+  const explicitLines = label.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  if (explicitLines.length > 1) return explicitLines;
+  const words = label.trim().split(/\s+/).filter(Boolean);
+  return words.length > 1 ? [words[0], words.slice(1).join(' ')] : words;
+}
+
+function ManifestoWord({
+  word,
+  index,
+  total,
+  progress,
+}: {
+  word: string;
+  index: number;
+  total: number;
+  progress: ReturnType<typeof useScroll>['scrollYProgress'];
+}) {
+  const start = index / total;
+  const end = Math.min(start + 0.17, 1);
+  const opacity = useTransform(progress, [start, end], [0.2, 1]);
+  return <motion.span style={{ opacity }}>{word}{' '}</motion.span>;
+}
+
+function About() {
   const { openEnquiry } = useEnquiryPopup();
-  const [content, setContent] = useState<AboutContent>(DEFAULT_CONTENT);
-  const [ready, setReady] = useState(false);
+  const { content: cmsContent } = usePageContent('about');
+  const manifestoRef = useRef<HTMLElement>(null);
+  const [activeCraft, setActiveCraft] = useState(0);
+  const [showreelOpen, setShowreelOpen] = useState(false);
+  const { scrollYProgress } = useScroll({
+    target: manifestoRef,
+    offset: ['start 0.88', 'end 0.42'],
+  });
+  const text = (field: string, fallback: string) => contentText(cmsContent[field], fallback);
+  const rowText = (field: string, index: number, key: string, fallback: string) =>
+    contentItemText(cmsContent, field, index, key, fallback);
+  const manifesto = text('manifestoText', DEFAULT_MANIFESTO);
+  const words = manifesto.split(/\s+/);
+  const heroImage = contentImage(
+    cmsContent.heroImageUrl,
+    'photo-1508700115892-45ecd05ae2ad',
+    2400,
+    1600,
+  );
+  const founderImage = contentImage(
+    cmsContent.founderImageUrl,
+    'photo-1508214751196-bcfd4ca60f91',
+    950,
+    1200,
+  );
+  const showreelUrl = text('heroVideoUrl', '/hero.mp4');
+  const showreelLines = showreelLabelLines(text('showreelLabel', 'Watch showreel'));
+  const stats = DEFAULT_STATS.map((stat, index) => ({
+    number: rowText('stats', index, 'number', stat.number),
+    label: rowText('stats', index, 'label', stat.label),
+  }));
+  const chapters = DEFAULT_CHAPTERS.map((chapter, index) => ({
+    ...chapter,
+    title: rowText('aboutChapters', index, 'title', chapter.title),
+    text: rowText('aboutChapters', index, 'text', chapter.text),
+  }));
+  const craftItems = DEFAULT_CRAFT_ITEMS.map((item, index) => ({
+    ...item,
+    title: rowText('craftItems', index, 'title', item.title),
+    description: rowText('craftItems', index, 'description', item.description),
+    image: contentImage(
+      rowText('craftItems', index, 'image', ''),
+      item.image,
+      720,
+      1280,
+    ),
+    alt: rowText('craftItems', index, 'alt', item.alt),
+  }));
+  const mentors = DEFAULT_MENTORS.map((mentor, index) => ({
+    ...mentor,
+    name: rowText('mentors', index, 'name', mentor.name),
+    specialty: rowText('mentors', index, 'specialty', mentor.specialty),
+    image: contentImage(
+      rowText('mentors', index, 'image', ''),
+      mentor.image,
+      900,
+      1200,
+    ),
+    alt: rowText('mentors', index, 'alt', mentor.alt),
+  }));
+  const studioImages = DEFAULT_STUDIO_IMAGES.map((item, index) => ({
+    ...item,
+    image: contentImage(
+      rowText('studioImages', index, 'image', ''),
+      item.image,
+      index === 0 ? 1500 : 900,
+      index === 0 ? 900 : 1200,
+    ),
+    caption: rowText('studioImages', index, 'caption', item.caption),
+    alt: rowText('studioImages', index, 'alt', item.alt),
+  }));
 
   useEffect(() => {
-    getPageContentBySlug("about")
-      .then((page) => {
-        if (page && page.content) {
-          const c = page.content;
-          setContent({
-            storyTitle: c.storyTitle || DEFAULT_CONTENT.storyTitle,
-            storyText: c.storyText || DEFAULT_CONTENT.storyText,
-            missionTitle: c.missionTitle || DEFAULT_CONTENT.missionTitle,
-            missionText: c.missionText || DEFAULT_CONTENT.missionText,
-            heroText: c.heroText || c.storyText || DEFAULT_CONTENT.heroText,
-            heroHighlights:
-              Array.isArray(c.heroHighlights) && c.heroHighlights.length > 0
-                ? c.heroHighlights
-                : DEFAULT_CONTENT.heroHighlights,
-            stats: c.stats?.length > 0 ? c.stats : DEFAULT_STATS,
-            pillars: c.pillars?.length > 0 ? c.pillars : DEFAULT_PILLARS,
-            ecosystem: c.ecosystem?.length > 0 ? c.ecosystem : DEFAULT_ECOSYSTEM,
-            ctaTitle: c.ctaTitle || DEFAULT_CONTENT.ctaTitle,
-            ctaText: c.ctaText || DEFAULT_CONTENT.ctaText,
-            ctaButtonText: c.ctaButtonText || DEFAULT_CONTENT.ctaButtonText,
-            heroVideoUrl: c.heroVideoUrl || DEFAULT_CONTENT.heroVideoUrl,
-          });
-        }
-      })
-      .catch(() => {
-        setContent(DEFAULT_CONTENT);
-      })
-      .finally(() => setReady(true));
-  }, []);
-
-  // Framer Motion Animation Presets
-  const fadeInUp = {
-    hidden: { opacity: 0, y: 40 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] }
-    }
-  };
-
-  const staggerContainer = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.12
-      }
-    }
-  };
-
-  const scaleUp = {
-    hidden: { opacity: 0, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] }
-    }
-  };
+    if (!showreelOpen) return undefined;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowreelOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [showreelOpen]);
 
   return (
     <Layout>
-      <SEO pageTitle="About Us" />
+      <SEO pageTitle="About GDP | Garima Dance Productions" />
 
-      <div className="about-page-wrapper">
-        {/* Editorial Accent Grid Lines */}
-        <div className="editorial-grid-line-y" style={{ left: '8%' }}></div>
-        <div className="editorial-grid-line-y" style={{ right: '8%' }}></div>
-
-        {/* Ambient Glowing Background Accents */}
-        <div className="ambient-glow-purple" style={{ top: '15%', left: '10%' }}></div>
-        <div className="ambient-glow-green" style={{ top: '45%', right: '8%' }}></div>
-        <div className="ambient-glow-purple" style={{ bottom: '15%', left: '15%' }}></div>
-
-        {/* ================= 1. HERO SECTION ================= */}
-        <section className="hero-futuristic" id="hero">
-          <div className="vertical-side-text">
-            MORE THAN DANCE — A <span>MOVEMENT</span>
-          </div>
-
-          <div className="container">
-            <div className="hero-content-inner">
-
-              {/* Left Side: Copy and Intro */}
-              <motion.div
-                className="hero-text-details"
-                initial="hidden"
-                animate="visible"
-                variants={fadeInUp}
-              >
-                <div className="cyber-label">SYSTEM INITIATIVE</div>
-                <h1 style={{ marginBottom: '15px' }}>
-                  ABOUT <span className="gradient-text">GDP</span>
-                </h1>
-                <p style={{
-                  fontFamily: 'var(--font-krona)',
-                  fontSize: '14px',
-                  color: 'var(--theme-green)',
-                  letterSpacing: '1px',
-                  marginBottom: '25px',
-                  textTransform: 'uppercase'
-                }}>
-                  More Than Dance — A Movement.
-                </p>
-                <p className="lead-desc" style={{ fontSize: '17px', lineHeight: '1.8', color: 'rgba(255, 255, 255, 0.85)' }}>
-                  {!ready ? (
-                    <>
-                      <span className="home-skel" style={{ display: 'block', height: 14, width: '100%', marginBottom: 8 }} />
-                      <span className="home-skel" style={{ display: 'block', height: 14, width: '92%', marginBottom: 8 }} />
-                      <span className="home-skel" style={{ display: 'block', height: 14, width: '78%' }} />
-                    </>
-                  ) : (
-                    content.heroText
-                  )}
-                </p>
-              </motion.div>
-
-              {/* Right Side: Hero Dancer Cutout */}
-              <div className="hero-visual-centerpiece">
-                <div className="hero-highlights" aria-hidden>
-                  {content.heroHighlights.map((item, i) => (
-                    <motion.div
-                      key={item.text}
-                      className={`hero-highlight ${i === 0 ? 'hero-highlight--tl' : 'hero-highlight--br'}`}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.55 + i * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      <span className="hero-highlight__text">{item.text}</span>
-                    </motion.div>
-                  ))}
-                </div>
-
-                <div className="cyber-circle-glow" aria-hidden />
-
-                <picture style={{ display: 'block', height: '100%' }}>
-                <source
-                  type="image/avif"
-                  sizes="(max-width: 768px) 90vw, 520px"
-                  srcSet="/anubhav-480.avif 480w, /anubhav-768.avif 768w, /anubhav.avif 1122w"
-                />
-                <source
-                  type="image/webp"
-                  sizes="(max-width: 768px) 90vw, 520px"
-                  srcSet="/anubhav-480.webp 480w, /anubhav-768.webp 768w, /anubhav.webp 1122w"
-                />
-                <motion.img
-                  src="/anubhav.png"
-                  alt="Anubhav Dancer Cutout"
-                  className="main-dancer-cutout"
-                  initial={{ opacity: 0, scale: 0.9, y: 60 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                />
-                </picture>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 1.5 PREMIUM LAPTOP EXPERIENCE SECTION ================= */}
-        <section className="laptop-experience-section" id="story">
-          {/* Cinematic Background Elements */}
-          <div className="laptop-bg-grid"></div>
-          <div className="laptop-bg-particles"></div>
-          <div className="laptop-ambient-backlight"></div>
-
-          <div className="container">
-            <div className="laptop-exp-container">
-              
-              {/* Left Content */}
-              <motion.div 
-                className="laptop-exp-content"
-                initial={{ opacity: 0, x: -40 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <div className="laptop-exp-label">{content.storyTitle.toUpperCase()}</div>
-                <h2 className="laptop-exp-title">
-                  NOT YOUR<br/>AVERAGE<br/><span className="grad-text">DANCE STUDIO</span>
-                </h2>
-                <p className="laptop-exp-desc">
-                  {content.storyText}
-                </p>
-
-                <div className="laptop-exp-features">
-                  <div className="premium-feature-card">
-                    <div className="feature-glow-border"></div>
-                    <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></i>
-                    <span>Performance Training</span>
-                  </div>
-                  <div className="premium-feature-card">
-                    <div className="feature-glow-border"></div>
-                    <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></i>
-                    <span>Loop Practice</span>
-                  </div>
-                  <div className="premium-feature-card">
-                    <div className="feature-glow-border"></div>
-                    <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg></i>
-                    <span>Stage Experience</span>
-                  </div>
-                  <div className="premium-feature-card">
-                    <div className="feature-glow-border"></div>
-                    <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></i>
-                    <span>Creative Community</span>
-                  </div>
-                </div>
-
-                <div style={{ marginTop: '30px' }}>
-                  <Link to="/services" className="glow-btn-primary laptop-btn">
-                    EXPLORE CLASSES
-                  </Link>
-                </div>
-              </motion.div>
-
-              {/* Right Visual - Futuristic Holographic Showcase */}
-              <motion.div 
-                className="hologram-exp-visual float-slow"
-                initial={{ opacity: 0, scale: 0.92, y: 40 }}
-                whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <div className="hologram-showcase-wrapper">
-                  {/* Ambient Glows */}
-                  <div className="hologram-glow hologram-glow-purple"></div>
-                  <div className="hologram-glow hologram-glow-green"></div>
-
-                  {/* Corner Target Markers (Futuristic Tech Aesthetic) */}
-                  <div className="hologram-corner corner-tl"></div>
-                  <div className="hologram-corner corner-tr"></div>
-                  <div className="hologram-corner corner-bl"></div>
-                  <div className="hologram-corner corner-br"></div>
-
-                  {/* Main Holographic Glass Viewport */}
-                  <div className="hologram-viewport">
-                    <video
-                      src={content.heroVideoUrl}
-                      autoPlay muted loop playsInline
-                      className="hologram-video"
-                    />
-                    
-                    {/* Futuristic Scanning Laser Line */}
-                    <div className="hologram-scanner-line"></div>
-                    
-                    {/* Glass Glare Reflection */}
-                    <div className="hologram-glare"></div>
-                    
-                    {/* Soundwave HUD Graphic at Bottom */}
-                    <div className="hologram-soundwave">
-                      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                  </div>
-
-                  {/* Interactive Floating Glass Badges */}
-                  <div className="hologram-badge badge-top-left">
-                    <span className="pulse-dot"></span>
-                    <span className="badge-text">GDP LIVE FEED</span>
-                  </div>
-                  
-                  <div className="hologram-badge badge-top-right">
-                    <span className="badge-tech-label">CORE SYSTEM v4.2</span>
-                  </div>
-
-                  <div className="hologram-badge badge-bottom-left">
-                    <span className="badge-gradient-text">CREATIVE LOOP ACTIVE</span>
-                  </div>
-
-                  <div className="hologram-badge badge-bottom-right">
-                    <span className="badge-text">120 FPS // 4K</span>
-                  </div>
-                </div>
-              </motion.div>
-
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 1.7 MISSION STATEMENT CALLOUT ================= */}
-        <section className="mission-statement-section section-padding" id="mission" style={{ position: 'relative', zIndex: 10 }}>
-          <div className="container" style={{ maxWidth: '900px' }}>
-            <motion.div
-              className="glass-card mission-glass-card"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-            >
-              <div className="cyber-label" style={{ justifyContent: 'center', marginBottom: '14px' }}>{content.missionTitle.toUpperCase()}</div>
-              <h3 className="gradient-text mission-card-title">
-                HONORING ROOTS, EMBRACING FUTURE
-              </h3>
-              <p className="mission-card-desc">
-                {content.missionText}
+      <div className="about-page">
+        <section className="about-hero" aria-labelledby="about-hero-title">
+          <img
+            className="about-hero__image"
+            src={heroImage}
+            alt=""
+            fetchPriority="high"
+          />
+          <div className="about-hero__shade" />
+          <div className="about-hero__content about-container max-w-7xl mx-auto">
+            <div className="about-hero__copy">
+              <p className="about-eyebrow about-hero__eyebrow">
+                <span className="about-hero__eyebrow-accent" aria-hidden="true" />
+                <span>{text('heroEyebrow', 'GARIMA DANCE PRODUCTIONS • GHAZIABAD').replace(/[·•]/g, '•')}</span>
               </p>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* ================= 2. QUICK INFO SECTION ================= */}
-        <section className="quick-info section-padding" id="stats" style={{ position: 'relative', zIndex: 10 }}>
-          <div className="container">
-            <motion.div
-              className="premium-stats-band"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-100px" }}
-              variants={staggerContainer}
-            >
-
-              {content.stats.map((stat, index) => (
-              <motion.div key={index} className="premium-stat-item" variants={scaleUp}>
-                <span className="premium-stat-number">
-                  {stat.number === 'icon-mentors' ? (
-                  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'inline-block' }}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7c0 3.31 2.69 6 6 6s6-2.69 6-6V2z"></path></svg>
-                  ) : stat.number === 'icon-stage' ? (
-                  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'inline-block' }}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
-                  ) : stat.number === 'icon-groups' ? (
-                  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'inline-block' }}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                  ) : (
-                    stat.number
-                  )}
+              <h1 id="about-hero-title" className="about-display">
+                <span className="about-hero__title-line">{text('heroTitleLine1', 'MORE THAN DANCE.')}</span>
+                <br className="about-hero__title-break" />
+                <span className="about-hero__title-line">{text('heroTitleLine2', 'A LIVING STAGE.')}</span>
+              </h1>
+              <p className="about-hero__subtitle">
+                A dance academy and production house creating performers for stage and screen.
+              </p>
+              <motion.button
+                type="button"
+                className="about-showreel-mobile"
+                onClick={() => setShowreelOpen(true)}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                aria-label="Watch the GDP showreel"
+              >
+                <span className="about-showreel-mobile__play" aria-hidden="true">
+                  <Play size={15} fill="currentColor" />
                 </span>
-                <span className="premium-stat-label">{stat.label}</span>
-                <div className="premium-stat-glow"></div>
-              </motion.div>
-              ))}
-
-            </motion.div>
-          </div>
-        </section>
-
-        {/* ================= 3. CORE PILLARS SECTION ================= */}
-        <section className="about-pillars-section" id="pillars">
-          <div className="container">
-            <div className="premium-section-header">
-              <div className="cyber-label">THE FOUNDATION</div>
-              <h2 className="section-title">CORE PILLARS</h2>
+                <span className="about-showreel-mobile__text">
+                  <span>Watch Showreel</span>
+                  <small>Studio &amp; Stage Highlights</small>
+                </span>
+              </motion.button>
             </div>
-
-            <motion.div 
-              className="about-pillars-grid"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-100px" }}
-              variants={staggerContainer}
+            <motion.button
+              type="button"
+              className="about-showreel about-showreel--desktop"
+              onClick={() => setShowreelOpen(true)}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.97 }}
+              aria-label="Watch the GDP showreel"
             >
-              {content.pillars.map((pillar, index) => (
-              <motion.div key={index} className="pillar-card" variants={fadeInUp}>
-                <span className="pillar-num">{pillar.num}</span>
-                <h3>{pillar.title}</h3>
-                <p>{pillar.text}</p>
-              </motion.div>
-              ))}
-            </motion.div>
-          </div>
-        </section>
-
-        {/* ================= 5. STUDIO ECOSYSTEM SECTION ================= */}
-        <section className="about-ecosystem-section" id="ecosystem">
-          <div className="container">
-            <div className="premium-section-header">
-              <div className="cyber-label">THE INFRASTRUCTURE</div>
-              <h2 className="section-title">STUDIO ECOSYSTEM</h2>
-            </div>
-
-            <div className="ecosystem-grid">
-              {content.ecosystem.map((item, index) => (
-              <div key={index} className="ecosystem-card">
-                <div className="ecosystem-icon">
-                  {index === 0 && (
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="6 2 18 2 18 6 6 6 6 2"></polygon><rect x="3" y="6" width="18" height="16" rx="2"></rect></svg>
-                  )}
-                  {index === 1 && (
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 7a2 2 0 0 0-2.45-1.45L16 7V5a2 2 0 0 0-2-2H2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2l4.55 1.45A2 2 0 0 0 23 17V7z"></path></svg>
-                  )}
-                  {index === 2 && (
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
-                  )}
-                  {index >= 3 && (
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-                  )}
-                </div>
-                <div className="ecosystem-info">
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </div>
+              <motion.span
+                className="about-showreel__ring"
+                whileHover={{ rotate: 28 }}
+                transition={{ duration: 0.6, ease }}
+                aria-hidden="true"
+              >
+                <span className="about-showreel__play"><Play size={16} fill="currentColor" /></span>
+              </motion.span>
+              <span className="about-showreel__label">
+                {showreelLines.map((line, index) => <span key={`${line}-${index}`}>{line}</span>)}
+              </span>
+            </motion.button>
+            <div className="about-hero__bottom">
+              <span className="about-hero__index">01 / ABOUT GDP</span>
+              <div className="about-hero__scroll about-hero__scroll--mobile" aria-hidden="true">
+                <span>SCROLL TO EXPLORE</span><ArrowDownRight size={17} strokeWidth={1.5} />
               </div>
-              ))}
             </div>
+          </div>
+          <div className="about-hero__scroll about-hero__scroll--desktop" aria-hidden="true">
+            <span>SCROLL TO EXPLORE</span><ArrowDownRight size={17} strokeWidth={1.5} />
           </div>
         </section>
 
-        {/* ================= 6. FINAL CTA SECTION ================= */}
-        <section className="final-cta-section" id="cta">
-          <div className="cta-glow-bg"></div>
+        <section className="about-manifesto about-container max-w-7xl mx-auto py-20 md:py-32" ref={manifestoRef}>
+          <p className="about-eyebrow">{text('manifestoEyebrow', 'A STUDIO FOR EVERY STORY')}</p>
+          <p className="about-manifesto__text" aria-label={manifesto}>
+            {words.map((word, index) => (
+              <ManifestoWord
+                key={`${word}-${index}`}
+                word={word}
+                index={index}
+                total={words.length}
+                progress={scrollYProgress}
+              />
+            ))}
+          </p>
 
-          <div className="container">
-            <motion.div
-              className="premium-cta-content"
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8 }}
-            >
-              <h2 className="premium-cta-title">
-                {content.ctaTitle}
-              </h2>
-              <p className="premium-cta-desc">
-                {content.ctaText}
-              </p>
-              <div style={{ marginTop: '32px' }}>
-                <button type="button" className="glow-btn-primary glow-btn-primary--lg" onClick={() => openEnquiry({ purpose: 'contact', topic: 'About GDP' })}>
-                  {content.ctaButtonText}
+          <div className="about-stats" aria-label="GDP at a glance">
+            {stats.map((stat, index) => (
+              <div className="about-stat" key={`${stat.number}-${index}`}>
+                <strong>{stat.number}</strong>
+                <span>{stat.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="about-story about-container max-w-7xl mx-auto py-20 md:py-32" aria-labelledby="about-story-title">
+          <div className="about-story__portrait">
+            <figure className="about-founder-photo">
+              <img
+                src={founderImage}
+                alt={text('founderImageAlt', 'Portrait representing Garima, founder and artistic director')}
+                loading="lazy"
+              />
+              <figcaption>
+                {text('founderName', 'Garima')}
+                <span>— {text('founderRole', 'Founder & Artistic Director')}</span>
+              </figcaption>
+            </figure>
+          </div>
+          <div className="about-story__chapters">
+            <p className="about-eyebrow">{text('storyEyebrow', 'THE PEOPLE BEHIND THE MOVEMENT')}</p>
+            <h2 id="about-story-title" className="about-section-title">
+              {text('storyTitleLine1', 'A story still')}<br />{text('storyTitleLine2', 'in motion.')}
+            </h2>
+            {chapters.map((chapter) => (
+              <article className="about-chapter" key={chapter.number}>
+                <span className="about-chapter__number">{chapter.number}</span>
+                <div>
+                  <h3>{chapter.title}</h3>
+                  <p>{chapter.text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="about-craft about-container max-w-7xl mx-auto py-20 md:py-32" aria-labelledby="about-craft-title">
+          <div className="about-craft__heading">
+            <div>
+              <p className="about-eyebrow">{text('craftEyebrow', 'THE WAY WE MOVE')}</p>
+              <h2 id="about-craft-title" className="about-section-title">{text('craftTitle', 'Our craft.')}</h2>
+            </div>
+            <p>Every class is a chance to discover<br />what your movement can say.</p>
+          </div>
+
+          <div className="about-craft__layout">
+            <div className="about-craft__list">
+              {craftItems.map((item, index) => (
+                <button
+                  type="button"
+                  className={`about-craft-row${activeCraft === index ? ' is-active' : ''}`}
+                  key={item.title}
+                  onMouseEnter={() => setActiveCraft(index)}
+                  onFocus={() => setActiveCraft(index)}
+                  onClick={() => setActiveCraft(index)}
+                  aria-expanded={activeCraft === index}
+                  aria-controls={`craft-description-${index}`}
+                >
+                  <span className="about-craft-row__top">
+                    <span className="about-craft-row__number">0{index + 1}</span>
+                    <span className="about-craft-row__title">{item.title}</span>
+                    <ArrowUpRight className="about-craft-row__arrow" size={20} strokeWidth={1.5} />
+                  </span>
+                  <AnimatePresence initial={false}>
+                    {activeCraft === index && (
+                      <motion.span
+                        id={`craft-description-${index}`}
+                        className="about-craft-row__description"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.35, ease }}
+                      >
+                        {item.description}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </button>
-              </div>
-            </motion.div>
+              ))}
+            </div>
+
+            <div className="about-craft__preview" aria-hidden="true">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={craftItems[activeCraft].image}
+                  src={craftItems[activeCraft].image}
+                  alt=""
+                  initial={{ opacity: 0, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.99 }}
+                  transition={{ duration: 0.45, ease }}
+                  loading="lazy"
+                />
+              </AnimatePresence>
+              <span>IN THE STUDIO · 0{activeCraft + 1}</span>
+            </div>
           </div>
         </section>
 
+        <section className="about-mentors about-container max-w-7xl mx-auto py-20 md:py-32" aria-labelledby="about-mentors-title">
+          <div className="about-section-heading">
+            <p className="about-eyebrow">{text('mentorsEyebrow', 'MEET THE MENTORS')}</p>
+            <h2 id="about-mentors-title" className="about-section-title">
+              {text('mentorsTitleLine1', 'Good people.')}<br />{text('mentorsTitleLine2', 'Great teachers.')}
+            </h2>
+          </div>
+          <div className="about-mentors__grid grid grid-cols-1 md:grid-cols-3">
+            {mentors.map((mentor) => (
+              <article className={`about-mentor ${mentor.className}`} key={mentor.name}>
+                <div className="about-mentor__image">
+                  <img
+                    src={mentor.image}
+                    alt={mentor.alt}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="about-mentor__meta">
+                  <h3>{mentor.name}</h3>
+                  <p>{mentor.specialty}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="about-tour about-container max-w-7xl mx-auto py-20 md:py-32" aria-labelledby="about-tour-title">
+          <div className="about-tour__heading">
+            <div>
+              <p className="about-eyebrow">{text('tourEyebrow', 'A LITTLE LOOK AROUND')}</p>
+              <h2 id="about-tour-title" className="about-section-title">{text('tourTitle', 'Inside the studio.')}</h2>
+            </div>
+            <p>
+              {text('tourDescription', 'Come as you are.\nThere’s room for you here.').split('\n').map((line, index, lines) => (
+                <span key={`${line}-${index}`}>{line}{index < lines.length - 1 && <br />}</span>
+              ))}
+            </p>
+          </div>
+          <div className="about-tour__grid">
+            {studioImages.map((item, index) => (
+              <figure className={`about-tour__image about-tour__image--${index + 1}`} key={item.caption}>
+                <img
+                  src={item.image}
+                  alt={item.alt}
+                  loading="lazy"
+                />
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="about-cta">
+          <div className="about-cta__inner about-container max-w-7xl mx-auto">
+            <p className="about-eyebrow">{text('ctaEyebrow', 'YOUR NEXT CHAPTER STARTS HERE')}</p>
+            <h2 className="about-display">
+              {text('ctaTitleLine1', 'STEP INTO')}<br />{text('ctaTitleLine2', 'THE STUDIO.')}
+            </h2>
+            <div className="about-cta__actions">
+              <button
+                type="button"
+                className="about-button about-button--primary"
+                onClick={() => openEnquiry({ purpose: 'trial', topic: 'a trial class at GDP' })}
+              >
+                {text('ctaButtonText', 'Book a Trial Class')} <ArrowUpRight size={18} />
+              </button>
+              <a
+                className="about-location-link"
+                href={externalHref(
+                  cmsContent.ctaLocationUrl,
+                  'https://www.google.com/maps/search/?api=1&query=Garima+Dance+Productions+Ghaziabad',
+                )}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {text('ctaLocationText', 'Visit our Ghaziabad studio')} <ArrowUpRight size={16} />
+              </a>
+            </div>
+          </div>
+        </section>
       </div>
+
+      <AnimatePresence>
+        {showreelOpen && (
+          <motion.div
+            className="about-showreel-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="GDP showreel"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setShowreelOpen(false);
+            }}
+          >
+            <motion.div
+              className="about-showreel-modal__content"
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.35, ease }}
+            >
+              <button
+                type="button"
+                className="about-showreel-modal__close"
+                onClick={() => setShowreelOpen(false)}
+                aria-label="Close showreel"
+              >
+                <X size={22} />
+              </button>
+              <video src={showreelUrl} controls autoPlay playsInline aria-label="Garima Dance Productions showreel" />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </Layout>
   );
-};
+}
 
 export default About;

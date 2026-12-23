@@ -90,6 +90,10 @@ button.nav-link {
   gap: 20px;
 }
 
+.mobile-header-spacer {
+  display: none;
+}
+
 .contact-btn {
   background: var(--primary-color, #634bfa);
   color: white !important;
@@ -489,6 +493,31 @@ button.nav-link {
   .toggle-icon {
     font-size: 24px;
     line-height: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .header-container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mobile-toggle {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .logo-container {
+    grid-column: 2;
+    justify-self: center;
+  }
+
+  .mobile-header-spacer {
+    display: block;
+    grid-column: 3;
+  }
+
+  .header-actions {
+    display: none;
   }
 }
 

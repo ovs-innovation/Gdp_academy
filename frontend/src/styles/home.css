@@ -1121,19 +1121,29 @@
 }
 
 @media (max-width: 600px) {
+  .services-v2-carousel {
+    overflow: hidden;
+  }
+
   .services-v2-track {
     scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
   }
 
   .services-v2-grid {
     width: 100%;
+    max-width: 100%;
     gap: 0;
     padding: 4px 0 16px;
   }
 
   .services-v2-grid > .service-card-link {
     flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
     justify-content: center;
+    scroll-snap-stop: always;
   }
 
   .service-card-v2 {
