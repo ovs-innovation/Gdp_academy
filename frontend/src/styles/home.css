@@ -352,6 +352,8 @@
 
 .services-v2-track {
   width: 100%;
+  display: flex;
+  justify-content: flex-start;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x proximity;
@@ -372,6 +374,7 @@
   align-items: flex-start;
   gap: 42px;
   width: max-content;
+  margin-inline: auto;
   padding: 4px 4px 48px;
 }
 

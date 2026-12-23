@@ -24,12 +24,13 @@
 .logo-container {
   display: flex;
   align-items: center;
-  gap: 0px; /* Gap completely removed */
+  gap: 8px;
   text-decoration: none;
-  margin-left: -40px; /* Shifted more to the left */
+  margin-left: 0;
+  flex-shrink: 0;
 }
 .site-logo {
-  height: 82px;
+  height: 68px;
   width: auto;
   object-fit: contain;
 }
@@ -38,7 +39,7 @@
   flex-direction: column;
   line-height: 1.1;
   font-family: "Krona One", sans-serif;
-  margin-left: -6px;
+  margin-left: 0;
 }
 .site-text span {
   font-size: 9.5px;
